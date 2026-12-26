@@ -23,11 +23,12 @@ export default function Abas() {
         tabBarInactiveTintColor: cores.textoFraco,
         tabBarIconStyle: { display: "none" },
         tabBarLabelPosition: "beside-icon",
-        tabBarLabelStyle: { fontSize: 14 },
+        tabBarLabelStyle: { fontSize: 12, marginStart: 0 },
       }}
     >
       <Tabs.Screen name="inicio" options={aba(t.inicio.titulo)} />
       <Tabs.Screen name="jogos" options={aba(t.jogos.titulo)} />
+      <Tabs.Screen name="biblioteca" options={aba(t.biblioteca.titulo)} />
       <Tabs.Screen
         name="carrinho"
         options={{

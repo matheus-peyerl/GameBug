@@ -37,6 +37,14 @@ export const t = {
     classificacaoRotulo: "Classificação indicativa",
     anos: (c: string) => `${c} anos`,
   },
+  biblioteca: {
+    ...TEXTOS_COMUNS.biblioteca,
+    alugarJogoDeNovo: (nome: string) => `Alugar ${nome} de novo`,
+  },
+  jogar: {
+    ...TEXTOS_COMUNS.jogar,
+    minigame: { ...TEXTOS_COMUNS.jogar.minigame, pontuar: "Toque para pontuar" },
+  },
   carrinho: {
     ...TEXTOS_COMUNS.carrinho,
     removido: (nome: string) => `${nome} removido do carrinho.`,

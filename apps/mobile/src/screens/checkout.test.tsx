@@ -6,14 +6,8 @@ import { mockApi, pendente, problema, semRede, type Rota } from "../../test/api"
 import { abrir, limpar, LOGIN, ok } from "../../test/app";
 import { PEDIDO, UM } from "../../test/compra";
 import { escolher } from "../../test/jogos";
+import { girar, RETRATO } from "../../test/tela";
 import { VARIANTES } from "../presentation/ids";
-
-const RETRATO = { width: 360, height: 800, scale: 1, fontScale: 1 };
-const girar = (paisagem: boolean) =>
-  act(() => {
-    const janela = paisagem ? { ...RETRATO, width: 800, height: 360 } : RETRATO;
-    Dimensions.set({ window: janela, screen: janela });
-  });
 
 beforeEach(async () => {
   await limpar();

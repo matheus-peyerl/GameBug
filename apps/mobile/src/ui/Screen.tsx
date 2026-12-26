@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text } from "react-native";
+import { KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useAction } from "@/lib/useAction";
 import { cores, espaco } from "./theme";
 
 interface Props {
@@ -8,15 +9,33 @@ interface Props {
   readonly tituloTestID?: string;
   /** false: a tela não se ajusta quando o teclado abre. */
   readonly evitarTeclado?: boolean;
+  /** Puxar a tela para baixo relê os dados; o indicador some quando a promessa termina. */
+  readonly aoAtualizar?: () => Promise<unknown>;
   readonly children: ReactNode;
 }
 
 /** Tela com título, rolagem e espaço para o teclado (o conteúdo continua alcançável com ele aberto). */
-export function Screen({ titulo, tituloTestID, evitarTeclado = true, children }: Props) {
+export function Screen({ titulo, tituloTestID, evitarTeclado = true, aoAtualizar, children }: Props) {
+  const atualizacao = useAction(async () => {
+    await aoAtualizar?.();
+  });
   return (
     <SafeAreaView style={estilos.tela}>
       <KeyboardAvoidingView style={estilos.tela} behavior="padding" enabled={evitarTeclado}>
-        <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={estilos.conteudo}
+          keyboardShouldPersistTaps="handled"
+          {...(aoAtualizar === undefined
+            ? {}
+            : {
+                refreshControl: (
+                  <RefreshControl
+                    refreshing={atualizacao.ocupado}
+                    onRefresh={() => void atualizacao.executar()}
+                  />
+                ),
+              })}
+        >
           <Text
             accessibilityRole="header"
             style={estilos.titulo}
