@@ -55,6 +55,10 @@ export const MOBILE_LOCATOR_POLICY: Readonly<Record<string, LocatorClass>> = {
   "jogar/[slug]": "sem_nada",
   assinatura: "com_testid",
   conta: "com_testid",
+  perfil: "com_testid",
+  "lista-de-desejos": "sem_nada",
+  notificacoes: "com_testid",
+  termos: "sem_nada",
   sobre: "sem_nada",
   abas: "sem_nada",
 };
