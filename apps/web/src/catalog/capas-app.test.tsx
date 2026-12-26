@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { GAMES } from "../../../api/src/catalog/data/games";
 import { GameCover } from "./cover";
 
+// O caminho fica numa variável porque a imagem Docker do site confere os tipos sem ter a pasta da API.
+const JOGOS_DA_API = "../../../api/src/catalog/data/games";
 const VARIANTES = [0, 1, 2, 3] as const;
 
 /** O SVG da capa, enxuto: sem o que só serve ao navegador e com 2 casas decimais. */
@@ -17,6 +18,9 @@ const limpo = (svg: string) =>
  * Atualize o arquivo com `corepack pnpm --filter web exec vitest run capas-app -u`.
  */
 test("as capas do app são as do site", async () => {
+  const { GAMES } = (await import(/* @vite-ignore */ JOGOS_DA_API)) as {
+    GAMES: readonly { slug: string; nome: string }[];
+  };
   const capas = Object.fromEntries(
     GAMES.map((g) => [
       g.slug,
