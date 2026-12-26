@@ -349,7 +349,9 @@ export class CheckoutService {
 
     // 3. O carrinho. Durante a janela do carrinho retido, ele já foi pago: conta como vazio, menos para o bug.
     const duplicaBug = isActive(session, "CHK_PAGAMENTO_DUPLICADO", this.env);
-    const toqueDuplo = isActive(session, "MOB_TOQUE_DUPLO_DOIS_PEDIDOS", this.env);
+    // Um pacote próprio pode ter bugs do app: no site, este não vale (os de tela já são filtrados nos tokens).
+    const toqueDuplo =
+      session.platform === "mobile" && isActive(session, "MOB_TOQUE_DUPLO_DOIS_PEDIDOS", this.env);
     const retido = row.cart_hold_until !== null && row.cart_hold_until > this.realNow();
     // ⚠️ Bugs propositais (CHK_PAGAMENTO_DUPLICADO e MOB_TOQUE_DUPLO_DOIS_PEDIDOS): na janela, um cartão aprovado paga de novo o carrinho
     // do último pedido pago (mesmos itens e cupom).

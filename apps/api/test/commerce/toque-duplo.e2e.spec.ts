@@ -31,8 +31,8 @@ describe("toque duplo em pagar", () => {
   afterAll(async () => app.close());
   beforeEach(async () => truncateAll(prisma));
 
-  async function doisEnvios(activeBugs: string[], pagamento: object = CARTAO) {
-    const l = await login(server, "qa_user", { mobile: true });
+  async function doisEnvios(activeBugs: string[], pagamento: object = CARTAO, mobile = true) {
+    const l = await login(server, "qa_user", { mobile });
     await prisma.testSession.update({ where: { id: l.sessionId }, data: { activeBugs } });
     const auth = (r: request.Test) => r.set("Authorization", `Bearer ${l.accessToken}`);
     await auth(request(server).post("/api/cart/items")).send({ jogo_id: VALE });
@@ -69,6 +69,12 @@ describe("toque duplo em pagar", () => {
     const r = await doisEnvios([]);
     expect(r.status).toEqual([201, 409]);
     expect(r.respostas.find((x) => x.status === 409)!.body.detail).toBe("Seu carrinho está vazio.");
+    expect(r.pedidos).toHaveLength(1);
+  });
+
+  it("numa sessão do site, mesmo com o código na lista (pacote próprio): um pedido só", async () => {
+    const r = await doisEnvios(["MOB_TOQUE_DUPLO_DOIS_PEDIDOS"], CARTAO, false);
+    expect(r.status).toEqual([201, 409]);
     expect(r.pedidos).toHaveLength(1);
   });
 
