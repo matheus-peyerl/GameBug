@@ -218,9 +218,14 @@ O GameBug também tem um app Android, para treinar automação mobile. Ele usa a
 - **Instalar:** com o emulador ligado (Android 13 ou mais), arraste o `gamebug.apk` para a janela dele ou use `adb install -r gamebug.apk`. O pacote é `br.gamebug.app`.
 - **Apontar para o servidor:** no emulador, o GameBug do seu computador é `http://10.0.2.2:8180`. `localhost`, ali dentro, é o próprio aparelho. Para um site publicado, use o endereço dele.
 - **Começar do zero:** `adb shell pm clear br.gamebug.app` apaga o servidor e a sessão guardados.
-- **Seeds:** a mesma seed repete o cenário **dentro da mesma plataforma**. O `chaos_user` do site e o do app podem receber conjuntos diferentes com a mesma seed, porque o app tem variações só dele: no app, o sorteio escolhe entre **84 bugs**. Anote a seed junto com a plataforma.
+- **Seeds:** a mesma seed repete o cenário **dentro da mesma plataforma**. O `chaos_user` do site e o do app podem receber conjuntos diferentes com a mesma seed, porque o app tem variações só dele: no app, o sorteio escolhe entre **88 bugs**. Anote a seed junto com a plataforma.
 - **Pela API:** o relógio, o reset e os incidentes de uma sessão do app são comandados com o token dela, como no site.
 - **Ferramentas:** use a que preferir. Appium (com o driver UiAutomator2) e Maestro são as mais comuns. Para ver os elementos da tela, há o Appium Inspector e o `adb shell uiautomator dump`. Na tela do jogo, o tempo muda a cada segundo, e essas ferramentas esperam a tela parar: o `dump` não responde, e o Appium demora em cada comando. No Appium, use a configuração `waitForIdleTimeout` com `0` nessa tela.
+- **Permissões:** `adb shell pm grant br.gamebug.app android.permission.CAMERA` e `pm revoke` mudam a câmera sem passar pelo diálogo; `android.permission.POST_NOTIFICATIONS` é a das notificações. `pm clear` faz os dois diálogos aparecerem de novo.
+- **Foto:** a câmera do emulador mostra uma cena simulada. Para a galeria, envie uma imagem com `adb push foto.png /sdcard/Pictures/`.
+- **Modo avião:** `adb shell cmd connectivity airplane-mode enable` (e `disable`).
+- **Segundo plano:** `adb shell input keyevent KEYCODE_HOME` e, para voltar, o ícone do app.
+- **Tela com página web:** "Termos de uso", em "Sobre", é uma WebView. No Appium, é o lugar de treinar a troca de contexto (`NATIVE_APP` e `WEBVIEW_br.gamebug.app`).
 
 ## No site publicado
 

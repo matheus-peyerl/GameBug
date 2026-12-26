@@ -175,6 +175,22 @@ Incidente na resposta: `id`, `tipo`, `origem` (`comando` ou `surpresa`), `aviso_
 - O aviso chega como toast assertivo e no sino.
 - Uma faixa fixa no topo mostra "Manutenção em N s", até a manutenção começar.
 
+## No app
+
+As notificações e os incidentes são os mesmos do site, com estas diferenças na tela:
+
+- **Central:** a tela "Notificações" abre pelo Início e pela aba "Conta", com o contador de não lidas (até "9+"). Mostra as **50** mais novas. É relida ao abrir e ao puxar para baixo.
+- Tocar numa notificação marca como lida e abre a tela do app que corresponde ao link.
+- **Aviso no topo:** cada notificação que chega com o app aberto aparece no topo da tela por **6 segundos**, no máximo **3** ao mesmo tempo, com "Fechar".
+- **Permissão do Android (13 ou mais):** é pedida na primeira vez que a tela "Notificações" abre. Concedida, o que chega também vai para a barra de notificações do Android. Negada, a central e o aviso no topo funcionam igual, e a tela mostra "As notificações do Android estão desligadas." com "Abrir configurações".
+- **App fechado ou em segundo plano:** nada chega. Ao voltar, o app reabre o canal, relê os dados da tela e mostra no topo o que chegou nesse meio-tempo.
+- **Segundo plano:** o carrinho, os formulários preenchidos e a tela aberta continuam como estavam.
+- **Fora do ar e manutenção:** o aviso cobre a tela inteira, com a mesma contagem, "Tentar de novo" e volta sozinho. O Voltar do Android não fecha o aviso.
+- **Manutenção avisada:** a faixa "Manutenção em N s" fica no topo de todas as telas.
+- **Pagamento fora e queda de conexão:** a mensagem aparece perto do botão, e tocar no botão de novo repete a ação, com as mesmas garantias do site. No checkout, o pedido não duplica.
+- **Lentidão:** passados **5 s**, aparece embaixo do botão "Isso está demorando mais que o normal.".
+- **Sem internet** (modo avião, por exemplo): a faixa "Sem conexão com a internet." fica no topo, e o que já estava na tela continua. Quando a conexão volta, a faixa some e os dados são relidos.
+
 ## API de notificações
 
 Tag "Notificações" no Swagger.
@@ -234,3 +250,11 @@ Com `data-testid`: `header-notificacoes` (botão do sino), `notificacoes-contado
 - **Dado** a sessão dentro de um incidente, **quando** chamo `POST /api/test/reset`, **então** o incidente continua.
 - **Dado** a notificação de outra sessão ou um `id` que não é UUID, **quando** marco como lida, **então** recebo 404 "Notificação não encontrada.".
 - **Dado** o `qa_user`, **quando** uso o site sem incidente, **então** nenhuma surpresa acontece.
+
+### No app
+
+- **Dado** o app aberto, **quando** pago um pedido com cartão aprovado, **então** "Pedido GB-XXXX confirmado" aparece no topo e o contador mostra 1.
+- **Dado** a permissão de notificação negada, **quando** abro "Notificações", **então** vejo a lista e o aviso com "Abrir configurações".
+- **Dado** o checkout preenchido e `fora_do_ar`, **quando** o aviso some, **então** o formulário continua preenchido.
+- **Dado** o modo avião ligado, **quando** olho qualquer tela, **então** vejo "Sem conexão com a internet." e o conteúdo que já estava nela; ao desligar, a faixa some.
+- **Dado** um carrinho com itens, **quando** mando o app para o segundo plano e volto, **então** o carrinho está igual.
