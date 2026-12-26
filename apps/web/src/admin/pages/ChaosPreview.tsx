@@ -1,4 +1,4 @@
-import type { AdminChaos } from "@gamebug/shared";
+import type { AdminChaos, SessionPlatform } from "@gamebug/shared";
 import { type FormEvent, useState } from "react";
 import { errorMessage, fieldErrors } from "@/api/errors";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ const td = "py-2 pr-4 align-top";
 /** Prévia do sorteio do `chaos_user` para uma seed: bugs e surpresas, sem fazer login. */
 export function ChaosPreview() {
   const [seed, setSeed] = useState("");
+  const [plataforma, setPlataforma] = useState<SessionPlatform>("web");
   const [resultado, setResultado] = useState<AdminChaos | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
@@ -22,7 +23,11 @@ export function ChaosPreview() {
     setCarregando(true);
     setErro(null);
     try {
-      setResultado(await adminFetch<AdminChaos>(`/chaos?seed=${encodeURIComponent(seed)}`));
+      setResultado(
+        await adminFetch<AdminChaos>(
+          `/chaos?seed=${encodeURIComponent(seed)}${plataforma === "mobile" ? "&plataforma=mobile" : ""}`,
+        ),
+      );
     } catch (falha) {
       setResultado(null);
       setErro(fieldErrors(falha).seed ?? errorMessage(falha));
@@ -47,6 +52,21 @@ export function ChaosPreview() {
             value={seed}
             onChange={(e) => setSeed(e.target.value)}
           />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="admin-chaos-plataforma" className="text-sm font-medium">
+            {t.admin.chaos.plataforma}
+          </label>
+          <select
+            id="admin-chaos-plataforma"
+            data-testid="admin-chaos-plataforma"
+            className={inputClass}
+            value={plataforma}
+            onChange={(e) => setPlataforma(e.target.value as SessionPlatform)}
+          >
+            <option value="web">{t.admin.plataformas.web}</option>
+            <option value="mobile">{t.admin.plataformas.mobile}</option>
+          </select>
         </div>
         <Button type="submit" data-testid="admin-chaos-ver" disabled={carregando}>
           {carregando ? t.admin.chaos.vendo : t.admin.chaos.ver}

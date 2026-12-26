@@ -635,6 +635,7 @@ export const t = {
     chaos: {
       titulo: "Prévia do chaos_user",
       seed: "Seed",
+      plataforma: "Plataforma",
       ver: "Ver sorteio",
       vendo: "Sorteando...",
       bugsDesligados: "Com BUGS_ENABLED=false, o login não liga nenhum bug.",
