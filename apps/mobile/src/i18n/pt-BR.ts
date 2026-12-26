@@ -45,6 +45,7 @@ export const t = {
     ...TEXTOS_COMUNS.jogar,
     minigame: { ...TEXTOS_COMUNS.jogar.minigame, pontuar: "Toque para pontuar" },
   },
+  assinatura: { ...TEXTOS_COMUNS.assinatura, fechar: "Fechar" },
   carrinho: {
     ...TEXTOS_COMUNS.carrinho,
     removido: (nome: string) => `${nome} removido do carrinho.`,

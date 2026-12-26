@@ -1,4 +1,4 @@
-import type { Option } from "@gamebug/shared";
+import { type Option, PLAN_NAME, PLANS } from "@gamebug/shared";
 import Slider from "@react-native-community/slider";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -14,8 +14,12 @@ import { Select } from "@/ui/Select";
 import { cores } from "@/ui/theme";
 import { type Filtros, FILTROS_PADRAO, PRECO_MAX } from "./api";
 
-type Escolhas = Pick<Filtros, "genero" | "plataforma" | "precoMax">;
+type Escolhas = Pick<Filtros, "genero" | "plataforma" | "plano" | "precoMax">;
 const TODAS = "";
+const OPCOES_PLANO = [
+  { valor: TODAS, rotulo: t.jogos.todosPlanos },
+  ...PLANS.map((p) => ({ valor: p, rotulo: PLAN_NAME[p] })),
+];
 
 interface Props {
   readonly filtros: Escolhas;
@@ -28,6 +32,7 @@ export function FiltersSheet({ filtros, aoAplicar, aoFechar }: Props) {
   const { api } = useAuth();
   const [genero, setGenero] = useState(filtros.genero);
   const [plataforma, setPlataforma] = useState(filtros.plataforma);
+  const [plano, setPlano] = useState(filtros.plano);
   const [precoMax, setPrecoMax] = useState(filtros.precoMax);
   const generos = useQuery({
     queryKey: ["generos"],
@@ -76,6 +81,12 @@ export function FiltersSheet({ filtros, aoAplicar, aoFechar }: Props) {
         ]}
         onChange={(v) => setPlataforma(v === TODAS ? null : v)}
       />
+      <Select
+        rotulo={t.jogos.plano}
+        valor={plano ?? TODAS}
+        opcoes={OPCOES_PLANO}
+        onChange={(v) => setPlano(PLANS.find((p) => p === v) ?? null)}
+      />
       <View>
         <Text style={estilos.rotulo}>{t.jogos.precoAteValor(precoMax)}</Text>
         <Slider
@@ -91,13 +102,14 @@ export function FiltersSheet({ filtros, aoAplicar, aoFechar }: Props) {
           style={estilos.controle}
         />
       </View>
-      <Button rotulo={t.jogos.aplicar} onPress={() => aoAplicar({ genero, plataforma, precoMax })} />
+      <Button rotulo={t.jogos.aplicar} onPress={() => aoAplicar({ genero, plataforma, plano, precoMax })} />
       <Button
         tipo="link"
         rotulo={t.jogos.limpar}
         onPress={() => {
           setGenero(FILTROS_PADRAO.genero);
           setPlataforma(FILTROS_PADRAO.plataforma);
+          setPlano(FILTROS_PADRAO.plano);
           setPrecoMax(FILTROS_PADRAO.precoMax);
         }}
       />

@@ -1,5 +1,6 @@
-import { GAME_ORDERS, type GameSummary } from "@gamebug/shared";
-import { useMemo, useState } from "react";
+import { GAME_ORDERS, type GameSummary, PLANS } from "@gamebug/shared";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { errorMessage } from "@/api/errors";
@@ -26,6 +27,15 @@ export default function Jogos() {
   const buscaParada = useDebounced(busca, ESPERA_BUSCA_MS);
   const filtros = useMemo<Filtros>(() => ({ ...escolhas, busca: buscaParada }), [escolhas, buscaParada]);
   const lista = useGames(filtros);
+
+  // "Ver os jogos do plano" chega por parâmetro; depois de usado ele sai, para valer de novo na próxima vez.
+  const { plano } = useLocalSearchParams<{ plano?: string }>();
+  useEffect(() => {
+    if (plano === undefined) return;
+    setBusca("");
+    setEscolhas({ ...FILTROS_PADRAO, plano: PLANS.find((p) => p === plano) ?? null });
+    router.setParams({ plano: undefined });
+  }, [plano]);
 
   const limpar = () => {
     setBusca("");

@@ -1,4 +1,5 @@
-import type { Library, Rental, Subscription } from "@gamebug/shared";
+import type { Charge, Library, PlanInfo, Rental, Subscription } from "@gamebug/shared";
+import { problema } from "./api";
 import { ok } from "./app";
 
 export const aluguel = (extra: Partial<Rental> = {}): Rental => ({
@@ -70,3 +71,48 @@ export const PENDENTE = assinatura({
   pendente_desde: "2026-01-08",
   motivo_recusa: "Saldo insuficiente.",
 });
+
+export const planos = (extra: Partial<PlanInfo> = {}): PlanInfo[] => [
+  {
+    id: "basico",
+    nome: "Básico",
+    preco: 29.9,
+    jogos_inclusos: 10,
+    teste_gratis_dias: 7,
+    ...COM_LOGIN,
+    ...extra,
+  },
+  {
+    id: "premium",
+    nome: "Premium",
+    preco: 49.9,
+    jogos_inclusos: 20,
+    teste_gratis_dias: 7,
+    ...COM_LOGIN,
+    ...extra,
+  },
+];
+const COM_LOGIN = { hoje: "2026-01-10", teste_gratis_disponivel: true };
+
+export const cobranca = (extra: Partial<Charge> = {}): Charge => ({
+  id: "c1",
+  numero: "AS-0001",
+  data: "2026-01-10T12:05:00.000Z",
+  tipo: "assinatura",
+  plano: "basico",
+  valor: 29.9,
+  status: "aprovada",
+  motivo: null,
+  cartao_final: "1111",
+  ...extra,
+});
+
+const semCapas = ok({ itens: [], pagina: 1, tamanho: 4, total: 0, total_paginas: 0 });
+/** Rotas da tela Assinatura para quem nunca assinou. */
+export const SEM_ASSINATURA = {
+  "GET /plans": ok(planos()),
+  "GET /subscription": problema(404, "Você não tem assinatura."),
+  "GET /subscription/charges": ok([]),
+  "GET /games?plano=basico&tamanho=4": semCapas,
+  "GET /games?plano=premium&tamanho=4": semCapas,
+};

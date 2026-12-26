@@ -2,6 +2,7 @@ import { MOBILE_LOCATOR_POLICY } from "@gamebug/shared";
 import { act, screen, waitFor } from "@testing-library/react-native";
 import { mockApi } from "../../test/api";
 import { PEDIDO, UM } from "../../test/compra";
+import { ACESSO, assinatura, SEM_ASSINATURA } from "../../test/biblioteca";
 import { CATALOGO, DETALHE } from "../../test/jogos";
 import { abrir, EMAIL, limpar, LOGIN, ok } from "../../test/app";
 
@@ -22,9 +23,21 @@ function testIDs(): string[] {
 }
 
 const NOSSOS =
-  /^(jogos?|carrinho|checkout|pedidos?|servidor|login|cadastro|confirmar|esqueci|redefinir|inbox|inicio|conta|sobre|aba)/;
+  /^(jogos?|carrinho|checkout|pedidos?|servidor|login|cadastro|confirmar|esqueci|redefinir|inbox|inicio|conta|sobre|aba|biblioteca|jogar|assinatura|plano|cobranca)/;
 
-const LOGADAS = ["inicio", "conta", "jogos", "jogo/[slug]", "carrinho", "checkout", "pedidos", "pedido/[id]"];
+const LOGADAS = [
+  "biblioteca",
+  "jogar/[slug]",
+  "assinatura",
+  "inicio",
+  "conta",
+  "jogos",
+  "jogo/[slug]",
+  "carrinho",
+  "checkout",
+  "pedidos",
+  "pedido/[id]",
+];
 
 describe("identificadores das telas do app", () => {
   test.each(Object.entries(MOBILE_LOCATOR_POLICY).filter(([tela]) => tela !== "abas"))(
@@ -34,6 +47,10 @@ describe("identificadores das telas do app", () => {
       mockApi({
         ...LOGIN,
         ...CATALOGO,
+        ...ACESSO,
+        "POST /library/3/play": ok({ jogo: DETALHE.slug, iniciado_em: "2026-01-10T12:05:00.000Z" }),
+        ...SEM_ASSINATURA,
+        "GET /subscription": ok(assinatura()),
         "GET /cart": ok(UM),
         "GET /orders": ok([]),
         [`GET /orders/${PEDIDO.id}`]: ok(PEDIDO),

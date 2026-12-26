@@ -43,6 +43,12 @@ export default function Conta() {
         />
         <Button
           tipo="link"
+          rotulo={t.assinatura.titulo}
+          testID="conta-assinatura"
+          onPress={() => router.push("/assinatura")}
+        />
+        <Button
+          tipo="link"
           rotulo={t.inbox.titulo}
           testID="conta-inbox"
           onPress={() => router.push("/inbox")}
