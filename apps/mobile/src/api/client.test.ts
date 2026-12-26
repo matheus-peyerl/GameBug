@@ -1,6 +1,7 @@
 import { mockApi, problema, semRede } from "../../test/api";
 import { sessionStore } from "../auth/session-store";
 import { ApiError, createApi, NetworkError } from "./client";
+import { errorMessage } from "./errors";
 
 const A = "http://a.test";
 const sessao = (n: number) => ({ servidor: A, access: `acesso-${n}`, refresh: `renova-${n}` });
@@ -133,5 +134,58 @@ describe("createApi", () => {
     await expect(api.get("/a")).rejects.toBeInstanceOf(NetworkError);
     await expect(api.get("/b")).rejects.toBeInstanceOf(NetworkError);
     await expect(api.get("/c")).rejects.toMatchObject({ name: "ApiError", status: 500 });
+  });
+
+  test("resposta vinda de outro endereço: erro claro, sem encerrar a sessão", async () => {
+    await sessionStore.gravar(sessao(1));
+    const aoExpirar = jest.fn();
+    mockApi({ "GET /x": { ...VENCIDO, url: "https://a.test/api/x" } });
+    const erro: unknown = await createApi({ servidor: A, aoExpirar })
+      .get("/x")
+      .catch((e: unknown) => e);
+    expect(errorMessage(erro)).toBe(
+      "O servidor mudou para https://a.test. Use esse endereço na tela Servidor.",
+    );
+    expect(aoExpirar).not.toHaveBeenCalled();
+    expect(await sessionStore.ler(A)).toEqual(sessao(1));
+  });
+
+  test("servidor que aceita e nunca responde: desiste em 30 s, e a próxima renovação funciona", async () => {
+    await sessionStore.gravar(sessao(1));
+    let travado = true;
+    mockApi({
+      "GET /x": (p) =>
+        p.headers.Authorization === "Bearer acesso-1" ? VENCIDO : { status: 200, body: "ok" },
+      "POST /auth/refresh": () => (travado ? new Promise(() => undefined) : tokens(2)),
+    });
+    const api = createApi({ servidor: A, aoExpirar: jest.fn() });
+    jest.useFakeTimers();
+    try {
+      const fim = jest.fn();
+      api.get("/x").catch(fim);
+      await jest.advanceTimersByTimeAsync(29_000);
+      expect(fim).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(1_500);
+      expect(fim).toHaveBeenCalledWith(expect.any(NetworkError));
+    } finally {
+      jest.useRealTimers();
+    }
+    travado = false;
+    expect(await api.get("/x")).toBe("ok");
+  });
+
+  test("401 atrasado de um login anterior não apaga o login novo no mesmo servidor", async () => {
+    await sessionStore.gravar(sessao(1));
+    const aoExpirar = jest.fn();
+    mockApi({
+      "GET /x": async (p) => {
+        if (p.headers.Authorization === "Bearer acesso-2") await sessionStore.gravar(sessao(3));
+        return VENCIDO;
+      },
+      "POST /auth/refresh": tokens(2),
+    });
+    await expect(createApi({ servidor: A, aoExpirar }).get("/x")).rejects.toMatchObject({ status: 401 });
+    expect(await sessionStore.ler(A)).toEqual(sessao(3));
+    expect(aoExpirar).not.toHaveBeenCalled();
   });
 });

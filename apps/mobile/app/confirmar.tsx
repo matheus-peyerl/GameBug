@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { emailSchema } from "@gamebug/shared";
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { errorMessage } from "@/api/errors";
@@ -23,7 +23,8 @@ const formSchema = z.object({
 type Form = z.infer<typeof formSchema>;
 
 export default function Confirmar() {
-  const { api } = useAuth();
+  const { api, status } = useAuth();
+  const [confirmada, setConfirmada] = useState(false);
   const { email = "", token } = useLocalSearchParams<{ email?: string; token?: string }>();
   const { control, handleSubmit, trigger, getValues } = useForm<Form>({
     resolver: zodResolver(formSchema),
@@ -32,9 +33,11 @@ export default function Confirmar() {
   const enviar = useCallback(
     async (corpo: Form | { token: string }) => {
       await api.post("/auth/confirm", corpo);
+      // Com login ativo não há tela de login para ir: o resultado aparece aqui mesmo.
+      if (status === "logado") return setConfirmada(true);
       restartAt({ pathname: "/login", params: { confirmado: "1" } });
     },
-    [api],
+    [api, status],
   );
   const { executar, ocupado, erro } = useAction(enviar);
   const reenviar = useAction(async () => {
@@ -48,6 +51,14 @@ export default function Confirmar() {
     if (token) void executar({ token });
   }, [token, executar]);
 
+  if (confirmada) {
+    return (
+      <Screen titulo={t.confirmar.titulo}>
+        <BackButton />
+        <Notice tipo="sucesso" texto={t.auth.contaConfirmada} />
+      </Screen>
+    );
+  }
   return (
     <Screen titulo={t.confirmar.titulo}>
       <BackButton />

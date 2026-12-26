@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import { mockApi, problema } from "../../test/api";
-import { abrir, EMAIL, limpar, ok } from "../../test/app";
+import { abrir, EMAIL, limpar, LOGIN, ok } from "../../test/app";
 
 beforeEach(limpar);
 const LISTA = `GET /inbox?to=${encodeURIComponent(EMAIL.para)}`;
@@ -44,6 +44,14 @@ describe("caixa de e-mail", () => {
     await fireEvent.press(await screen.findByRole("link", { name: EMAIL.links[0]! }));
     expect(await screen.findByText("Conta confirmada. Entre com seu e-mail e senha.")).toBeOnTheScreen();
     expect(de("POST /auth/confirm")[0]!.body).toEqual({ token: "tok-1" });
+  });
+
+  test("confirmar uma conta estando logado mostra o resultado na própria tela", async () => {
+    mockApi({ ...LOGIN, [UMA]: ok({ ...EMAIL, lido: true }), "POST /auth/confirm": ok({}) });
+    await abrir(`/inbox/${EMAIL.id}`, { logado: true });
+    await fireEvent.press(await screen.findByRole("link", { name: EMAIL.links[0]! }));
+    expect(await screen.findByText("Conta confirmada. Entre com seu e-mail e senha.")).toBeOnTheScreen();
+    expect(screen).toHavePathname("/confirmar");
   });
 
   test("outro link abre no navegador do aparelho", async () => {

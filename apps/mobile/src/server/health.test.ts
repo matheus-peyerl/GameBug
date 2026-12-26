@@ -18,7 +18,7 @@ afterEach(() => jest.useRealTimers());
 describe("checkServer", () => {
   test("GameBug no ar", async () => {
     fetchMock.mockResolvedValue(resposta(200, '{"status":"ok","database":"ok"}'));
-    expect(await checkServer(URL)).toEqual({ ok: true });
+    expect(await checkServer(URL)).toEqual({ ok: true, url: URL });
     expect(fetchMock.mock.calls[0][0]).toBe(`${URL}/api/health`);
   });
 
@@ -27,6 +27,17 @@ describe("checkServer", () => {
     expect(await checkServer(URL)).toEqual({
       ok: false,
       mensagem: "Este endereço não parece ser um GameBug.",
+    });
+  });
+
+  test("servidor que redireciona para https: devolve o endereço final", async () => {
+    fetchMock.mockResolvedValue({
+      ...resposta(200, '{"status":"ok","database":"ok"}'),
+      url: "https://gamebug.exemplo.com/api/health",
+    });
+    expect(await checkServer("http://gamebug.exemplo.com")).toEqual({
+      ok: true,
+      url: "https://gamebug.exemplo.com",
     });
   });
 

@@ -124,8 +124,10 @@ O app Android usa a mesma API, os mesmos usuários e as mesmas regras desta pág
 
 - **Servidor:** na primeira vez, o app abre na tela **"Servidor"**, com o endereço do GameBug já preenchido com `http://10.0.2.2:8180` (o seu computador, visto de dentro do emulador). **"Testar conexão"** responde em até 10 segundos se há um GameBug naquele endereço. **"Continuar"** guarda o endereço e abre o login, mesmo sem testar. A tela também abre pelo login e pela aba **"Conta"**.
 - **Endereço:** espaços nas pontas, a barra final e um `/api` no fim são ignorados, e sem `http://` ou `https://` vale `http://`. Endereço inválido → "Informe um endereço válido, como http://10.0.2.2:8180.".
+- **Servidor que redireciona** (de `http` para `https`, por exemplo): "Testar conexão" troca o endereço do campo pelo final. Sem testar, a primeira chamada avisa "O servidor mudou para <endereço>. Use esse endereço na tela Servidor.".
+- **Tempo de resposta:** uma chamada sem resposta em 30 segundos conta como falta de conexão.
 - **Tokens no corpo:** o app envia o cabeçalho `X-GameBug-Client: mobile` em toda chamada. Com ele, o login e a renovação devolvem também o `refresh_token` no corpo e **não** gravam cookies. A renovação e o logout recebem `{ "refresh_token": "..." }` no corpo, e os cookies são ignorados. Duração, rotação, tolerância de 10 segundos, inatividade e logout são iguais.
-- **Continuar logado:** a sessão fica guardada no armazenamento seguro do Android. Fechar e abrir o app não pede login enquanto a sessão valer. Sem conexão na abertura, o app avisa e oferece **"Tentar de novo"**, sem perder a sessão.
+- **Continuar logado:** a sessão fica guardada no armazenamento seguro do Android. Fechar e abrir o app não pede login enquanto a sessão valer. Sem conexão na abertura, o app avisa e oferece **"Tentar de novo"** e **"Servidor"**, sem perder a sessão.
 - **Renovação:** acontece sozinha, como no site. Se não for possível, o app volta ao login com **"Sua sessão expirou. Entre novamente."**, anunciado para leitores de tela.
 - **Sair:** encerra a sessão no servidor e apaga o que estava guardado no aparelho, mesmo sem conexão.
 - **Trocar de servidor:** guardar um endereço diferente apaga do aparelho a sessão do servidor anterior e volta ao login.

@@ -21,5 +21,14 @@ export function normalizeServerUrl(texto: string): ServerUrl {
   const porta = m[3];
   if (porta !== undefined && (Number(porta) < 1 || Number(porta) > 65_535)) return invalido;
   const esquema = (m[1] ?? "http").toLowerCase();
-  return { ok: true, url: `${esquema}://${m[2].toLowerCase()}${porta ? `:${porta}` : ""}` };
+  const padrao = esquema === "https" ? 443 : 80;
+  return {
+    ok: true,
+    url: `${esquema}://${m[2].toLowerCase()}${porta && Number(porta) !== padrao ? `:${porta}` : ""}`,
+  };
+}
+
+/** Origem de onde a resposta veio de fato, depois dos redirecionamentos (http → https, por exemplo). */
+export function finalOrigin(resposta: Response, pedido: string): string {
+  return /^https?:\/\/[^/]+/.exec(resposta.url)?.[0].toLowerCase() ?? pedido;
 }

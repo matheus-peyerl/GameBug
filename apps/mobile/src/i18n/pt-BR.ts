@@ -14,6 +14,7 @@ export const t = {
     continuar: "Continuar",
     funcionando: "Conexão funcionando.",
     invalido: "Informe um endereço válido, como http://10.0.2.2:8180.",
+    mudou: (url: string) => `O servidor mudou para ${url}. Use esse endereço na tela Servidor.`,
     naoEGamebug: "Este endereço não parece ser um GameBug.",
     bancoFora: "O servidor respondeu, mas o banco de dados está fora do ar.",
   },

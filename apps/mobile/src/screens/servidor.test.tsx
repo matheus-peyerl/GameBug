@@ -29,6 +29,18 @@ describe("tela Servidor", () => {
     await waitFor(() => expect(screen).toHavePathname("/login"));
   });
 
+  test("endereço que redireciona para https: o teste corrige o campo e Continuar guarda o final", async () => {
+    mockApi({ "GET /health": { ...SAUDE, url: "https://gamebug.exemplo.com/api/health" } });
+    await renderRouter("./app");
+    await fireEvent.changeText(await screen.findByTestId("servidor-endereco"), "gamebug.exemplo.com");
+    await fireEvent.press(screen.getByTestId("servidor-testar"));
+    expect(await screen.findByText("Conexão funcionando.")).toBeOnTheScreen();
+    expect(screen.getByTestId("servidor-endereco")).toHaveProp("value", "https://gamebug.exemplo.com");
+    await fireEvent.press(screen.getByTestId("servidor-continuar"));
+    await waitFor(() => expect(screen).toHavePathname("/login"));
+    expect(await AsyncStorage.getItem("gb_servidor")).toBe("https://gamebug.exemplo.com");
+  });
+
   test("endereço inválido não é guardado nem testado", async () => {
     const api = mockApi({});
     await renderRouter("./app");

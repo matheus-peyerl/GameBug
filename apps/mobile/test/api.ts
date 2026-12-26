@@ -2,6 +2,8 @@
 export interface Falsa {
   readonly status: number;
   readonly body?: unknown;
+  /** Endereço final, quando o servidor redirecionou. */
+  readonly url?: string;
 }
 export interface Pedido {
   readonly url: string;
@@ -36,6 +38,7 @@ export function mockApi(rotas: Record<string, Rota>) {
     if (r instanceof Error) throw r;
     const texto = r.body === undefined ? "" : JSON.stringify(r.body);
     return {
+      url: r.url ?? url,
       status: r.status,
       ok: r.status >= 200 && r.status < 300,
       headers: { get: () => null },
@@ -45,6 +48,13 @@ export function mockApi(rotas: Record<string, Rota>) {
   const de = (chave: string) =>
     pedidos.filter((p) => `${p.method} ${p.url.replace(/^https?:\/\/[^/]+\/api/, "")}` === chave);
   return { pedidos, de };
+}
+
+/** Rota que só responde quando o teste chamar `responder`. */
+export function pendente(r: Falsa) {
+  let responder = () => {};
+  const espera = new Promise<void>((ok) => (responder = ok));
+  return { rota: () => espera.then(() => r), responder: () => responder() };
 }
 
 export const semRede = () => new TypeError("Network request failed");

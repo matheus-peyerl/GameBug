@@ -77,7 +77,7 @@ As regras e as mensagens são as mesmas. Muda o seguinte:
 
 - Depois do cadastro, o app abre a confirmação com o e-mail já preenchido.
 - O link de confirmação ou de redefinição, aberto pela [Caixa de e-mail](/docs/03-caixa-de-email) do app, abre a tela correspondente dentro do próprio app. O link de confirmação confirma a conta sozinho.
-- Confirmar leva ao login com **"Conta confirmada. Entre com seu e-mail e senha."**.
+- Confirmar leva ao login com **"Conta confirmada. Entre com seu e-mail e senha."**. Se já houver alguém logado no app, a mensagem aparece na própria tela de confirmação.
 - O campo do código abre o teclado numérico.
 
 ## Critérios de aceite

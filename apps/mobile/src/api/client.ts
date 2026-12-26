@@ -1,5 +1,7 @@
 import { CLIENT_HEADER, type LoginResponse, type ProblemDetails } from "@gamebug/shared";
 import { sessionStore } from "@/auth/session-store";
+import { withDeadline } from "@/lib/deadline";
+import { finalOrigin } from "@/server/url";
 
 /** Erro de uma chamada à API, com o Problem Details (RFC 9457) devolvido pelo servidor. */
 export class ApiError extends Error {
@@ -19,6 +21,20 @@ export class NetworkError extends Error {
     super("Sem resposta do servidor.");
   }
 }
+
+/**
+ * O servidor redirecionou para outro endereço. O Android não repassa o token no redirecionamento: seguir
+ * em frente daria 401 e encerraria uma sessão válida.
+ */
+export class ServerMovedError extends Error {
+  override readonly name = "ServerMovedError";
+  constructor(readonly endereco: string) {
+    super(`O servidor mudou para ${endereco}.`);
+  }
+}
+
+/** Acima do pior atraso que o próprio GameBug simula (10 s no incidente de lentidão). */
+const PRAZO_MS = 30_000;
 
 export interface Api {
   get<T>(path: string): Promise<T>;
@@ -50,21 +66,26 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     let r: Response;
     let texto: string;
     try {
-      r = await fetch(`${servidor}/api${path}`, {
-        method,
-        credentials: "omit",
-        headers: {
-          Accept: "application/json",
-          [CLIENT_HEADER]: "mobile",
-          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-          ...(token === undefined ? {} : { Authorization: `Bearer ${token}` }),
-        },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      [r, texto] = await withDeadline(PRAZO_MS, async (signal) => {
+        const resposta = await fetch(`${servidor}/api${path}`, {
+          method,
+          signal,
+          credentials: "omit",
+          headers: {
+            Accept: "application/json",
+            [CLIENT_HEADER]: "mobile",
+            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+            ...(token === undefined ? {} : { Authorization: `Bearer ${token}` }),
+          },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        });
+        return [resposta, await resposta.text()] as const;
       });
-      texto = await r.text();
     } catch {
       throw new NetworkError();
     }
+    const origem = finalOrigin(r, servidor);
+    if (origem !== servidor) throw new ServerMovedError(origem);
     if (r.status === 502) throw new NetworkError();
     let corpo: unknown;
     try {
@@ -75,9 +96,9 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     return { status: r.status, corpo };
   }
 
-  async function encerrar(): Promise<void> {
-    // Já encerrada, ou é a de outro servidor: não é desta conexão.
-    if (!(await sessionStore.ler(servidor))) return;
+  /** Encerra a sessão do token recusado; se a guardada já é outra (login novo), não mexe nela. */
+  async function encerrar(access: string): Promise<void> {
+    if ((await sessionStore.ler(servidor))?.access !== access) return;
     await sessionStore.apagar();
     aoExpirar();
   }
@@ -93,7 +114,7 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
       // Saiu ou trocou de servidor durante a renovação: a resposta não pode ressuscitar a sessão.
       if ((await sessionStore.ler(servidor))?.refresh !== atual.refresh) return null;
       if (r.status === 401) {
-        await encerrar();
+        await encerrar(atual.access);
         return null;
       }
       if (r.status !== 200) throw erro(r);
@@ -119,7 +140,7 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
       const novo = atual !== undefined && atual !== token ? atual : await renovar();
       if (novo !== null) {
         r = await enviar(method, path, body, novo);
-        if (r.status === 401) await encerrar();
+        if (r.status === 401) await encerrar(novo);
       }
     }
     if (r.status < 200 || r.status >= 300) throw erro(r);

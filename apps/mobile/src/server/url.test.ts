@@ -14,6 +14,8 @@ describe("normalizeServerUrl", () => {
     ["HTTP://GameBug.Exemplo.com", "http://gamebug.exemplo.com"],
     ["localhost:8180", "http://localhost:8180"],
     ["https://exemplo.com:8443", "https://exemplo.com:8443"],
+    ["https://exemplo.com:443", "https://exemplo.com"],
+    ["http://exemplo.com:80/", "http://exemplo.com"],
   ])("%j → %s", (texto, url) => {
     expect(normalizeServerUrl(texto)).toEqual({ ok: true, url });
   });

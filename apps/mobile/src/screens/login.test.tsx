@@ -126,4 +126,29 @@ describe("abertura com sessão guardada", () => {
     expect(screen).toHavePathname("/login");
     expect(await sessionStore.ler(SERVIDOR)).toBeNull();
   });
+
+  test("servidor morto na abertura: dá para trocar de servidor; Voltar mantém a sessão", async () => {
+    mockApi({ "GET /auth/me": semRede() });
+    await abrir("/", { logado: true });
+    await fireEvent.press(await screen.findByRole("button", { name: "Servidor" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Voltar" }));
+    expect(await screen.findByRole("button", { name: "Tentar de novo" })).toBeOnTheScreen();
+    expect(await sessionStore.ler(SERVIDOR)).toEqual(SESSAO);
+    await fireEvent.press(screen.getByRole("button", { name: "Servidor" }));
+    await fireEvent.changeText(await screen.findByTestId("servidor-endereco"), "http://novo.test");
+    await fireEvent.press(screen.getByTestId("servidor-continuar"));
+    await waitFor(() => expect(screen).toHavePathname("/login"));
+    expect(await screen.findByTestId("login-entrar")).toBeOnTheScreen();
+    expect(await sessionStore.ler(SERVIDOR)).toBeNull();
+  });
+
+  test("servidor morto na abertura: guardar o mesmo endereço tenta de novo", async () => {
+    let rede = false;
+    mockApi({ "GET /auth/me": () => (rede ? LOGIN["GET /auth/me"] : semRede()) });
+    await abrir("/", { logado: true });
+    await fireEvent.press(await screen.findByRole("button", { name: "Servidor" }));
+    rede = true;
+    await fireEvent.press(await screen.findByTestId("servidor-continuar"));
+    expect(await screen.findByText("Olá, qa_user!")).toBeOnTheScreen();
+  });
 });
