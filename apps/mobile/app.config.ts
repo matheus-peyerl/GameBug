@@ -1,0 +1,29 @@
+import type { ExpoConfig } from "expo/config";
+
+const config: ExpoConfig = {
+  name: "GameBug",
+  slug: "gamebug",
+  version: "0.1.0",
+  scheme: "gamebug",
+  platforms: ["android"],
+  // Girar a tela faz parte do que se testa num celular.
+  orientation: "default",
+  userInterfaceStyle: "dark",
+  backgroundColor: "#0f172a",
+  icon: "./assets/icon.png",
+  android: {
+    package: "br.gamebug.app",
+    versionCode: 1,
+    // Reinstalar começa do zero: nada volta pelo backup da conta Google.
+    allowBackup: false,
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#0f172a" },
+  },
+  plugins: [
+    ["expo-router", { sitemap: false }],
+    "expo-secure-store",
+    // O GameBug local responde em http (http://10.0.2.2:8180), que o Android bloqueia por padrão.
+    ["expo-build-properties", { android: { usesCleartextTraffic: true } }],
+  ],
+};
+
+export default config;

@@ -7,3 +7,7 @@ apps/api/openapi.json
 apps/api/openapi-admin.json
 apps/api/prisma/migrations
 docs/superpowers
+apps/mobile/android
+apps/mobile/ios
+apps/mobile/.expo
+apps/mobile/dist-bundle
