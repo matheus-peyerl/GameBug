@@ -317,7 +317,7 @@ Detalhe em `/docs/09-notificacoes-e-incidentes`. Os incidentes são falhas simul
 
 ## App Android (RF-APP)
 
-O app usa a mesma API do site. Os requisitos das outras seções valem também nele, nas áreas que ele já tem: autenticação, cadastro, recuperação de senha e caixa de e-mail.
+O app usa a mesma API do site. Os requisitos das outras seções valem também nele, nas áreas que ele já tem: autenticação, cadastro, recuperação de senha, caixa de e-mail, catálogo, carrinho, checkout e pedidos.
 
 | ID        | O que esperar                                                                                                                                                       | Onde conferir                                     |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -329,9 +329,17 @@ O app usa a mesma API do site. Os requisitos das outras seções valem também n
 | RF-APP-06 | “Sair” encerra a sessão no servidor e apaga a do aparelho, mesmo sem conexão.                                                                                       | Aba “Conta”                                       |
 | RF-APP-07 | Guardar outro servidor volta ao login e apaga a sessão do anterior.                                                                                                 | Tela “Servidor”                                   |
 | RF-APP-08 | Depois do cadastro, a confirmação abre com o e-mail preenchido; os links da caixa de e-mail abrem dentro do app.                                                    | “Criar conta”; “Caixa de e-mail”                  |
-| RF-APP-09 | Voltar: em Início sai do app, em Conta vai para Início, nas outras telas volta à anterior; depois de entrar, não retorna ao login.                                  | Botão Voltar do Android                           |
+| RF-APP-09 | Voltar: em Início sai do app, nas outras abas vai para Início, nas outras telas volta à anterior; depois de entrar, não retorna ao login.                           | Botão Voltar do Android                           |
 | RF-APP-10 | Com `X-GameBug-Client: mobile`, login e renovação devolvem `refresh_token` no corpo, sem cookies; renovação só com cookie: 401.                                     | `POST /api/auth/login` e `/refresh`               |
 | RF-APP-11 | Todo campo e botão tem nome acessível, e os erros são anunciados.                                                                                                   | TalkBack; Appium Inspector                        |
+| RF-APP-12 | Aba “Jogos”: busca, ordenação, filtros aplicados só com “Aplicar”, 12 jogos por vez até “Fim da lista”, sem repetir.                                                | Aba “Jogos”; `GET /api/games`                     |
+| RF-APP-13 | Puxar a lista para baixo recarrega os 12 primeiros jogos com a mesma busca, filtros e ordem.                                                                        | Aba “Jogos”                                       |
+| RF-APP-14 | Detalhe com galeria que desliza (4 imagens), “Comprar” e avaliações como no site; “Alugar” desativado, com “Em breve”.                                              | Detalhe do jogo                                   |
+| RF-APP-15 | Remover do carrinho pelo botão ou deslizando para a esquerda tira o jogo escolhido e avisa “{nome} removido do carrinho.”.                                          | Aba “Carrinho”; `GET /api/cart`                   |
+| RF-APP-16 | No checkout, girar mantém os dados, o teclado não impede de alcançar “Pagar” e Voltar leva ao carrinho.                                                             | Checkout, no emulador                             |
+| RF-APP-17 | Vários toques em “Pagar”, ou um novo toque depois de queda de conexão, criam um pedido só.                                                                          | Checkout; `GET /api/orders`                       |
+| RF-APP-18 | “Meus pedidos” abre pela Conta; Pix com “Copiar” e “Simular pagamento”. Depois da compra, Voltar não retorna ao checkout.                                           | Aba “Conta”; `GET /api/orders`                    |
+| RF-APP-19 | Ao trocar de usuário, nada do carrinho ou dos pedidos do anterior aparece.                                                                                          | Sair e entrar com outro usuário                   |
 
 ## Requisitos não funcionais (RNF)
 

@@ -38,7 +38,7 @@ Todos usam a mesma senha: **`gamebug123`**.
 - A cada login, o `chaos_user` recebe um conjunto de bugs sorteado a partir de uma **seed**. O `unstable_user` também aceita seed: ela sorteia a agenda dos incidentes de surpresa (veja "Incidentes").
 - Informe a seed no login (campo **"Seed (só chaos_user e unstable_user)"** em "Opções de teste", ou `seed` na API) para repetir exatamente o mesmo conjunto. Sem seed, o site gera uma, que aparece em `GET /api/auth/me`.
 
-> A seed vale para uma **versão do catálogo de bugs**. Quando o catálogo ganha bugs novos, a mesma seed passa a sortear outro conjunto, e as seeds anotadas (inclusive as deste guia) deixam de repetir o cenário antigo. Hoje o sorteio do `chaos_user` escolhe entre **74 bugs**. Para repetir um cenário, anote também a versão do site em que ele foi gravado.
+> A seed vale para uma **versão do catálogo de bugs**. Quando o catálogo ganha bugs novos, a mesma seed passa a sortear outro conjunto, e as seeds anotadas (inclusive as deste guia) deixam de repetir o cenário antigo. Hoje o sorteio do `chaos_user` no site escolhe entre **74 bugs** (no app, veja "App Android"). Para repetir um cenário, anote também a versão do site em que ele foi gravado.
 
 ## Área do usuário
 
@@ -213,11 +213,12 @@ Cadastro, confirmação e recuperação de senha acontecem sem login. Os prazos 
 
 ## App Android
 
-O GameBug também tem um app Android, para treinar automação mobile. Ele usa a mesma API, então os usuários, a senha, as seeds, os relógios e a caixa de e-mail deste guia valem igual.
+O GameBug também tem um app Android, para treinar automação mobile. Ele usa a mesma API, então os usuários, a senha, os relógios e a caixa de e-mail deste guia valem igual.
 
 - **Instalar:** com o emulador ligado (Android 13 ou mais), arraste o `gamebug.apk` para a janela dele ou use `adb install -r gamebug.apk`. O pacote é `br.gamebug.app`.
 - **Apontar para o servidor:** no emulador, o GameBug do seu computador é `http://10.0.2.2:8180`. `localhost`, ali dentro, é o próprio aparelho. Para um site publicado, use o endereço dele.
 - **Começar do zero:** `adb shell pm clear br.gamebug.app` apaga o servidor e a sessão guardados.
+- **Seeds:** a mesma seed repete o cenário **dentro da mesma plataforma**. O `chaos_user` do site e o do app podem receber conjuntos diferentes com a mesma seed, porque o app tem variações só dele: no app, o sorteio escolhe entre **81 bugs**. Anote a seed junto com a plataforma.
 - **Pela API:** o relógio, o reset e os incidentes de uma sessão do app são comandados com o token dela, como no site.
 - **Ferramentas:** use a que preferir. Appium (com o driver UiAutomator2) e Maestro são as mais comuns. Para ver os elementos da tela, há o Appium Inspector e o `adb shell uiautomator dump`.
 

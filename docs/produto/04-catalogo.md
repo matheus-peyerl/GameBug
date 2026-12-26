@@ -134,6 +134,18 @@ Com a preferência "Esconder jogos 18+" ligada no perfil ([Área do usuário](08
 
 A home tem também o link "Ver todos os jogos".
 
+## No app
+
+O catálogo do app usa as mesmas regras desta página, com estas diferenças:
+
+- **Login:** o app só mostra o catálogo depois do login. Não há navegação de visitante.
+- **Aba "Jogos":** mostra a busca, a ordenação, o botão **"Filtros"**, "N jogos encontrados" e a lista. A busca é feita 300 ms depois que você para de digitar.
+- **"Filtros"** abre um painel que sobe de baixo, com **Gênero** (caixas de seleção), **Plataforma** (seletor, com "Todas") e **"Preço até"** (controle deslizante de R$ 0 a R$ 300, de 10 em 10). As escolhas só valem ao tocar em **"Aplicar"**. Fechar o painel (pelo "Fechar", tocando fora dele ou com o Voltar do Android) descarta o que não foi aplicado. **"Limpar filtros"** volta gênero, plataforma e preço ao padrão. O filtro por plano só existe no site.
+- **Rolagem infinita:** os jogos chegam de 12 em 12 até "Fim da lista", sem repetir nenhum. O erro ao carregar uma página e a lista vazia funcionam como no site.
+- **Puxar para atualizar:** puxar a lista para baixo recarrega da primeira página, com a mesma busca, os mesmos filtros e a mesma ordem. A lista volta a ter os 12 primeiros jogos.
+- **Detalhe:** a galeria desliza para os lados (a capa e 3 imagens), com "Imagem N de 4" e os botões "Imagem anterior" e "Próxima imagem". Os dados, os preços, o botão "Comprar" e as avaliações são os do site. O aluguel ainda não está no app: **"Alugar"** aparece desativado, com "Em breve".
+- **Botão Voltar do Android:** na aba Jogos, vai para o Início; no detalhe, volta para a tela de onde você veio, com a lista na mesma posição.
+
 ## Critérios de aceite
 
 - **Dado** um visitante sem login, **quando** abre `/jogos`, **então** vê 12 jogos, "40 jogos encontrados" e os destaques primeiro.
@@ -147,3 +159,12 @@ A home tem também o link "Ver todos os jogos".
 - **Dado** o login feito, **quando** avalio um jogo, **então** a avaliação aparece no topo da lista e a nota média muda só para a minha sessão.
 - **Dado** que já avaliei o jogo, **quando** tento avaliar de novo, **então** recebo 409 "Você já avaliou este jogo.".
 - **Dado** um token vencido, **quando** abro o catálogo, **então** o site renova o token sozinho e continua logado.
+
+### No app
+
+- **Dado** o `qa_user` no app, **quando** abre a aba "Jogos", **então** vê 12 jogos e "40 jogos encontrados".
+- **Dado** que rolei a lista até o fim, **quando** os 40 jogos chegam, **então** aparece "Fim da lista" e nenhum jogo se repete.
+- **Dado** o painel de filtros com um gênero marcado, **quando** fecho sem tocar em "Aplicar", **então** a lista não muda.
+- **Dado** uma página ainda chegando, **quando** troco a busca ou um filtro, **então** a lista mostra só os jogos da nova escolha.
+- **Dado** uma lista com 24 jogos, **quando** puxo para atualizar, **então** ela volta aos 12 primeiros, sem repetir nenhum.
+- **Dado** o detalhe de um jogo, **quando** deslizo a galeria, **então** "Imagem 1 de 4" vira "Imagem 2 de 4".

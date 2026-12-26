@@ -180,6 +180,23 @@ Sem login, todas respondem **401**. Dinheiro sai em reais, com 2 casas decimais.
 
 Dados inválidos do formulário (nome, CPF, e-mail, número, nome no cartão, validade, CVV, parcelas) → **422**, com o campo errado.
 
+## No app
+
+O app usa o mesmo carrinho, os mesmos cupons, o mesmo checkout e os mesmos pedidos. Muda o seguinte:
+
+- **Aba "Carrinho":** o rótulo mostra a quantidade de itens. Cada sessão tem o próprio carrinho: o do app não aparece no site, e o do site não aparece no app.
+- **Remover:** pelo botão "Remover" ou deslizando o item para a esquerda. Os dois removem o jogo escolhido, e aparece "{nome} removido do carrinho.".
+- **Aluguel:** ainda não dá para alugar pelo app. Um aluguel posto no carrinho pela API aparece com o período e as datas, e pode ser removido ou pago, mas não editado.
+- **Checkout:** CPF, número do cartão, validade e CVV abrem o teclado numérico, e o e-mail abre o teclado de e-mail.
+  - Com o teclado aberto, todos os campos e o botão "Pagar" continuam alcançáveis ao rolar a tela.
+  - Girar o aparelho mantém tudo o que foi digitado.
+  - O Voltar do Android leva ao carrinho.
+  - Tocar várias vezes em "Pagar" cria **um pedido só**.
+  - Se a conexão cair durante o pagamento, tocar em "Pagar" de novo repete o mesmo pedido, sem cobrar outra vez.
+- **Depois de concluir** a compra, Voltar não retorna ao checkout.
+- **"Meus pedidos"** abre pela aba "Conta". O pedido por Pix tem "Copiar" e "Simular pagamento", como no site.
+- **Dados do cartão:** o app não guarda no aparelho nada do que foi digitado no checkout.
+
 ## Critérios de aceite
 
 - **Dado** o login com o `qa_user`, **quando** abro `/biblioteca`, **então** vejo Torres de Cristal e Arena de Gelo.
@@ -216,3 +233,14 @@ Dados inválidos do formulário (nome, CPF, e-mail, número, nome no cartão, va
 - **Dado** um carrinho só com aluguéis, **quando** aplico um cupom, **então** recebo 422 "Este cupom não vale para aluguéis.".
 - **Dado** um carrinho com 10 itens entre compras e aluguéis, **quando** adiciono o 11º, **então** recebo 409 "O carrinho aceita no máximo 10 jogos.".
 - **Dado** o login, **quando** leio `GET /api/library`, **então** a resposta é `{ comprados, alugados }`.
+
+### No app
+
+- **Dado** três jogos no carrinho do app, **quando** deslizo o primeiro para a esquerda, **então** só ele sai, e a quantidade da aba passa a 2.
+- **Dado** o checkout preenchido, **quando** giro o aparelho, **então** todos os campos continuam preenchidos.
+- **Dado** o checkout com o teclado aberto, **quando** rolo a tela, **então** alcanço o botão "Pagar".
+- **Dado** o checkout aberto, **quando** toco no Voltar do Android, **então** vejo o carrinho.
+- **Dado** o checkout preenchido, **quando** toco duas vezes seguidas em "Pagar", **então** é criado um pedido só.
+- **Dado** que a conexão caiu depois de eu tocar em "Pagar", **quando** toco de novo com a conexão de volta, **então** existe um pedido só.
+- **Dado** uma promoção que acabou com o checkout aberto, **quando** toco em "Pagar", **então** vejo "Os preços mudaram. Confira o novo total.", o total novo e o formulário ainda preenchido.
+- **Dado** um usuário que saiu do app, **quando** outro entra, **então** o carrinho e os pedidos do anterior não aparecem.
