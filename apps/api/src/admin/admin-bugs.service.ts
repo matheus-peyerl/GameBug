@@ -1,8 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { AdminBug, AdminBugs, AdminChaos } from "@gamebug/shared";
+import type { AdminBug, AdminBugs, AdminChaos, SessionPlatform } from "@gamebug/shared";
 import { draw } from "../bugs/engine";
 import { type BugCatalog, type BugDefinition, platformOf } from "../bugs/catalog";
 import { CHAOS_SEEDS } from "../bugs/definitions/catalog";
+import { MOBILE_PACK_EXTRAS } from "../bugs/packs";
 import { CustomPacksService } from "../bugs/custom-packs.service";
 import { BUG_CATALOG, BUG_PACKS, type BugPacks } from "../bugs/tokens";
 import { ENV } from "../config/env.module";
@@ -33,9 +34,9 @@ export class AdminBugsService {
     };
   }
 
-  async chaos(seed: string): Promise<AdminChaos> {
+  async chaos(seed: string, plataforma: SessionPlatform = "web"): Promise<AdminChaos> {
     const pacotes = await this.packsByBug();
-    const codigos = draw(seed, this.catalog.drawableCodes(), this.env.CHAOS_BUG_COUNT);
+    const codigos = draw(seed, this.catalog.drawableCodes(plataforma), this.env.CHAOS_BUG_COUNT);
     return {
       seed,
       chaos_bug_count: this.env.CHAOS_BUG_COUNT,
@@ -58,6 +59,7 @@ export class AdminBugsService {
       for (const c of codigos) mapa.set(c, [...(mapa.get(c) ?? []), nome]);
     };
     for (const [nome, codigos] of Object.entries(this.fixedPacks)) add(nome, codigos);
+    for (const [nome, codigos] of Object.entries(MOBILE_PACK_EXTRAS)) add(`${nome} (app)`, codigos);
     for (const p of await this.customPacks.list()) add(p.name, p.bugs);
     return mapa;
   }

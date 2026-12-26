@@ -58,7 +58,7 @@ export const msgAdminBugRepetido = (codigo: string) => `Bug repetido: ${codigo}.
 export const msgAdminPacoteDoUsuario = (nome: string) => `Pacote não encontrado: ${nome}.`;
 
 /** Máximo de bugs num pacote próprio: o total de bugs sorteáveis (escopo sessão). */
-export const ADMIN_PACK_MAX_BUGS = 74;
+export const ADMIN_PACK_MAX_BUGS = 81;
 
 const nomeProprio = (campo: string) =>
   z
@@ -331,7 +331,10 @@ export const adminBugsSchema = z.object({
 export type AdminBugs = z.infer<typeof adminBugsSchema>;
 
 /** Query de `GET /api/admin/chaos`. */
-export const adminChaosQuerySchema = z.object({ seed: seedSchema });
+export const adminChaosQuerySchema = z.object({
+  seed: seedSchema,
+  plataforma: z.enum(["web", "mobile"], { message: "Plataforma inexistente." }).default("web"),
+});
 export type AdminChaosQuery = z.infer<typeof adminChaosQuerySchema>;
 
 /** Resposta de `GET /api/admin/chaos`: o que o `chaos_user` recebe com a seed. */

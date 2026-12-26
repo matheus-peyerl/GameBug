@@ -184,7 +184,7 @@ describe("POST /api/auth/login: usuários fixos e próprios", () => {
     const chaos = await login(server, "chaos_user", { seed: "suite-01" });
     expect(await prisma.testSession.findUniqueOrThrow({ where: { id: chaos.sessionId } })).toMatchObject({
       seed: "suite-01",
-      activeBugs: draw("suite-01", CATALOG.drawableCodes(), 5),
+      activeBugs: draw("suite-01", CATALOG.drawableCodes("web"), 5),
     });
     const checkout = await login(server, "checkout_bug_user", { seed: "abc" });
     expect(await prisma.testSession.findUniqueOrThrow({ where: { id: checkout.sessionId } })).toMatchObject({

@@ -61,8 +61,8 @@ export class AdminBugsController {
     description: "O catálogo.",
     type: AdminBugsDto,
     example: {
-      total: 76,
-      sorteaveis: 74,
+      total: 83,
+      sorteaveis: 81,
       itens: [BUG_EXAMPLE],
       seeds_conhecidas: {
         valem: true,
@@ -82,12 +82,19 @@ export class AdminBugsController {
     description:
       "O que o `chaos_user` recebe ao entrar com a seed: os bugs sorteados (`CHAOS_BUG_COUNT` entre os " +
       "sorteáveis) e as surpresas, em segundos desde o login. Com `BUGS_ENABLED=false` o login não dá " +
-      "bugs, mas a prévia mostra o sorteio mesmo assim (`bugs_enabled` avisa).",
+      "bugs, mas a prévia mostra o sorteio mesmo assim (`bugs_enabled` avisa). O site sorteia só entre os " +
+      "bugs de servidor e do site; o app, entre todos.",
   })
   @ApiQuery({
     name: "seed",
     description: "Seed do login (1 a 32 caracteres: letras, números, _ e -).",
     example: "cat-0005",
+  })
+  @ApiQuery({
+    name: "plataforma",
+    required: false,
+    enum: ["web", "mobile"],
+    description: "Onde o login acontece: `web` (site, padrão) ou `mobile` (app).",
   })
   @ApiOkResponse({
     description: "O sorteio da seed.",
@@ -104,7 +111,7 @@ export class AdminBugsController {
   })
   @ApiUnauthorizedResponse(SEM_LOGIN)
   @ApiUnprocessableEntityResponse({
-    description: "Seed ausente ou fora do formato.",
+    description: "Seed ausente ou fora do formato, ou plataforma inexistente.",
     type: ProblemDetailsDto,
     example: problem(422, "Os dados enviados são inválidos.", {
       errors: [
@@ -116,6 +123,6 @@ export class AdminBugsController {
     }),
   })
   chaos(@Query() query: AdminChaosQueryDto): Promise<AdminChaos> {
-    return this.bugs.chaos(query.seed);
+    return this.bugs.chaos(query.seed, query.plataforma);
   }
 }

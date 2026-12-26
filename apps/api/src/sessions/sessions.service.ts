@@ -3,6 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { seedSchema, type SessionPlatform } from "@gamebug/shared";
 import type { Account, Prisma, SessionEvent, TestSession } from "@prisma/client";
 import { BUG_CATALOG, BUG_PACKS, type BugPacks } from "../bugs/bugs.module";
+import { packFor } from "../bugs/packs";
 import { BugCatalog } from "../bugs/catalog";
 import { isActive } from "../bugs/active";
 import { draw, newSeed } from "../bugs/engine";
@@ -43,7 +44,7 @@ export class SessionsService {
   ) {}
 
   /**
-   * Cria a sessão de um login. Os bugs ativos dependem do perfil:
+   * Cria a sessão de um login. Os bugs ativos dependem do perfil e da plataforma:
    * qa → nenhum; fixed → o pacote; chaos → sorteio pela seed (informada ou gerada); incident → nenhum.
    * A seed só vale para o chaos e o incident (nos outros perfis é ignorada); nesses dois ela também
    * sorteia a agenda de incidentes de surpresa, gravada junto com a sessão.
@@ -63,10 +64,10 @@ export class SessionsService {
       }
       sessionSeed = seed ?? newSeed();
       if (profile.kind === "chaos") {
-        activeBugs = draw(sessionSeed, this.catalog.drawableCodes(), this.env.CHAOS_BUG_COUNT);
+        activeBugs = draw(sessionSeed, this.catalog.drawableCodes(platform), this.env.CHAOS_BUG_COUNT);
       }
     } else if (profile.kind === "fixed" && profile.pack) {
-      activeBugs = [...this.packs[profile.pack]].sort();
+      activeBugs = packFor(this.packs, profile.pack, platform);
     }
 
     if (!this.env.BUGS_ENABLED) activeBugs = [];

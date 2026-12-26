@@ -2,7 +2,9 @@ import type { INestApplication } from "@nestjs/common";
 import { MSG_ADMIN_LOGIN } from "@gamebug/shared";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { CATALOG } from "../../src/bugs/catalog";
 import { CHAOS_SEEDS } from "../../src/bugs/definitions/catalog";
+import { draw } from "../../src/bugs/engine";
 import { PrismaService } from "../../src/prisma/prisma.service";
 import { createTestApp } from "../helpers/create-test-app";
 import { truncateAll } from "../helpers/db";
@@ -53,9 +55,9 @@ describe("admin: catálogo de bugs e prévia do chaos_user", () => {
     it("catálogo: totais, escopo e pacotes fixos e próprios", async () => {
       const r = await get("/bugs");
       expect(r.status, r.text).toBe(200);
-      expect(r.body.total).toBe(76);
-      expect(r.body.sorteaveis).toBe(74);
-      expect(r.body.itens).toHaveLength(76);
+      expect(r.body.total).toBe(83);
+      expect(r.body.sorteaveis).toBe(81);
+      expect(r.body.itens).toHaveLength(83);
       const codigos = (r.body.itens as Bug[]).map((b) => b.codigo);
       expect(codigos).toEqual([...codigos].sort());
       expect(bug(r.body.itens, "CHK_TOTAL_CENTAVO").pacotes).toEqual(["checkout"]);
@@ -63,6 +65,10 @@ describe("admin: catálogo de bugs e prévia do chaos_user", () => {
       expect(bug(r.body.itens, "CAT_FILTRO_PRECO_EXCLUSIVO").pacotes).toEqual([]);
       expect(bug(r.body.itens, "CHK_TOTAL_CENTAVO")).toMatchObject({ plataforma: "ambos" });
       expect(bug(r.body.itens, "CAT_CAPA_TROCADA")).toMatchObject({ plataforma: "web" });
+      expect(bug(r.body.itens, "MOB_ROLAGEM_PARA")).toMatchObject({
+        plataforma: "mobile",
+        pacotes: ["flaky (app)"],
+      });
 
       const p = await request(c.server)
         .post("/api/admin/packs")
@@ -96,6 +102,20 @@ describe("admin: catálogo de bugs e prévia do chaos_user", () => {
         }
       },
     );
+
+    it("a prévia por plataforma: site por padrão, app com o catálogo inteiro, outra → 422", async () => {
+      const codigos = async (q: string) =>
+        ((await get(`/chaos?seed=suite-01${q}`)).body.bugs as Bug[]).map((b) => b.codigo);
+      const web = draw("suite-01", CATALOG.drawableCodes("web"), 5);
+      expect(await codigos("")).toEqual(web);
+      expect(await codigos("&plataforma=web")).toEqual(web);
+      expect(await codigos("&plataforma=mobile")).toEqual(
+        draw("suite-01", CATALOG.drawableCodes("mobile"), 5),
+      );
+      const r = await get("/chaos?seed=suite-01&plataforma=ios");
+      expect(r.status).toBe(422);
+      expect((r.body.errors as { campo: string }[])[0]!.campo).toBe("plataforma");
+    });
 
     it("as surpresas batem com as gravadas no login", async () => {
       const seed = "cat-0005";

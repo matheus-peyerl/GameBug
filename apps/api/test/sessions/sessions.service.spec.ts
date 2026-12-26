@@ -157,7 +157,7 @@ describe("SessionsService com o catálogo real", () => {
   it("chaos_user com catálogo real sorteia 5 dos bugs de sessão", async () => {
     const s = await app.get(SessionsService).create("chaos_user", "qualquer");
     expect(s.activeBugs).toHaveLength(5);
-    expect(s.activeBugs).toEqual(draw("qualquer", CATALOG.drawableCodes(), 5));
+    expect(s.activeBugs).toEqual(draw("qualquer", CATALOG.drawableCodes("web"), 5));
   });
 
   it("auth_bug_user recebe o pacote auth ordenado", async () => {

@@ -1,4 +1,4 @@
-// ⚠️ Os ramos CHK_VALIDADE_PASSADA, CHK_PAGAMENTO_DUPLICADO, RNT_INICIO_PASSADO, INC_PEDIDO_FANTASMA e INC_RETRY_DUPLICA_PEDIDO são bugs PROPOSITAIS (gabarito do treino de QA): não remova.
+// ⚠️ Os ramos CHK_VALIDADE_PASSADA, CHK_PAGAMENTO_DUPLICADO, MOB_TOQUE_DUPLO_DOIS_PEDIDOS, RNT_INICIO_PASSADO, INC_PEDIDO_FANTASMA e INC_RETRY_DUPLICA_PEDIDO são bugs PROPOSITAIS (gabarito do treino de QA): não remova.
 import { randomUUID } from "node:crypto";
 import { HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
 import {
@@ -46,7 +46,7 @@ export const PARCELAS_INDISPONIVEIS =
 
 /** Prazo do Pix, no relógio da sessão. */
 export const PIX_MINUTOS = 30;
-/** Janela do carrinho retido do CHK_PAGAMENTO_DUPLICADO, em hora real. */
+/** Janela do carrinho retido do CHK_PAGAMENTO_DUPLICADO e do MOB_TOQUE_DUPLO_DOIS_PEDIDOS, em hora real. */
 export const JANELA_DUPLICADO_MS = 3000;
 
 export const INCLUDE = {
@@ -349,10 +349,11 @@ export class CheckoutService {
 
     // 3. O carrinho. Durante a janela do carrinho retido, ele já foi pago: conta como vazio, menos para o bug.
     const duplicaBug = isActive(session, "CHK_PAGAMENTO_DUPLICADO", this.env);
+    const toqueDuplo = isActive(session, "MOB_TOQUE_DUPLO_DOIS_PEDIDOS", this.env);
     const retido = row.cart_hold_until !== null && row.cart_hold_until > this.realNow();
-    // ⚠️ Bug proposital (CHK_PAGAMENTO_DUPLICADO): na janela, um cartão aprovado paga de novo o carrinho
+    // ⚠️ Bugs propositais (CHK_PAGAMENTO_DUPLICADO e MOB_TOQUE_DUPLO_DOIS_PEDIDOS): na janela, um cartão aprovado paga de novo o carrinho
     // do último pedido pago (mesmos itens e cupom).
-    const duplicata = retido && duplicaBug && cartao !== null && recusa === null;
+    const duplicata = retido && (duplicaBug || toqueDuplo) && cartao !== null && recusa === null;
     const retida = duplicata ? await this.retainedSnapshot(tx, session, vigentes) : null;
     const snap: CartSnapshot | null = reenvio
       ? this.orderSnapshot(existente, session, vigentes)
@@ -492,7 +493,8 @@ export class CheckoutService {
     const pagos = row.card_orders_paid + 1;
     // ⚠️ Bug proposital (CHK_PAGAMENTO_DUPLICADO): na 2ª, 4ª... compra por cartão aprovado da sessão,
     // o carrinho não esvazia: fica retido por 3 s (hora real) e um 2º envio com chave nova paga de novo.
-    if (duplicaBug && pagos % 2 === 0) {
+    // ⚠️ Bug proposital (MOB_TOQUE_DUPLO_DOIS_PEDIDOS): o mesmo, em toda compra por cartão aprovado.
+    if (toqueDuplo || (duplicaBug && pagos % 2 === 0)) {
       await tx.testSession.update({
         where: { id: sessionId },
         data: {

@@ -1,4 +1,5 @@
 // ⚠️ Os desvios deste módulo são PROPOSITAIS (gabarito do treino de QA): não corrija, não remova, não "limpe".
+import type { SessionPlatform } from "@gamebug/shared";
 import { DEFINITIONS } from "./definitions";
 
 export type BugType =
@@ -96,9 +97,15 @@ export class BugCatalog {
     return [...this.byCode.keys()].sort();
   }
 
-  /** Códigos que o sorteio do chaos_user pode escolher: só os de escopo sessão, ordenados. */
-  drawableCodes(): string[] {
-    return this.codes().filter((c) => this.byCode.get(c)!.scope === "sessao");
+  /**
+   * Códigos que o sorteio do chaos_user pode escolher: só os de escopo sessão, ordenados. No site ficam de
+   * fora os bugs só do app, para as seeds dele não mudarem; no app (e sem plataforma) vale o catálogo inteiro.
+   */
+  drawableCodes(platform?: SessionPlatform): string[] {
+    return this.codes().filter((c) => {
+      const bug = this.byCode.get(c)!;
+      return bug.scope === "sessao" && !(platform === "web" && platformOf(bug) === "mobile");
+    });
   }
 }
 

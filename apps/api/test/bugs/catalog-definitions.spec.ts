@@ -69,18 +69,18 @@ describe("bugs do catálogo", () => {
   });
 
   // A contagem do catálogo sorteável fica só aqui (antes repetida em cada spec de área).
-  it("drawableCodes tem 74: todos os bugs de escopo sessão", () => {
+  it("drawableCodes tem 81: todos os bugs de escopo sessão", () => {
     const sessao = CATALOG.all()
       .filter((b) => b.scope === "sessao")
       .map((b) => b.code)
       .sort();
     expect([...CATALOG.drawableCodes()].sort()).toEqual(sessao);
-    expect(sessao).toHaveLength(74);
+    expect(sessao).toHaveLength(81);
   });
 
   it("cada CHAOS_SEEDS sorteia o seu bug com 5 bugs por login", () => {
     for (const [codigo, seed] of Object.entries(CHAOS_SEEDS)) {
-      expect(draw(seed, CATALOG.drawableCodes(), 5), `${codigo} pela seed ${seed}`).toContain(codigo);
+      expect(draw(seed, CATALOG.drawableCodes("web"), 5), `${codigo} pela seed ${seed}`).toContain(codigo);
     }
     expect(Object.keys(CHAOS_SEEDS).sort()).toEqual([
       "CAT_FILTRO_PRECO_EXCLUSIVO",
@@ -103,7 +103,7 @@ describe("bugs do catálogo", () => {
     for (const [codigo, seeds] of citadas) {
       expect([...seeds], codigo).toEqual([CHAOS_SEEDS[codigo as keyof typeof CHAOS_SEEDS]]);
       for (const seed of seeds) {
-        expect(draw(seed, CATALOG.drawableCodes(), 5), `${codigo} pela seed ${seed}`).toContain(codigo);
+        expect(draw(seed, CATALOG.drawableCodes("web"), 5), `${codigo} pela seed ${seed}`).toContain(codigo);
       }
     }
   });

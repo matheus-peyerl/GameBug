@@ -2,7 +2,7 @@
 import { Global, Inject, Module, type OnModuleInit } from "@nestjs/common";
 import { BugCatalog, CATALOG } from "./catalog";
 import { CustomPacksService } from "./custom-packs.service";
-import { PACKS, validatePacks } from "./packs";
+import { MOBILE_PACK_EXTRAS, PACKS, validatePacks } from "./packs";
 import { BUG_CATALOG, BUG_PACKS, type BugPacks } from "./tokens";
 
 // Os tokens ficam num arquivo à parte (o CustomPacksService também os usa, sem import circular).
@@ -26,5 +26,7 @@ export class BugsModule implements OnModuleInit {
   /** A API não sobe com um pacote que cita bug inexistente. */
   onModuleInit(): void {
     validatePacks(this.catalog, this.packs);
+    // Os extras do app só existem no catálogo real (os testes trocam o catálogo e os pacotes).
+    if (this.packs === PACKS) validatePacks(this.catalog, MOBILE_PACK_EXTRAS);
   }
 }
