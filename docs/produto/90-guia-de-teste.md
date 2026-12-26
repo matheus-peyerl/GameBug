@@ -220,7 +220,7 @@ O GameBug também tem um app Android, para treinar automação mobile. Ele usa a
 - **Começar do zero:** `adb shell pm clear br.gamebug.app` apaga o servidor e a sessão guardados.
 - **Seeds:** a mesma seed repete o cenário **dentro da mesma plataforma**. O `chaos_user` do site e o do app podem receber conjuntos diferentes com a mesma seed, porque o app tem variações só dele: no app, o sorteio escolhe entre **84 bugs**. Anote a seed junto com a plataforma.
 - **Pela API:** o relógio, o reset e os incidentes de uma sessão do app são comandados com o token dela, como no site.
-- **Ferramentas:** use a que preferir. Appium (com o driver UiAutomator2) e Maestro são as mais comuns. Para ver os elementos da tela, há o Appium Inspector e o `adb shell uiautomator dump`.
+- **Ferramentas:** use a que preferir. Appium (com o driver UiAutomator2) e Maestro são as mais comuns. Para ver os elementos da tela, há o Appium Inspector e o `adb shell uiautomator dump`. Na tela do jogo, o tempo muda a cada segundo, e essas ferramentas esperam a tela parar: o `dump` não responde, e o Appium demora em cada comando. No Appium, use a configuração `waitForIdleTimeout` com `0` nessa tela.
 
 ## No site publicado
 

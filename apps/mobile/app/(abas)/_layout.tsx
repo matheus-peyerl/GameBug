@@ -23,7 +23,7 @@ export default function Abas() {
         tabBarInactiveTintColor: cores.textoFraco,
         tabBarIconStyle: { display: "none" },
         tabBarLabelPosition: "beside-icon",
-        tabBarLabelStyle: { fontSize: 12, marginStart: 0 },
+        tabBarLabelStyle: { fontSize: 12, marginStart: 0, marginEnd: 0 },
       }}
     >
       <Tabs.Screen name="inicio" options={aba(t.inicio.titulo)} />
