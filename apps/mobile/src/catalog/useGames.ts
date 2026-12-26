@@ -1,6 +1,6 @@
 import type { GamesPage, GameSummary } from "@gamebug/shared";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { useAction } from "@/lib/useAction";
 import { VARIANTES } from "@/presentation/ids";
@@ -45,6 +45,16 @@ export function useGames(filtros: Filtros) {
     return dobrada === chave ? [...(paginas?.[0]?.itens ?? []), ...unicos] : unicos;
   }, [paginas, dobrada, chave]);
 
+  // A lista avisa uma vez só que chegou ao fim: se foi durante uma releitura, a página fica pedida.
+  const pedida = useRef<unknown>(null);
+  const { isFetching, hasNextPage, fetchNextPage } = q;
+  useEffect(() => {
+    if (isFetching || pedida.current === null) return;
+    const daqui = pedida.current === chave;
+    pedida.current = null;
+    if (daqui && hasNextPage) void fetchNextPage({ cancelRefetch: false });
+  }, [isFetching, hasNextPage, fetchNextPage, chave]);
+
   const erroPagina = q.isFetchNextPageError;
   const parada = limitada === true && (paginas?.length ?? 0) >= LIMITE_PAGINAS;
   return {
@@ -59,7 +69,9 @@ export function useGames(filtros: Filtros) {
     erroAtualizar: recarga.erro,
     recarregar: () => void recarga.executar(),
     carregarMais: () => {
-      if (q.hasNextPage && !q.isFetching && !erroPagina && !parada) {
+      if (parada || erroPagina) return;
+      if (q.isFetching && !q.isFetchingNextPage) pedida.current = chave;
+      else if (q.hasNextPage && !q.isFetching) {
         void q.fetchNextPage({ cancelRefetch: false });
       }
     },

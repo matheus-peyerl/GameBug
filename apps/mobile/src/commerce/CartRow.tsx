@@ -49,7 +49,7 @@ export function CartRow({ item, podeDeslizar, aoRemover, aoDeslizar }: Props) {
           accessibilityActions={[{ name: "remover", label: t.carrinho.remover }]}
           onAccessibilityAction={aoRemover}
           style={estilos.nome}
-          onPress={() => router.push(`/jogo/${item.slug}`)}
+          onPress={() => router.navigate(`/jogo/${item.slug}`)}
         >
           {item.nome}
         </Text>

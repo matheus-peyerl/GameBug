@@ -33,7 +33,7 @@ export default function Pedidos() {
       {data?.length === 0 && (
         <>
           <Texto testID="pedidos-vazio">{t.pedidos.vazio}</Texto>
-          <Button rotulo={t.pedidos.verJogos} onPress={() => router.navigate("/jogos")} />
+          <Button rotulo={t.pedidos.verJogos} onPress={() => router.dismissTo("/jogos")} />
         </>
       )}
       {data !== undefined && data.length > 0 && (
@@ -43,7 +43,7 @@ export default function Pedidos() {
               key={p.id}
               accessibilityRole="link"
               testID={`pedido-${p.numero}`}
-              onPress={() => router.push(`/pedido/${p.id}`)}
+              onPress={() => router.navigate(`/pedido/${p.id}`)}
               style={estilos.pedido}
             >
               <Text style={estilos.numero}>{t.pedidos.numero(p.numero)}</Text>

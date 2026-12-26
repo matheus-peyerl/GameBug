@@ -97,7 +97,7 @@ export default function Carrinho() {
           <Button
             rotulo={t.carrinho.finalizar}
             testID="carrinho-finalizar"
-            onPress={() => router.push("/checkout")}
+            onPress={() => router.navigate("/checkout")}
           />
         </>
       )}

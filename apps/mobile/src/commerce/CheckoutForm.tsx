@@ -51,9 +51,11 @@ interface Props {
   readonly livre: boolean;
   readonly aoCriar: () => void;
   readonly aoConcluir: (pedido: Order) => void;
+  /** Falha com a tela já fechada: devolve true se cuidou do aviso. */
+  readonly aoFalharFora: (e: unknown) => boolean;
 }
 
-export function CheckoutForm({ cart, livre, aoCriar, aoConcluir }: Props) {
+export function CheckoutForm({ cart, livre, aoCriar, aoConcluir, aoFalharFora }: Props) {
   const [aviso, setAviso] = useState<string | null>(null);
   // O resolver é criado uma vez e lê o relógio atual por aqui.
   const agora = useRef(cart.agora);
@@ -95,6 +97,7 @@ export function CheckoutForm({ cart, livre, aoCriar, aoConcluir }: Props) {
     aoCriar,
     aoConcluir,
     aoFalhar: (e) => {
+      if (aoFalharFora(e)) return;
       const porCampo = fieldErrors(e);
       const conhecidos = CAMPOS.filter((c) => porCampo[c] !== undefined);
       for (const c of conhecidos) setError(c, { type: "servidor", message: porCampo[c] ?? "" });

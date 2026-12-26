@@ -169,6 +169,52 @@ describe("checkout", () => {
     expect(envios(api)).toHaveLength(1);
   });
 
+  test("dois toques em Finalizar compra: a confirmação do pedido continua na tela", async () => {
+    mockApi({
+      ...LOGIN,
+      "GET /cart": ok(UM),
+      [`GET /orders/${PEDIDO.id}`]: ok(PEDIDO),
+      "POST /checkout": CRIADO,
+    });
+    await abrir("/carrinho", { logado: true });
+    const onClick = (await screen.findByTestId("carrinho-finalizar")).props.onClick as (e: object) => void;
+    await act(() => {
+      onClick({});
+      onClick({});
+    });
+    await screen.findByTestId("checkout-pagar");
+    await preencher();
+    await pagar();
+    await screen.findByTestId("pedido-concluido");
+    await act(() => jest.advanceTimersByTimeAsync(500));
+    expect(screen).toHavePathname(`/pedido/${PEDIDO.id}`);
+    await act(() => router.back());
+    await waitFor(() => expect(screen).toHavePathname("/carrinho"));
+  });
+
+  test("resposta que chega depois de sair do checkout avisa, sem trocar a tela", async () => {
+    const lenta = pendente(CRIADO);
+    await abrirCheckout({ "POST /checkout": lenta.rota });
+    await preencher();
+    await pagar();
+    await voltarDoAndroid();
+    await waitFor(() => expect(screen).toHavePathname("/carrinho"));
+    await act(() => lenta.responder());
+    expect(await screen.findByText("Compra concluída: pedido GB-0004.")).toBeOnTheScreen();
+    expect(screen).toHavePathname("/carrinho");
+    expect(await screen.findByTestId("carrinho-vazio")).toBeOnTheScreen();
+  });
+
+  test("recusa que chega depois de sair do checkout também avisa", async () => {
+    const lenta = pendente(problema(402, "Saldo insuficiente."));
+    await abrirCheckout({ "POST /checkout": lenta.rota });
+    await preencher();
+    await pagar();
+    await voltarDoAndroid();
+    await act(() => lenta.responder());
+    expect(await screen.findByText("Saldo insuficiente.")).toBeOnTheScreen();
+  });
+
   test("resposta perdida ou 503: a mesma chave; recusa do cartão: chave nova", async () => {
     const respostas: (Rota | Error)[] = [
       semRede(),

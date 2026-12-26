@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuth } from "@/auth/AuthProvider";
 import { cores, espaco } from "./theme";
 
 const DURACAO_MS = 4000;
@@ -10,9 +11,11 @@ const Contexto = createContext<(texto: string) => void>(() => undefined);
 export const useSnackbar = () => useContext(Contexto);
 
 export function SnackbarProvider({ children }: { children: ReactNode }) {
-  const [aviso, setAviso] = useState<{ texto: string } | null>(null);
+  const [aviso, setAviso] = useState<{ texto: string; sessao: string | undefined } | null>(null);
   const { bottom } = useSafeAreaInsets();
-  const mostrar = useCallback((texto: string) => setAviso({ texto }), []);
+  const sessao = useAuth().me?.sessao.id;
+  // O aviso é da sessão em que a ação começou: se outra pessoa entrou enquanto isso, ele não aparece.
+  const mostrar = useCallback((texto: string) => setAviso({ texto, sessao }), [sessao]);
 
   useEffect(() => {
     if (!aviso) return;
@@ -23,7 +26,7 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
   return (
     <Contexto.Provider value={mostrar}>
       {children}
-      {aviso && (
+      {aviso?.sessao === sessao && aviso && (
         <View pointerEvents="none" style={[estilos.area, { bottom: bottom + 64 }]}>
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={estilos.texto}>
             {aviso.texto}

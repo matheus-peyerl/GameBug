@@ -1,4 +1,4 @@
-import { mockApi, problema, semRede } from "../../test/api";
+import { pendente, mockApi, problema, semRede } from "../../test/api";
 import { sessionStore } from "../auth/session-store";
 import { ApiError, createApi, NetworkError } from "./client";
 import { errorMessage } from "./errors";
@@ -60,18 +60,35 @@ describe("createApi", () => {
     expect(aoExpirar).not.toHaveBeenCalled();
   });
 
-  test("um 401 que chega depois da troca repete com o token novo, sem renovar de novo", async () => {
+  test("um 401 que chega depois da renovação repete com o token novo, sem renovar de novo", async () => {
+    await sessionStore.gravar(sessao(1));
+    const velho = (p: { headers: Record<string, string> }) => p.headers.Authorization === "Bearer acesso-1";
+    const lenta = pendente(VENCIDO);
+    const { de } = mockApi({
+      "GET /lento": (p) => (velho(p) ? lenta.rota() : { status: 200, body: "ok" }),
+      "GET /rapido": (p) => (velho(p) ? VENCIDO : { status: 200, body: "ok" }),
+      "POST /auth/refresh": tokens(2),
+    });
+    const api = createApi({ servidor: A, aoExpirar: jest.fn() });
+    const lento = api.get("/lento");
+    expect(await api.get("/rapido")).toBe("ok");
+    lenta.responder();
+    expect(await lento).toBe("ok");
+    expect(de("POST /auth/refresh")).toHaveLength(1);
+  });
+
+  test("uma ação recusada depois de outro login não se repete com a sessão nova", async () => {
     await sessionStore.gravar(sessao(1));
     const { de } = mockApi({
-      "GET /lento": async (p) => {
-        if (p.headers.Authorization !== "Bearer acesso-1") return { status: 200, body: "ok" };
-        await sessionStore.gravar(sessao(2)); // outra chamada renovou enquanto esta esperava
+      "POST /cart/items": async () => {
+        await sessionStore.gravar(sessao(7)); // saiu, e outra pessoa entrou
         return VENCIDO;
       },
-      "POST /auth/refresh": tokens(3),
     });
-    expect(await createApi({ servidor: A, aoExpirar: jest.fn() }).get("/lento")).toBe("ok");
-    expect(de("POST /auth/refresh")).toHaveLength(0);
+    const api = createApi({ servidor: A, aoExpirar: jest.fn() });
+    await expect(api.post("/cart/items", { jogo_id: 3 })).rejects.toMatchObject({ status: 401 });
+    expect(de("POST /cart/items")).toHaveLength(1);
+    expect(await sessionStore.ler(A)).toEqual(sessao(7));
   });
 
   test("renovação recusada: avisa uma vez e apaga a sessão", async () => {

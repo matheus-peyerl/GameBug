@@ -143,6 +143,23 @@ describe("catálogo", () => {
   });
 });
 
+test("chegar ao fim durante uma releitura pede a página seguinte quando ela termina", async () => {
+  const relida = pendente(ok(pagina(1)));
+  let leituras = 0;
+  await abrirJogos({
+    "GET /games?pagina=1": () => (leituras++ === 0 ? ok(pagina(1)) : relida.rota()),
+    "GET /games?ordem=nome&pagina=1": ok({ ...pagina(1, 1), itens: [jogo(99)] }),
+  });
+  await contar(12);
+  await escolher("Ordenar por", "Nome (A a Z)");
+  await waitFor(() => expect(jogosDaLista()).toHaveLength(1));
+  await escolher("Ordenar por", "Relevância");
+  await waitFor(() => expect(leituras).toBe(2));
+  await rolar();
+  await act(() => relida.responder());
+  await contar(24);
+});
+
 describe("variações do catálogo", () => {
   test("paginas: para em 24, sem aviso de fim", async () => {
     const api = await abrirJogos({}, [VARIANTES.paginas]);

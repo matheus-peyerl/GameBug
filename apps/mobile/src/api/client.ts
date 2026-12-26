@@ -111,6 +111,15 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     aoExpirar();
   }
 
+  /** Token de acesso → o que a renovação pôs no lugar dele. */
+  const sucessor = new Map<string, string>();
+  /** Se `novo` é da mesma sessão de `antigo`, e não de outro login. */
+  function mesmaSessao(antigo: string, novo: string): boolean {
+    let t: string | undefined = antigo;
+    while (t !== undefined && t !== novo) t = sucessor.get(t);
+    return t === novo;
+  }
+
   let renovando: Promise<string | null> | null = null;
 
   /** O token de acesso novo, ou null se a sessão acabou. Uma renovação por vez. */
@@ -132,6 +141,7 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
         access: novo.access_token,
         refresh: novo.refresh_token ?? atual.refresh,
       });
+      sucessor.set(atual.access, novo.access_token);
       return novo.access_token;
     })().finally(() => {
       renovando = null;
@@ -151,7 +161,8 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
       // Outra chamada pode ter renovado enquanto esta esperava: aí basta repetir com o token atual.
       const atual = (await sessionStore.ler(servidor))?.access;
       const novo = atual !== undefined && atual !== token ? atual : await renovar();
-      if (novo !== null) {
+      // Se outra pessoa entrou, a ação era da sessão anterior: não se repete na dela.
+      if (novo !== null && mesmaSessao(token, novo)) {
         r = await enviar(method, path, body, novo, extras);
         if (r.status === 401) await encerrar(novo);
       }

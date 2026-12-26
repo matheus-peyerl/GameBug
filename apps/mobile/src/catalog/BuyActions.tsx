@@ -35,7 +35,7 @@ export function BuyActions({ jogo }: { jogo: GameDetail }) {
         onPress={() => void compra.executar()}
       />
       {noCarrinho && (
-        <Button tipo="link" rotulo={t.detalhe.verCarrinho} onPress={() => router.navigate("/carrinho")} />
+        <Button tipo="link" rotulo={t.detalhe.verCarrinho} onPress={() => router.dismissTo("/carrinho")} />
       )}
       {compra.erro !== null && <Notice tipo="erro" texto={errorMessage(compra.erro)} />}
       <Button rotulo={t.detalhe.alugar} desativado onPress={() => undefined} />

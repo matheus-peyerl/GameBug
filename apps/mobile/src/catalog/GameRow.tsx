@@ -19,7 +19,7 @@ export const GameRow = memo(function GameRow({ jogo }: { jogo: GameSummary }) {
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={`${jogo.nome}, ${nota}, ${preco}`}
-      onPress={() => router.push(`/jogo/${jogo.slug}`)}
+      onPress={() => router.navigate(`/jogo/${jogo.slug}`)}
       style={estilos.linha}
     >
       <View importantForAccessibility="no-hide-descendants">

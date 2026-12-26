@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { mockApi, pendente, problema, type Rota } from "../../test/api";
 import { abrir, carrinho, limpar, LOGIN, ME, ok } from "../../test/app";
 import { FAROL, item, NOITE, TRES, UM, VALE } from "../../test/compra";
@@ -176,4 +177,47 @@ test("ao trocar de usuário, o carrinho do anterior não aparece, nem com a resp
   await act(() => atrasada.responder());
   expect(await screen.findByText("Seu carrinho está vazio")).toBeOnTheScreen();
   expect(screen.queryByText("Vale dos Ecos")).toBeNull();
+});
+
+test("sessão que acaba no meio da pilha: o próximo usuário não volta à tela do anterior", async () => {
+  let vale = true;
+  mockApi({
+    ...LOGIN,
+    "GET /cart": () => (vale ? ok(UM) : ok(carrinho([]))),
+    "GET /orders": () => (vale ? ok([]) : problema(401, "Sessão expirada.")),
+    "POST /auth/refresh": problema(401, "Sessão expirada."),
+  });
+  await abrir("/conta", { logado: true });
+  vale = false;
+  await fireEvent.press(await screen.findByTestId("conta-pedidos"));
+  await screen.findByText("Sua sessão expirou. Entre novamente.");
+  await fireEvent.changeText(screen.getByTestId("login-usuario"), "qa_user");
+  await fireEvent.changeText(screen.getByTestId("login-senha"), "gamebug123");
+  await fireEvent.press(screen.getByTestId("login-entrar"));
+  await waitFor(() => expect(screen).toHavePathname("/inicio"));
+  expect(router.canGoBack()).toBe(false);
+});
+
+test("a resposta atrasada de uma ação do usuário anterior não avisa o seguinte", async () => {
+  const atrasada = pendente(ok(carrinho([])));
+  let quem = "a";
+  mockApi({
+    ...LOGIN,
+    "GET /auth/me": () => ok({ ...ME, sessao: { ...ME.sessao, id: quem } }),
+    "GET /cart": () => ok(quem === "a" ? UM : carrinho([])),
+    "DELETE /cart/items/3": atrasada.rota,
+    "POST /auth/logout": { status: 204 },
+  });
+  await abrir("/carrinho", { logado: true });
+  await fireEvent.press(await screen.findByTestId("carrinho-remover-vale-dos-ecos"));
+  await fireEvent.press(screen.getByRole("tab", { name: "Conta" }));
+  await fireEvent.press(await screen.findByTestId("conta-sair"));
+  quem = "b";
+  await fireEvent.changeText(await screen.findByTestId("login-usuario"), "qa_user");
+  await fireEvent.changeText(screen.getByTestId("login-senha"), "gamebug123");
+  await fireEvent.press(screen.getByTestId("login-entrar"));
+  await screen.findByText("Olá, qa_user!");
+  await act(() => atrasada.responder());
+  await act(() => jest.advanceTimersByTimeAsync(500));
+  expect(screen.queryByText(/removido do carrinho/)).toBeNull();
 });

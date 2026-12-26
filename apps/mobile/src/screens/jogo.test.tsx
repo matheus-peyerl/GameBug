@@ -1,9 +1,10 @@
 import type { Review, ReviewsPage } from "@gamebug/shared";
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { mockApi, problema, type Rota } from "../../test/api";
 import { abrir, limpar, LOGIN, ok } from "../../test/app";
 import { TRES, UM } from "../../test/compra";
-import { DETALHE } from "../../test/jogos";
+import { CATALOGO, DETALHE, pagina } from "../../test/jogos";
 
 beforeEach(limpar);
 
@@ -97,6 +98,21 @@ describe("detalhe do jogo", () => {
     expect(screen.getByRole("button", { name: "No carrinho" })).toBeDisabled();
     await fireEvent.press(screen.getByRole("button", { name: "Ver carrinho" }));
     await waitFor(() => expect(screen).toHavePathname("/carrinho"));
+  });
+
+  test("depois de Ver carrinho, não sobra o detalhe embaixo: Voltar vai ao Início e dali sai", async () => {
+    await abrirJogo({
+      ...CATALOGO,
+      "GET /games?pagina=1": ok({ ...pagina(1), itens: [DETALHE] }),
+      "GET /cart": ok(UM),
+    });
+    await act(() => router.replace("/jogos"));
+    await fireEvent.press(await screen.findByRole("link", { name: /^Vale dos Ecos,/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver carrinho" }));
+    await waitFor(() => expect(screen).toHavePathname("/carrinho"));
+    await act(() => router.back());
+    await waitFor(() => expect(screen).toHavePathname("/inicio"));
+    expect(router.canGoBack()).toBe(false);
   });
 
   test("já no carrinho, na biblioteca ou na assinatura", async () => {

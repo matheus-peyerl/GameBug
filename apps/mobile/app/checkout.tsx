@@ -1,7 +1,8 @@
 import { formatBRL, type Order } from "@gamebug/shared";
 import { Redirect, router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { BackHandler, useWindowDimensions, View } from "react-native";
+import { errorMessage } from "@/api/errors";
 import { useAuth } from "@/auth/AuthProvider";
 import { CheckoutForm } from "@/commerce/CheckoutForm";
 import { RentalInfo } from "@/commerce/RentalInfo";
@@ -14,6 +15,7 @@ import { BackButton } from "@/ui/BackButton";
 import { Button } from "@/ui/Button";
 import { Notice } from "@/ui/Notice";
 import { Screen } from "@/ui/Screen";
+import { useSnackbar } from "@/ui/Snackbar";
 import { Texto } from "@/ui/Texto";
 
 export default function Checkout() {
@@ -25,6 +27,18 @@ export default function Checkout() {
   const saida = useVariant(VARIANTES.voltar);
   const livre = useVariant(VARIANTES.envio);
   const criado = useRef(false);
+  const avisar = useSnackbar();
+
+  // Dá para sair com o pagamento em andamento: a resposta só troca de tela se esta ainda estiver aberta.
+  const aberta = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      aberta.current = true;
+      return () => {
+        aberta.current = false;
+      };
+    }, []),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -39,9 +53,11 @@ export default function Checkout() {
 
   // Só abre com itens; depois de criado o pedido, o carrinho vazio é o esperado.
   const vazio = cart?.itens.length === 0;
-  useEffect(() => {
-    if (vazio && !criado.current) router.dismissTo("/carrinho");
-  }, [vazio]);
+  useFocusEffect(
+    useCallback(() => {
+      if (vazio && !criado.current) router.dismissTo("/carrinho");
+    }, [vazio]),
+  );
 
   if (status !== "logado") return <Redirect href="/login" />;
   const pronto = semEspaco !== null && porOrientacao !== null && saida !== null && livre !== null;
@@ -61,11 +77,13 @@ export default function Checkout() {
     );
   }
 
-  const abrirPedido = (pedido: Order) =>
+  const concluir = (pedido: Order) => {
+    if (!aberta.current) return avisar(t.checkout.concluidoFora(pedido.numero, pedido.status === "pago"));
     router.replace({
       pathname: "/pedido/[id]",
       params: { id: pedido.id, ...(pedido.status === "pago" ? { concluido: "1" } : {}) },
     });
+  };
 
   return (
     <Screen titulo={t.checkout.titulo} evitarTeclado={!semEspaco}>
@@ -92,7 +110,12 @@ export default function Checkout() {
         aoCriar={() => {
           criado.current = true;
         }}
-        aoConcluir={abrirPedido}
+        aoConcluir={concluir}
+        aoFalharFora={(e) => {
+          if (aberta.current) return false;
+          avisar(errorMessage(e));
+          return true;
+        }}
       />
     </Screen>
   );

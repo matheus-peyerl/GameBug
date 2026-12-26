@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SENHA_COMUM, USUARIOS_TESTE } from "@gamebug/shared";
-import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { StyleSheet, View } from "react-native";
 import { z } from "zod";
@@ -35,7 +35,16 @@ export default function Login() {
   const entrar = useAction((d: Form) => login(d.usuario, d.senha, d.seed || undefined));
   const campos = Object.values(fieldErrors(entrar.erro));
 
-  if (status === "logado") return <Redirect href="/inicio" />;
+  // Entra com a pilha vazia: uma sessão que acabou longe das abas deixa as telas dela embaixo do login.
+  useFocusEffect(
+    useCallback(() => {
+      if (status !== "logado") return;
+      if (router.canDismiss()) router.dismissAll();
+      router.replace("/inicio");
+    }, [status]),
+  );
+
+  if (status === "logado") return null;
   return (
     <Screen titulo={t.login.titulo}>
       {motivo === "expirou" && <Notice tipo="info" texto={t.auth.sessaoExpirada} />}

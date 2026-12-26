@@ -42,6 +42,14 @@ export const t = {
     ...TEXTOS_COMUNS.carrinho,
     removido: (nome: string) => `${nome} removido do carrinho.`,
   },
+  checkout: {
+    ...TEXTOS_COMUNS.checkout,
+    /** A pessoa saiu do checkout antes de a resposta chegar. */
+    concluidoFora: (numero: string, pago: boolean) =>
+      pago
+        ? `Compra concluída: pedido ${numero}.`
+        : `Pedido ${numero} criado. O código Pix está em Meus pedidos.`,
+  },
   jogos: { ...TEXTOS_COMUNS.jogos, aplicar: "Aplicar" },
   sobre: { titulo: "Sobre", versao: "Versão", servidor: "Servidor" },
   tentarDeNovo: "Tentar de novo",
