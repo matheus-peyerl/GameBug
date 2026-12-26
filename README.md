@@ -56,6 +56,14 @@ Para preparar o emulador:
 2. Em **More Actions > Virtual Device Manager**, crie um aparelho (ex.: Pixel 7) com Android 13 (API 33) ou mais, imagem `x86_64`.
 3. Ligue o aparelho e confira com `adb devices`. No Windows, o `adb` fica em `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
 
+Para gerar e instalar o app:
+
+1. Com o Docker aberto, rode `corepack pnpm mobile:apk`. A primeira vez baixa o Android SDK para dentro da imagem e demora; as seguintes usam o cache.
+2. Com o emulador ligado, rode `adb install -r apps/mobile/dist/gamebug.apk` (ou arraste o arquivo para a janela do emulador).
+3. Suba o GameBug (`docker compose up -d`), abra o app e mantenha o endereço `http://10.0.2.2:8180`, que é o seu computador visto de dentro do emulador.
+
+O `.apk` é assinado com a chave pública de debug do Expo: serve para treino, não para publicar em loja.
+
 ## Painel admin
 
 O painel do dono do site, fora do treino: mostra o gabarito de cada sessão. Não use durante um treino.
