@@ -1,6 +1,8 @@
 import { MOBILE_LOCATOR_POLICY } from "@gamebug/shared";
-import { screen, waitFor } from "@testing-library/react-native";
+import { act, screen, waitFor } from "@testing-library/react-native";
 import { mockApi } from "../../test/api";
+import { PEDIDO, UM } from "../../test/compra";
+import { CATALOGO, DETALHE } from "../../test/jogos";
 import { abrir, EMAIL, limpar, LOGIN, ok } from "../../test/app";
 
 beforeEach(limpar);
@@ -19,21 +21,42 @@ function testIDs(): string[] {
   return [...achados];
 }
 
-const NOSSOS = /^(servidor|login|cadastro|confirmar|esqueci|redefinir|inbox|inicio|conta|sobre|aba)/;
+const NOSSOS =
+  /^(jogos?|carrinho|checkout|pedidos?|servidor|login|cadastro|confirmar|esqueci|redefinir|inbox|inicio|conta|sobre|aba)/;
+
+const LOGADAS = ["inicio", "conta", "jogos", "jogo/[slug]", "carrinho", "checkout", "pedidos", "pedido/[id]"];
 
 describe("identificadores das telas do app", () => {
   test.each(Object.entries(MOBILE_LOCATOR_POLICY).filter(([tela]) => tela !== "abas"))(
     "%s: %s",
     async (tela, classe) => {
-      const logado = tela === "inicio" || tela === "conta";
-      mockApi({ ...LOGIN, [`GET /inbox/${EMAIL.id}`]: ok({ ...EMAIL, lido: true }) });
-      const rota = `/${tela.replace("[id]", EMAIL.id)}`;
+      const logado = LOGADAS.includes(tela);
+      mockApi({
+        ...LOGIN,
+        ...CATALOGO,
+        "GET /cart": ok(UM),
+        "GET /orders": ok([]),
+        [`GET /orders/${PEDIDO.id}`]: ok(PEDIDO),
+        [`GET /games/${DETALHE.slug}`]: ok(DETALHE),
+        [`GET /games/${DETALHE.slug}/reviews?pagina=1`]: ok({
+          itens: [],
+          pagina: 1,
+          tamanho: 5,
+          total: 0,
+          total_paginas: 0,
+        }),
+        [`GET /inbox/${EMAIL.id}`]: ok({ ...EMAIL, lido: true }),
+      });
+      const rota = `/${tela.replace("inbox/[id]", `inbox/${EMAIL.id}`).replace("[id]", PEDIDO.id).replace("[slug]", DETALHE.slug)}`;
       await abrir(rota, { logado });
       await waitFor(() => expect(screen).toHavePathname(rota));
       await screen.findAllByRole("header");
-      const ids = testIDs().filter((id) => NOSSOS.test(id));
-      if (classe === "sem_nada") expect(ids).toEqual([]);
-      else expect(ids.length).toBeGreaterThan(0);
+      const nossos = () => testIDs().filter((id) => NOSSOS.test(id));
+      if (classe === "com_testid") return waitFor(() => expect(nossos().length).toBeGreaterThan(0));
+      // Dá tempo de o conteúdo chegar: sem isso, só a tela de "Carregando" seria conferida.
+      await act(() => jest.advanceTimersByTimeAsync(500));
+      expect(screen.queryByText("Carregando...")).toBeNull();
+      expect(nossos()).toEqual([]);
     },
   );
 });

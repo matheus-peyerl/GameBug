@@ -2,8 +2,15 @@ import { StyleSheet, Text, View } from "react-native";
 import { cores } from "./theme";
 
 /** Texto corrido. `fraco` para instruções e avisos. */
-export function Texto({ children, fraco = false }: { children: string; fraco?: boolean }) {
-  return <Text style={[estilos.texto, fraco && estilos.fraco]}>{children}</Text>;
+export function Texto(p: { children: string; fraco?: boolean; testID?: string }) {
+  return (
+    <Text
+      style={[estilos.texto, p.fraco && estilos.fraco]}
+      {...(p.testID === undefined ? {} : { testID: p.testID })}
+    >
+      {p.children}
+    </Text>
+  );
 }
 
 /** Linha "rótulo: valor". */

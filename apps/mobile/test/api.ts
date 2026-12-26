@@ -12,7 +12,7 @@ export interface Pedido {
   readonly body: unknown;
   readonly credentials: string | undefined;
 }
-type Rota = Falsa | Error | ((p: Pedido) => Falsa | Error | Promise<Falsa>);
+export type Rota = Falsa | Error | ((p: Pedido) => Falsa | Error | Promise<Falsa>);
 
 export const problema = (status: number, detail: string, extra: object = {}): Falsa => ({
   status,

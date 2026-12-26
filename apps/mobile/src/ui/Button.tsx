@@ -3,22 +3,35 @@ import { cores } from "./theme";
 
 interface Props {
   readonly rotulo: string;
+  /** Quando o rótulo sozinho não basta para o leitor de tela. */
+  readonly nomeAcessivel?: string;
   readonly onPress: () => void;
   readonly ocupado?: boolean;
+  /** Ação indisponível agora (ex.: já feita). */
+  readonly desativado?: boolean;
   readonly testID?: string;
   /** `link` para as ações secundárias. */
   readonly tipo?: "cheio" | "link";
 }
 
-export function Button({ rotulo, onPress, ocupado = false, testID, tipo = "cheio" }: Props) {
+export function Button({
+  rotulo,
+  nomeAcessivel = rotulo,
+  onPress,
+  ocupado = false,
+  desativado = false,
+  testID,
+  tipo = "cheio",
+}: Props) {
+  const parado = ocupado || desativado;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={rotulo}
-      accessibilityState={{ disabled: ocupado }}
-      disabled={ocupado}
+      accessibilityLabel={nomeAcessivel}
+      accessibilityState={{ disabled: parado }}
+      disabled={parado}
       onPress={onPress}
-      style={[tipo === "cheio" ? estilos.cheio : estilos.link, ocupado && estilos.ocupado]}
+      style={[tipo === "cheio" ? estilos.cheio : estilos.link, parado && estilos.parado]}
       {...(testID === undefined ? {} : { testID })}
     >
       <Text style={tipo === "cheio" ? estilos.textoCheio : estilos.textoLink}>{rotulo}</Text>
@@ -36,7 +49,7 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.destaque,
   },
   link: { minHeight: 48, justifyContent: "center" },
-  ocupado: { opacity: 0.6 },
+  parado: { opacity: 0.6 },
   textoCheio: { color: cores.titulo, fontSize: 16, fontWeight: "600" },
   textoLink: { color: cores.link, fontSize: 16 },
 });

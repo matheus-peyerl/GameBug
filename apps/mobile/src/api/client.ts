@@ -38,7 +38,8 @@ const PRAZO_MS = 30_000;
 
 export interface Api {
   get<T>(path: string): Promise<T>;
-  post<T = void>(path: string, body?: unknown): Promise<T>;
+  post<T = void>(path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
+  delete<T = void>(path: string): Promise<T>;
 }
 
 /** Rotas em que um 401 é a resposta final: não faz sentido renovar o token. */
@@ -62,7 +63,13 @@ function erro({ status, corpo }: Resposta): ApiError {
  * Só um 401 da renovação encerra a sessão (`aoExpirar`): sem rede ou com 5xx, ela pode estar viva.
  */
 export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar: () => void }): Api {
-  async function enviar(method: string, path: string, body: unknown, token?: string): Promise<Resposta> {
+  async function enviar(
+    method: string,
+    path: string,
+    body: unknown,
+    token?: string,
+    extras?: Record<string, string>,
+  ): Promise<Resposta> {
     let r: Response;
     let texto: string;
     try {
@@ -72,6 +79,7 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
           signal,
           credentials: "omit",
           headers: {
+            ...extras,
             Accept: "application/json",
             [CLIENT_HEADER]: "mobile",
             ...(body === undefined ? {} : { "Content-Type": "application/json" }),
@@ -131,15 +139,20 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     return renovando;
   }
 
-  async function chamar<T>(method: string, path: string, body?: unknown): Promise<T> {
+  async function chamar<T>(
+    method: string,
+    path: string,
+    body?: unknown,
+    extras?: Record<string, string>,
+  ): Promise<T> {
     const token = (await sessionStore.ler(servidor))?.access;
-    let r = await enviar(method, path, body, token);
+    let r = await enviar(method, path, body, token, extras);
     if (r.status === 401 && token !== undefined && !SEM_RENOVACAO.some((p) => path.startsWith(p))) {
       // Outra chamada pode ter renovado enquanto esta esperava: aí basta repetir com o token atual.
       const atual = (await sessionStore.ler(servidor))?.access;
       const novo = atual !== undefined && atual !== token ? atual : await renovar();
       if (novo !== null) {
-        r = await enviar(method, path, body, novo);
+        r = await enviar(method, path, body, novo, extras);
         if (r.status === 401) await encerrar(novo);
       }
     }
@@ -149,6 +162,7 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
 
   return {
     get: (path) => chamar("GET", path),
-    post: (path, body) => chamar("POST", path, body),
+    post: (path, body, headers) => chamar("POST", path, body, headers),
+    delete: (path) => chamar("DELETE", path),
   };
 }

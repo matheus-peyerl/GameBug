@@ -21,7 +21,6 @@ export const t = {
   inicio: {
     titulo: "Início",
     ola: (nome: string) => `Olá, ${nome}!`,
-    emBreve: "O catálogo, o carrinho e a biblioteca chegam ao app nas próximas versões.",
   },
   conta: {
     titulo: "Conta",
@@ -32,6 +31,18 @@ export const t = {
     relogio: "Relógio do produto",
     seed: "Seed",
   },
+  detalhe: {
+    ...TEXTOS_COMUNS.detalhe,
+    emBreve: "Em breve",
+    posicao: (n: number, total: number) => `Imagem ${n} de ${total}`,
+    classificacaoRotulo: "Classificação indicativa",
+    anos: (c: string) => `${c} anos`,
+  },
+  carrinho: {
+    ...TEXTOS_COMUNS.carrinho,
+    removido: (nome: string) => `${nome} removido do carrinho.`,
+  },
+  jogos: { ...TEXTOS_COMUNS.jogos, aplicar: "Aplicar" },
   sobre: { titulo: "Sobre", versao: "Versão", servidor: "Servidor" },
   tentarDeNovo: "Tentar de novo",
   voltar: "Voltar",

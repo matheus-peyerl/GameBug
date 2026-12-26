@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { InboxMessage, MeResponse } from "@gamebug/shared";
+import type { Cart, InboxMessage, MeResponse } from "@gamebug/shared";
 import { renderRouter } from "expo-router/testing-library";
+import { createHash } from "node:crypto";
+import { saveFlags } from "../src/presentation/flags";
 import { sessionStore } from "../src/auth/session-store";
 import type { Falsa } from "./api";
 
@@ -24,6 +26,18 @@ export const ME: MeResponse = {
   },
 };
 export const ok = (body: unknown): Falsa => ({ status: 200, body });
+/** Carrinho como o servidor devolve; os totais são os que o teste mandar. */
+export const carrinho = (itens: Cart["itens"], extra: Partial<Cart> = {}): Cart => ({
+  itens,
+  quantidade: itens.length,
+  subtotal: 0,
+  cupom: null,
+  desconto_cupom: 0,
+  total: 0,
+  aviso_cupom: null,
+  agora: "2026-01-10T12:05:00.000Z",
+  ...extra,
+});
 export const LOGIN = {
   "POST /auth/login": ok({
     access_token: "acesso-1",
@@ -33,6 +47,7 @@ export const LOGIN = {
   }),
   "GET /session/flags": ok({ nonce: "n", tokens: [] }),
   "GET /auth/me": ok(ME),
+  "GET /cart": ok(carrinho([])),
 };
 export const EMAIL: InboxMessage = {
   id: "0b7c2f4e-2d1a-4c3b-9e8f-1a2b3c4d5e6f",
@@ -46,13 +61,23 @@ export const EMAIL: InboxMessage = {
   lido: false,
 };
 
+/** Liga variações de apresentação, como o `GET /session/flags` do login faria. */
+export async function ligar(variantes: readonly string[]) {
+  const tokens = variantes.map((id) => createHash("sha256").update(`n:${id}`).digest("hex").slice(0, 16));
+  await saveFlags({ nonce: "n", tokens });
+}
+
 export async function limpar() {
   await AsyncStorage.clear();
   await sessionStore.apagar();
 }
 
 /** Abre o app já com o servidor escolhido e, se pedido, com uma sessão guardada. */
-export async function abrir(rota = "/", { logado = false } = {}) {
+export async function abrir(
+  rota = "/",
+  { logado = false, variantes = [] }: { logado?: boolean; variantes?: readonly string[] } = {},
+) {
+  if (variantes.length > 0) await ligar(variantes);
   await AsyncStorage.setItem("gb_servidor", SERVIDOR);
   if (logado) await sessionStore.gravar(SESSAO);
   return renderRouter("./app", { initialUrl: rota });

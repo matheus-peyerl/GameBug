@@ -1,5 +1,6 @@
 // Preparação dos testes internos do app (os testes do produto ficam fora deste repositório).
 import type * as Crypto from "node:crypto";
+import type * as React from "react";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual<object>("@react-native-async-storage/async-storage/jest/async-storage-mock"),
@@ -25,8 +26,17 @@ jest.mock("expo-secure-store", () => {
 jest.mock("expo-crypto", () => {
   const { createHash } = jest.requireActual<Pick<typeof Crypto, "createHash">>("node:crypto");
   return {
+    randomUUID: jest.requireActual<Pick<typeof Crypto, "randomUUID">>("node:crypto").randomUUID,
     CryptoDigestAlgorithm: { SHA256: "SHA-256" },
     digestStringAsync: (_: string, texto: string) =>
       Promise.resolve(createHash("sha256").update(texto).digest("hex")),
   };
 });
+
+// O gesto de deslizar é do sistema: nos testes, `fireEvent(item, "swipeableOpen", "right")` faz as vezes dele.
+jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
+  const { createElement } = jest.requireActual<typeof React>("react");
+  return { __esModule: true, default: (props: object) => createElement("Swipeable", props) };
+});
+
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));

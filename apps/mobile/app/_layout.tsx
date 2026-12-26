@@ -1,29 +1,38 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { errorMessage } from "@/api/errors";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { t } from "@/i18n/pt-BR";
 import { useAction } from "@/lib/useAction";
+import { QueryProvider } from "@/query/QueryProvider";
 import { ServerProvider } from "@/server/ServerProvider";
 import { ServerScreen } from "@/server/ServerScreen";
 import { Button } from "@/ui/Button";
 import { Notice } from "@/ui/Notice";
 import { Screen } from "@/ui/Screen";
+import { SnackbarProvider } from "@/ui/Snackbar";
 import { Texto } from "@/ui/Texto";
 import { cores } from "@/ui/theme";
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <StatusBar style="light" />
-      <ServerProvider>
-        <AuthProvider>
-          <Telas />
-        </AuthProvider>
-      </ServerProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <StatusBar style="light" />
+        <ServerProvider>
+          <AuthProvider>
+            <QueryProvider>
+              <SnackbarProvider>
+                <Telas />
+              </SnackbarProvider>
+            </QueryProvider>
+          </AuthProvider>
+        </ServerProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
