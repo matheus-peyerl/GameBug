@@ -140,10 +140,10 @@ O catálogo do app usa as mesmas regras desta página, com estas diferenças:
 
 - **Login:** o app só mostra o catálogo depois do login. Não há navegação de visitante.
 - **Aba "Jogos":** mostra a busca, a ordenação, o botão **"Filtros"**, "N jogos encontrados" e a lista. A busca é feita 300 ms depois que você para de digitar.
-- **"Filtros"** abre um painel que sobe de baixo, com **Gênero** (caixas de seleção), **Plataforma** (seletor, com "Todas") e **"Preço até"** (controle deslizante de R$ 0 a R$ 300, de 10 em 10). As escolhas só valem ao tocar em **"Aplicar"**. Fechar o painel (pelo "Fechar", tocando fora dele ou com o Voltar do Android) descarta o que não foi aplicado. **"Limpar filtros"** volta gênero, plataforma e preço ao padrão. O filtro por plano só existe no site.
+- **"Filtros"** abre um painel que sobe de baixo, com **Gênero** (caixas de seleção), **Plataforma** (seletor, com "Todas"), **Plano** (seletor, com "Todos") e **"Preço até"** (controle deslizante de R$ 0 a R$ 300, de 10 em 10). As escolhas só valem ao tocar em **"Aplicar"**. Fechar o painel (pelo "Fechar", tocando fora dele ou com o Voltar do Android) descarta o que não foi aplicado. **"Limpar filtros"** volta gênero, plataforma, plano e preço ao padrão.
 - **Rolagem infinita:** os jogos chegam de 12 em 12 até "Fim da lista", sem repetir nenhum. O erro ao carregar uma página e a lista vazia funcionam como no site.
 - **Puxar para atualizar:** puxar a lista para baixo recarrega da primeira página, com a mesma busca, os mesmos filtros e a mesma ordem. A lista volta a ter os 12 primeiros jogos.
-- **Detalhe:** a galeria desliza para os lados (a capa e 3 imagens), com "Imagem N de 4" e os botões "Imagem anterior" e "Próxima imagem". Os dados, os preços, o botão "Comprar" e as avaliações são os do site. O aluguel ainda não está no app: **"Alugar"** aparece desativado, com "Em breve".
+- **Detalhe:** a galeria desliza para os lados (a capa e 3 imagens), com "Imagem N de 4" e os botões "Imagem anterior" e "Próxima imagem". Os dados, os preços, o botão "Comprar" e as avaliações são os do site. **"Alugar"** abre o painel de aluguel (veja [Aluguel](06-aluguel)), e "Incluso no plano..." leva à Assinatura.
 - **Botão Voltar do Android:** na aba Jogos, vai para o Início; no detalhe, volta para a tela de onde você veio, com a lista na mesma posição.
 
 ## Critérios de aceite

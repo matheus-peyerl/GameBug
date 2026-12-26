@@ -186,7 +186,7 @@ O app usa o mesmo carrinho, os mesmos cupons, o mesmo checkout e os mesmos pedid
 
 - **Aba "Carrinho":** o rótulo mostra a quantidade de itens. Cada sessão tem o próprio carrinho: o do app não aparece no site, e o do site não aparece no app.
 - **Remover:** pelo botão "Remover" ou deslizando o item para a esquerda. Os dois removem o jogo escolhido, e aparece "{nome} removido do carrinho.".
-- **Aluguel:** ainda não dá para alugar pelo app. Um aluguel posto no carrinho pela API aparece com o período e as datas, e pode ser removido ou pago, mas não editado.
+- **Aluguel:** o item mostra o período e as datas, e dá para trocar os dois ali mesmo (veja [Aluguel](06-aluguel)).
 - **Checkout:** CPF, número do cartão, validade e CVV abrem o teclado numérico, e o e-mail abre o teclado de e-mail.
   - Com o teclado aberto, todos os campos e o botão "Pagar" continuam alcançáveis ao rolar a tela.
   - Girar o aparelho mantém tudo o que foi digitado.

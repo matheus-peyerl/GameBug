@@ -218,7 +218,7 @@ O GameBug também tem um app Android, para treinar automação mobile. Ele usa a
 - **Instalar:** com o emulador ligado (Android 13 ou mais), arraste o `gamebug.apk` para a janela dele ou use `adb install -r gamebug.apk`. O pacote é `br.gamebug.app`.
 - **Apontar para o servidor:** no emulador, o GameBug do seu computador é `http://10.0.2.2:8180`. `localhost`, ali dentro, é o próprio aparelho. Para um site publicado, use o endereço dele.
 - **Começar do zero:** `adb shell pm clear br.gamebug.app` apaga o servidor e a sessão guardados.
-- **Seeds:** a mesma seed repete o cenário **dentro da mesma plataforma**. O `chaos_user` do site e o do app podem receber conjuntos diferentes com a mesma seed, porque o app tem variações só dele: no app, o sorteio escolhe entre **81 bugs**. Anote a seed junto com a plataforma.
+- **Seeds:** a mesma seed repete o cenário **dentro da mesma plataforma**. O `chaos_user` do site e o do app podem receber conjuntos diferentes com a mesma seed, porque o app tem variações só dele: no app, o sorteio escolhe entre **84 bugs**. Anote a seed junto com a plataforma.
 - **Pela API:** o relógio, o reset e os incidentes de uma sessão do app são comandados com o token dela, como no site.
 - **Ferramentas:** use a que preferir. Appium (com o driver UiAutomator2) e Maestro são as mais comuns. Para ver os elementos da tela, há o Appium Inspector e o `adb shell uiautomator dump`.
 

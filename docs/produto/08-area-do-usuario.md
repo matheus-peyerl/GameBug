@@ -154,6 +154,16 @@ Tags "Perfil" e "Lista de desejos" no Swagger. Toda rota daqui exige login (401 
 
 Nos 422, o `detail` é "Os dados enviados são inválidos." e a mensagem fixa da tabela vem em `errors[].mensagem`, com o `campo`. `jogo_id` não inteiro → 422 "jogo_id precisa ser um número inteiro". Sem login → 401.
 
+## No app
+
+A biblioteca e a tela do jogo seguem as regras desta página. O perfil e a lista de desejos ainda não estão no app.
+
+- **Biblioteca** é uma aba da barra de baixo, com "Comprados", "Alugados" e "Do plano", a busca e a ordenação.
+- A biblioteca é relida ao abrir a aba e ao **puxar para baixo**. Depois de avançar o relógio pela API, é assim que um aluguel passa a "Expirado" na tela.
+- **Tela do jogo:** o minijogo faz parte da própria tela, sem iframe, com a capa, "Pontos: N" e o botão "Toque para pontuar". O resto é igual: 1 ponto por toque, "Pausar" e "Continuar", "Você venceu!" aos 10, "Pontuação: N" e o tempo de jogo.
+- **Girar o aparelho** mantém os pontos e o tempo.
+- Se a conexão falhar ao abrir o jogo, aparece "Tentar de novo".
+
 ## Critérios de aceite
 
 - **Dado** o `qa_user` (3 linhas no histórico), **quando** abro o perfil, **então** o histórico mostra 3 linhas em "Página 1 de 1".
@@ -186,3 +196,11 @@ Nos 422, o `detail` é "Os dados enviados são inválidos." e a mensagem fixa da
 - **Dado** um jogo sem acesso, **quando** abro `/jogar/{slug}`, **então** vejo a mensagem da API e "Voltar à biblioteca", sem iframe.
 - **Dado** uma tela de 390 px de largura, **quando** abro o histórico, **então** vejo cartões, sem rolagem horizontal.
 - **Dado** nome e bio editados, `esconder_18` ligada, foto enviada e 3 jogos na lista, **quando** faço o reset, **então** o perfil volta aos padrões, a foto some (404), `GET /api/games` volta ao total 40, a lista fica vazia e o histórico tem as 3 linhas iniciais.
+
+### No app
+
+- **Dado** o `qa_user` no app, **quando** abre a aba "Biblioteca", **então** vê Torres de Cristal e Arena de Gelo em "Comprados" e, em "Alugados", Noite sem Lua ativo e Reino de Quartzo expirado.
+- **Dado** a aba "Alugados" aberta, **quando** avanço o relógio 2 dias pela API e puxo a lista para baixo, **então** Noite sem Lua aparece como "Expirado" e o "Jogar" dele fica desativado.
+- **Dado** um jogo com acesso, **quando** toco 10 vezes em "Toque para pontuar", **então** vejo "Você venceu!" e "Pontuação: 10".
+- **Dado** 4 pontos no minijogo, **quando** giro o aparelho, **então** continuo com 4 pontos e o tempo não recomeça.
+- **Dado** um usuário que saiu do app, **quando** outro entra, **então** a biblioteca e a assinatura do anterior não aparecem.
