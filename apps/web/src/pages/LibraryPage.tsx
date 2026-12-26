@@ -1,4 +1,12 @@
-import { brasiliaDay, formatDayBr, pendingLastDay, type Rental } from "@gamebug/shared";
+import {
+  brasiliaDay,
+  filterLibrary,
+  formatDayBr,
+  LIBRARY_ORDERS,
+  type LibraryOrder,
+  pendingLastDay,
+  type Rental,
+} from "@gamebug/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -19,39 +27,16 @@ import { useVariant } from "@/presentation/useVariant";
 
 const ABAS = ["comprados", "alugados", "plano"] as const;
 type Aba = (typeof ABAS)[number];
-const ORDENS = ["nome", "nome_desc", "recentes"] as const;
-type Ordem = (typeof ORDENS)[number];
-
-/** Minúsculas e sem acentos, para a busca não diferenciar maiúsculas nem acentuação. */
-export function normalizeSearch(texto: string): string {
-  return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-}
-
-function filtrarEOrdenar<T extends { nome: string }>(
-  itens: T[],
-  busca: string,
-  ordem: Ordem,
-  recencia: ((item: T) => string) | null,
-): T[] {
-  const termo = normalizeSearch(busca.trim());
-  const achados = termo ? itens.filter((i) => normalizeSearch(i.nome).includes(termo)) : [...itens];
-  const porNome = (a: T, b: T) => a.nome.localeCompare(b.nome, "pt-BR");
-  if (ordem === "nome_desc") return achados.sort((a, b) => porNome(b, a));
-  if (ordem === "recentes" && recencia) {
-    return achados.sort((a, b) => recencia(b).localeCompare(recencia(a)) || porNome(a, b));
-  }
-  return achados.sort(porNome);
-}
 
 export function LibraryPage() {
   const [params, setParams] = useSearchParams();
   const abaParam = params.get("aba");
   const aba: Aba = ABAS.find((a) => a === abaParam) ?? "comprados";
   const ordemParam = params.get("ordem");
-  const ordem: Ordem = ORDENS.find((o) => o === ordemParam) ?? "nome";
+  const ordem: LibraryOrder = LIBRARY_ORDERS.find((o) => o === ordemParam) ?? "nome";
   const busca = params.get("busca") ?? "";
 
-  const atualizar = (mudancas: { aba?: Aba; busca?: string; ordem?: Ordem }, substituir = false) => {
+  const atualizar = (mudancas: { aba?: Aba; busca?: string; ordem?: LibraryOrder }, substituir = false) => {
     const novo = {
       aba: mudancas.aba ?? aba,
       busca: mudancas.busca ?? busca,
@@ -100,10 +85,10 @@ export function LibraryPage() {
           {t.biblioteca.ordenarPor}
           <select
             value={ordem}
-            onChange={(e) => atualizar({ ordem: e.target.value as Ordem })}
+            onChange={(e) => atualizar({ ordem: e.target.value as LibraryOrder })}
             className="rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-white focus-visible:outline-2 focus-visible:outline-violet-400"
           >
-            {ORDENS.map((o) => (
+            {LIBRARY_ORDERS.map((o) => (
               <option key={o} value={o}>
                 {t.biblioteca.ordens[o]}
               </option>
@@ -170,7 +155,7 @@ function SemResultado({ busca }: { busca: string }) {
   return <p className="text-slate-200">{t.biblioteca.semResultado(busca.trim())}</p>;
 }
 
-type Filtro = { busca: string; ordem: Ordem };
+type Filtro = { busca: string; ordem: LibraryOrder };
 
 function Erro({ onRetry }: { onRetry: () => void }) {
   return (
@@ -200,7 +185,7 @@ function Comprados({ busca, ordem }: Filtro) {
     return query.isError ? <Erro onRetry={() => void query.refetch()} /> : <Carregando />;
   }
   if (comprados.length === 0) return <Vazia texto={t.biblioteca.vazia} />;
-  const lista = filtrarEOrdenar(comprados, busca, ordem, (i) => i.comprado_em);
+  const lista = filterLibrary(comprados, busca, ordem, (i) => i.comprado_em);
   if (lista.length === 0) return <SemResultado busca={busca} />;
   return (
     <ul className="flex flex-col gap-3">
@@ -244,7 +229,7 @@ function DoPlano({ busca, ordem }: Filtro) {
   }
   const a = assinatura.data;
   // "Adicionados recentemente" no plano ordena por nome: os jogos do plano não têm data de adição.
-  const lista = filtrarEOrdenar(doPlano.jogos, busca, ordem, null);
+  const lista = filterLibrary(doPlano.jogos, busca, ordem, null);
   return (
     <div className="flex flex-col gap-3">
       {/* O aviso espera a assinatura: com o prazo quando ela chega, o texto genérico só se a leitura falhar. */}
@@ -293,7 +278,7 @@ function Alugados({ busca, ordem }: Filtro) {
     const [d, m, a] = br.split("/");
     return `${m}/${d}/${a}`;
   };
-  const lista = filtrarEOrdenar(alugados, busca, ordem, (a) => a.comeca_em);
+  const lista = filterLibrary(alugados, busca, ordem, (a) => a.comeca_em);
   if (lista.length === 0) return <SemResultado busca={busca} />;
   return (
     <ul className="flex flex-col gap-3">

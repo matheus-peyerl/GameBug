@@ -1,4 +1,4 @@
-import type { Rental } from "@gamebug/shared";
+import { normalizeSearch, type Rental } from "@gamebug/shared";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation, useParams } from "react-router-dom";
@@ -7,7 +7,7 @@ import { jogo, ligarVariacoes, logado, renderComAuth } from "@/catalog/test-util
 import { cart } from "@/commerce/test-cart";
 import { DATE_ORDER, LIST_QUIET } from "@/presentation/ids";
 import { mockApi, problem, semRespostaUmaVez } from "@/test/api";
-import { LibraryPage, normalizeSearch } from "./LibraryPage";
+import { LibraryPage } from "./LibraryPage";
 
 function JogarFalso() {
   return <p>Tela do jogo {useParams().slug}</p>;

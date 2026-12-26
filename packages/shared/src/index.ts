@@ -4,6 +4,7 @@ export * from "./catalog";
 export * from "./commerce";
 export * from "./formats";
 export * from "./inbox";
+export * from "./library";
 export * from "./locator-policy";
 export * from "./masks";
 export * from "./profile";
