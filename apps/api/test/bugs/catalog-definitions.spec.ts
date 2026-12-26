@@ -69,13 +69,13 @@ describe("bugs do catálogo", () => {
   });
 
   // A contagem do catálogo sorteável fica só aqui (antes repetida em cada spec de área).
-  it("drawableCodes tem 84: todos os bugs de escopo sessão", () => {
+  it("drawableCodes tem 88: todos os bugs de escopo sessão", () => {
     const sessao = CATALOG.all()
       .filter((b) => b.scope === "sessao")
       .map((b) => b.code)
       .sort();
     expect([...CATALOG.drawableCodes()].sort()).toEqual(sessao);
-    expect(sessao).toHaveLength(84);
+    expect(sessao).toHaveLength(88);
   });
 
   it("cada CHAOS_SEEDS sorteia o seu bug com 5 bugs por login", () => {

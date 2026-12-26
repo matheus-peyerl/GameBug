@@ -13,12 +13,16 @@ import { truncateAll } from "../helpers/db";
 import { login } from "../helpers/login";
 
 const CODIGOS = [
+  "MOB_ARRASTAR_SOLTA_AO_LADO",
   "MOB_DATA_DIA_ANTERIOR",
   "MOB_DESLIZAR_REMOVE_OUTRO",
   "MOB_GIRAR_APAGA_CHECKOUT",
   "MOB_GIRAR_ZERA_JOGO",
+  "MOB_PERMISSAO_TRAVA_NOTIFICACOES",
   "MOB_PUXAR_DUPLICA",
   "MOB_ROLAGEM_PARA",
+  "MOB_SEGUNDO_PLANO_ESVAZIA_CARRINHO",
+  "MOB_SEM_INTERNET_TELA_BRANCA",
   "MOB_TECLADO_COBRE_PAGAR",
   "MOB_TOQUE_DUPLO_DOIS_PEDIDOS",
   "MOB_VOLTAR_CANCELA_ASSINATURA",
@@ -27,7 +31,7 @@ const CODIGOS = [
 const idDe = (code: string) => CATALOG.get(code)!.presentationId!;
 
 describe("bugs do app", () => {
-  it("são 10, de interface, só do app e sorteáveis", () => {
+  it("são 14, de interface, só do app e sorteáveis", () => {
     expect(MOBILE_BUGS.map((b) => b.code).sort()).toEqual(CODIGOS);
     for (const b of MOBILE_BUGS) {
       expect(platformOf(b), b.code).toBe("mobile");
@@ -40,7 +44,7 @@ describe("bugs do app", () => {
     expect(web).toHaveLength(74);
     for (const c of CODIGOS) expect(web).not.toContain(c);
     expect(CATALOG.drawableCodes("mobile")).toEqual(CATALOG.drawableCodes());
-    expect(CATALOG.drawableCodes("mobile")).toHaveLength(84);
+    expect(CATALOG.drawableCodes("mobile")).toHaveLength(88);
     expect(draw("suite-01", web, 5)).toEqual([
       "CAT_AVALIACAO_DUPLICADA",
       "CAT_CAPA_TROCADA",
@@ -54,12 +58,17 @@ describe("bugs do app", () => {
     expect(() => validatePacks(CATALOG, MOBILE_PACK_EXTRAS)).not.toThrow();
     expect(Object.values(MOBILE_PACK_EXTRAS).flat().sort()).toEqual(CODIGOS);
     expect(packFor(PACKS, "checkout", "web")).toEqual([...PACKS.checkout].sort());
-    expect(packFor(PACKS, "checkout", "mobile")).toHaveLength(17);
+    expect(packFor(PACKS, "checkout", "mobile")).toHaveLength(18);
     expect(packFor(PACKS, "flaky", "web")).toHaveLength(2);
     expect(packFor(PACKS, "flaky", "mobile")).toHaveLength(4);
-    for (const p of ["rental", "subscription", "profile"] as const) {
-      expect([packFor(PACKS, p, "web").length, packFor(PACKS, p, "mobile").length], p).toEqual([12, 13]);
-    }
+    const porPlataforma = (p: "rental" | "subscription" | "profile" | "resilience") => [
+      packFor(PACKS, p, "web").length,
+      packFor(PACKS, p, "mobile").length,
+    ];
+    expect(porPlataforma("rental")).toEqual([12, 13]);
+    expect(porPlataforma("subscription")).toEqual([12, 13]);
+    expect(porPlataforma("profile")).toEqual([12, 14]);
+    expect(porPlataforma("resilience")).toEqual([12, 14]);
     expect(packFor(PACKS, "slow", "mobile")).toEqual([...PACKS.slow].sort());
   });
 

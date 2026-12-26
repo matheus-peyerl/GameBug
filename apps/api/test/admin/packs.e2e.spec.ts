@@ -101,12 +101,12 @@ describe("admin: pacotes de bugs", () => {
     expect(await prisma.customPack.count()).toBe(0);
   });
 
-  it("o limite é de 84 bugs: 84 → 201; 85 → 422 pela lista cheia", async () => {
+  it("o limite é de 88 bugs: 88 → 201; 89 → 422 pela lista cheia", async () => {
     const todos = CATALOG.drawableCodes();
-    expect(todos).toHaveLength(84);
+    expect(todos).toHaveLength(88);
     const ok = await post({ nome: "todos_bugs", bugs: todos });
     expect(ok.status, ok.text).toBe(201);
-    expect(ok.body.bugs).toHaveLength(84);
+    expect(ok.body.bugs).toHaveLength(88);
 
     const demais = await post({ nome: "bugs_demais", bugs: [...todos, "AUTH_EMAIL_DUPLICADO"] });
     expect(demais.status).toBe(422);

@@ -58,7 +58,7 @@ export const msgAdminBugRepetido = (codigo: string) => `Bug repetido: ${codigo}.
 export const msgAdminPacoteDoUsuario = (nome: string) => `Pacote não encontrado: ${nome}.`;
 
 /** Máximo de bugs num pacote próprio: o total de bugs sorteáveis (escopo sessão). */
-export const ADMIN_PACK_MAX_BUGS = 84;
+export const ADMIN_PACK_MAX_BUGS = 88;
 
 const nomeProprio = (campo: string) =>
   z

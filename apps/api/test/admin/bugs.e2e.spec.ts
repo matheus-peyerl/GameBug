@@ -55,9 +55,9 @@ describe("admin: catálogo de bugs e prévia do chaos_user", () => {
     it("catálogo: totais, escopo e pacotes fixos e próprios", async () => {
       const r = await get("/bugs");
       expect(r.status, r.text).toBe(200);
-      expect(r.body.total).toBe(86);
-      expect(r.body.sorteaveis).toBe(84);
-      expect(r.body.itens).toHaveLength(86);
+      expect(r.body.total).toBe(90);
+      expect(r.body.sorteaveis).toBe(88);
+      expect(r.body.itens).toHaveLength(90);
       const codigos = (r.body.itens as Bug[]).map((b) => b.codigo);
       expect(codigos).toEqual([...codigos].sort());
       expect(bug(r.body.itens, "CHK_TOTAL_CENTAVO").pacotes).toEqual(["checkout"]);
