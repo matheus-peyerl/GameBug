@@ -14,6 +14,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiForbiddenResponse,
+  ApiHeader,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
@@ -22,11 +23,13 @@ import {
   ApiUnprocessableEntityResponse,
 } from "@nestjs/swagger";
 import {
+  CLIENT_HEADER,
   type LoginResponse,
   loginRequestSchema,
   loginResponseSchema,
   type MeResponse,
   meResponseSchema,
+  refreshRequestSchema,
 } from "@gamebug/shared";
 import type { TestSession } from "@prisma/client";
 import type { Request, Response } from "express";
@@ -37,11 +40,19 @@ import type { Env } from "../config/env";
 import { CurrentSession } from "../sessions/current-session.decorator";
 import { CurrentSessionGuard } from "../sessions/current-session.guard";
 import { AuthService, CONTA_PENDENTE, CREDENCIAL_INVALIDA, type IssuedTokens } from "./auth.service";
-import { accessTokenFrom, clearAuthCookies, refreshTokenFrom, setAuthCookies } from "./cookies";
+import { bodyRefreshToken, platformFrom } from "./client-platform";
+import {
+  accessTokenFrom,
+  bearerTokenFrom,
+  clearAuthCookies,
+  refreshTokenFrom,
+  setAuthCookies,
+} from "./cookies";
 import { LimiteLogin } from "../rate-limit/login-limit.decorator";
 
 class LoginRequestDto extends createZodDto(loginRequestSchema) {}
 class LoginResponseDto extends createZodDto(loginResponseSchema) {}
+class RefreshRequestDto extends createZodDto(refreshRequestSchema) {}
 class MeResponseDto extends createZodDto(meResponseSchema) {}
 
 const TOKEN_EXAMPLE: LoginResponse = {
@@ -56,6 +67,21 @@ const problem = (status: number, title: string, detail: string) => ({
   status,
   detail,
 });
+
+const ClientHeader = () =>
+  ApiHeader({
+    name: CLIENT_HEADER,
+    required: false,
+    description: "`mobile` no app Android: os tokens viajam no corpo e os cookies são ignorados.",
+    schema: { type: "string", enum: ["mobile"] },
+  });
+/** Corpo só do app; o site chama estas rotas sem corpo (por isso não é validado como DTO). */
+const MobileBody = () =>
+  ApiBody({
+    type: RefreshRequestDto,
+    required: false,
+    description: "Só com `X-GameBug-Client: mobile`. No site, o token vem do cookie.",
+  });
 
 @ApiTags("Autenticação")
 @Controller("auth")
@@ -75,8 +101,10 @@ export class AuthController {
       "Cria uma sessão nova e devolve o token de acesso (15 min) no corpo e em dois cookies HttpOnly: " +
       "`gb_access` (token de acesso) e `gb_refresh` (token de renovação, só enviado para /api/auth). " +
       "Use o `access_token` no botão **Authorize** ou no cabeçalho `Authorization: Bearer`. " +
-      "`seed` (opcional) só vale para o `chaos_user` e o `unstable_user`.",
+      "`seed` (opcional) só vale para o `chaos_user` e o `unstable_user`. " +
+      "Com `X-GameBug-Client: mobile`, devolve também `refresh_token` no corpo e não grava cookies.",
   })
+  @ClientHeader()
   @ApiBody({
     type: LoginRequestDto,
     examples: {
@@ -109,9 +137,11 @@ export class AuthController {
   })
   async login(
     @Body() body: LoginRequestDto,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginResponse> {
-    return this.respond(res, await this.auth.login(body.usuario, body.senha, body.seed));
+    const platform = platformFrom(req);
+    return this.respond(req, res, await this.auth.login(body.usuario, body.senha, body.seed, platform));
   }
 
   @Post("refresh")
@@ -121,8 +151,11 @@ export class AuthController {
     description:
       "Usa o cookie `gb_refresh` para emitir um novo token de acesso e um novo token de renovação (rotação). " +
       "Um token recém-trocado ainda vale por 10 segundos (duas abas renovando ao mesmo tempo); reaproveitar um " +
-      "token trocado há mais de 10 segundos encerra a sessão. A renovação não conta como atividade do usuário.",
+      "token trocado há mais de 10 segundos encerra a sessão. A renovação não conta como atividade do usuário. " +
+      "Com `X-GameBug-Client: mobile`, o token vem e volta no corpo (`refresh_token`), sem cookies.",
   })
+  @ClientHeader()
+  @MobileBody()
   @ApiOkResponse({ description: "Tokens renovados.", type: LoginResponseDto, example: TOKEN_EXAMPLE })
   @ApiUnauthorizedResponse({
     description: "Sem cookie, cookie inválido, sessão encerrada, inativa ou na duração máxima.",
@@ -130,7 +163,8 @@ export class AuthController {
     example: UNAUTHORIZED_EXAMPLE,
   })
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<LoginResponse> {
-    return this.respond(res, await this.auth.refresh(refreshTokenFrom(req)));
+    const token = platformFrom(req) === "mobile" ? bodyRefreshToken(req) : refreshTokenFrom(req);
+    return this.respond(req, res, await this.auth.refresh(token));
   }
 
   @Post("logout")
@@ -139,10 +173,17 @@ export class AuthController {
     summary: "Sair",
     description:
       "Encerra a sessão no servidor (os tokens de acesso e de renovação dela deixam de valer) e apaga os cookies. " +
-      "Aceita o cookie ou o `Authorization: Bearer`. Sem sessão, também responde 204.",
+      "Aceita o cookie ou o `Authorization: Bearer`. Sem sessão, também responde 204. " +
+      "Com `X-GameBug-Client: mobile`, aceita o `Authorization: Bearer` ou o `refresh_token` no corpo.",
   })
+  @ClientHeader()
+  @MobileBody()
   @ApiNoContentResponse({ description: "Sessão encerrada (ou já não havia sessão)." })
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    if (platformFrom(req) === "mobile") {
+      await this.auth.logout(bearerTokenFrom(req), bodyRefreshToken(req));
+      return;
+    }
     await this.auth.logout(accessTokenFrom(req), refreshTokenFrom(req));
     clearAuthCookies(res, this.env);
   }
@@ -185,7 +226,9 @@ export class AuthController {
     return this.auth.me(session);
   }
 
-  private respond(res: Response, issued: IssuedTokens): LoginResponse {
+  /** No app, o token de renovação vai no corpo; no site, os dois tokens vão nos cookies. */
+  private respond(req: Request, res: Response, issued: IssuedTokens): LoginResponse {
+    if (platformFrom(req) === "mobile") return { ...issued.body, refresh_token: issued.refresh };
     setAuthCookies(res, issued, this.env);
     return issued.body;
   }

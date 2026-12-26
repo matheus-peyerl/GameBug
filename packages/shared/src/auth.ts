@@ -15,14 +15,25 @@ export const loginRequestSchema = z.object({
 });
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 
+/** Cabeçalho com que o app Android se identifica (valor `mobile`). Sem ele, vale o comportamento do site. */
+export const CLIENT_HEADER = "X-GameBug-Client";
+/** De onde veio o login da sessão: o site (ou a API direta) ou o app. */
+export type SessionPlatform = "web" | "mobile";
+
 /** Resposta do login e da renovação. */
 export const loginResponseSchema = z.object({
   access_token: z.string(),
   token_type: z.literal("Bearer"),
   /** Quando o token de acesso vence, no relógio do login da sessão. */
   expira_em: z.string().datetime({ offset: true }),
+  /** Token de renovação. Só vem para o app (`X-GameBug-Client: mobile`); no site ele viaja no cookie. */
+  refresh_token: z.string().optional(),
 });
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
+
+/** Corpo de `POST /api/auth/refresh` e `POST /api/auth/logout` no app. */
+export const refreshRequestSchema = z.object({ refresh_token: z.string().min(1).max(200) });
+export type RefreshRequest = z.infer<typeof refreshRequestSchema>;
 
 /** Resposta de `GET /api/auth/me`. Nunca traz os bugs ativos. */
 export const meResponseSchema = z.object({

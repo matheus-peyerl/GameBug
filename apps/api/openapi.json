@@ -1832,6 +1832,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "refresh_token": {
+            "type": "string"
+          },
           "token_type": {
             "enum": [
               "Bearer"
@@ -2325,6 +2328,19 @@
           "membro_desde",
           "preferencias",
           "contagem"
+        ],
+        "type": "object"
+      },
+      "RefreshRequestDto": {
+        "properties": {
+          "refresh_token": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
         ],
         "type": "object"
       },
@@ -3202,9 +3218,22 @@
     },
     "/api/auth/login": {
       "post": {
-        "description": "Usuários de teste entram pelo nome de usuário (exato) e a senha comum; contas do cadastro entram pelo e-mail. Cria uma sessão nova e devolve o token de acesso (15 min) no corpo e em dois cookies HttpOnly: `gb_access` (token de acesso) e `gb_refresh` (token de renovação, só enviado para /api/auth). Use o `access_token` no botão **Authorize** ou no cabeçalho `Authorization: Bearer`. `seed` (opcional) só vale para o `chaos_user` e o `unstable_user`.",
+        "description": "Usuários de teste entram pelo nome de usuário (exato) e a senha comum; contas do cadastro entram pelo e-mail. Cria uma sessão nova e devolve o token de acesso (15 min) no corpo e em dois cookies HttpOnly: `gb_access` (token de acesso) e `gb_refresh` (token de renovação, só enviado para /api/auth). Use o `access_token` no botão **Authorize** ou no cabeçalho `Authorization: Bearer`. `seed` (opcional) só vale para o `chaos_user` e o `unstable_user`. Com `X-GameBug-Client: mobile`, devolve também `refresh_token` no corpo e não grava cookies.",
         "operationId": "AuthController_login",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "`mobile` no app Android: os tokens viajam no corpo e os cookies são ignorados.",
+            "in": "header",
+            "name": "X-GameBug-Client",
+            "required": false,
+            "schema": {
+              "enum": [
+                "mobile"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3343,9 +3372,33 @@
     },
     "/api/auth/logout": {
       "post": {
-        "description": "Encerra a sessão no servidor (os tokens de acesso e de renovação dela deixam de valer) e apaga os cookies. Aceita o cookie ou o `Authorization: Bearer`. Sem sessão, também responde 204.",
+        "description": "Encerra a sessão no servidor (os tokens de acesso e de renovação dela deixam de valer) e apaga os cookies. Aceita o cookie ou o `Authorization: Bearer`. Sem sessão, também responde 204. Com `X-GameBug-Client: mobile`, aceita o `Authorization: Bearer` ou o `refresh_token` no corpo.",
         "operationId": "AuthController_logout",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "`mobile` no app Android: os tokens viajam no corpo e os cookies são ignorados.",
+            "in": "header",
+            "name": "X-GameBug-Client",
+            "required": false,
+            "schema": {
+              "enum": [
+                "mobile"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequestDto"
+              }
+            }
+          },
+          "description": "Só com `X-GameBug-Client: mobile`. No site, o token vem do cookie.",
+          "required": false
+        },
         "responses": {
           "204": {
             "description": "Sessão encerrada (ou já não havia sessão)."
@@ -3638,9 +3691,33 @@
     },
     "/api/auth/refresh": {
       "post": {
-        "description": "Usa o cookie `gb_refresh` para emitir um novo token de acesso e um novo token de renovação (rotação). Um token recém-trocado ainda vale por 10 segundos (duas abas renovando ao mesmo tempo); reaproveitar um token trocado há mais de 10 segundos encerra a sessão. A renovação não conta como atividade do usuário.",
+        "description": "Usa o cookie `gb_refresh` para emitir um novo token de acesso e um novo token de renovação (rotação). Um token recém-trocado ainda vale por 10 segundos (duas abas renovando ao mesmo tempo); reaproveitar um token trocado há mais de 10 segundos encerra a sessão. A renovação não conta como atividade do usuário. Com `X-GameBug-Client: mobile`, o token vem e volta no corpo (`refresh_token`), sem cookies.",
         "operationId": "AuthController_refresh",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "`mobile` no app Android: os tokens viajam no corpo e os cookies são ignorados.",
+            "in": "header",
+            "name": "X-GameBug-Client",
+            "required": false,
+            "schema": {
+              "enum": [
+                "mobile"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequestDto"
+              }
+            }
+          },
+          "description": "Só com `X-GameBug-Client: mobile`. No site, o token vem do cookie.",
+          "required": false
+        },
         "responses": {
           "200": {
             "content": {

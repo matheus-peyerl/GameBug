@@ -18,6 +18,8 @@ model TestSession {
   activeBugs             String[]              @map("active_bugs")
   /// 16 hexadecimais aleatórios, base dos tokens opacos do frontend.
   nonce                  String
+  /// De onde veio o login: web (site ou API direta) ou mobile (app Android). CHECK na migração.
+  platform               String                @default("web")
   /// Deslocamento do relógio de teste, em segundos (CHECK >= 0 na migração).
   clockOffsetSeconds     Int                   @default(0) @map("clock_offset_seconds")
   startedAt              DateTime              @default(now()) @map("started_at") @db.Timestamptz(3)

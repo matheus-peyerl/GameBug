@@ -28,10 +28,14 @@ function cookie(req: Request, name: string): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
+/** Token do cabeçalho `Authorization: Bearer <token>` bem formado. */
+export function bearerTokenFrom(req: Request): string | undefined {
+  return /^Bearer\s+(\S+)\s*$/i.exec(req.headers.authorization ?? "")?.[1];
+}
+
 /** Token de acesso da requisição: `Authorization: Bearer <token>` bem formado vence; senão, o cookie. */
 export function accessTokenFrom(req: Request): string | undefined {
-  const match = /^Bearer\s+(\S+)\s*$/i.exec(req.headers.authorization ?? "");
-  return match?.[1] ?? cookie(req, ACCESS_COOKIE);
+  return bearerTokenFrom(req) ?? cookie(req, ACCESS_COOKIE);
 }
 
 export function refreshTokenFrom(req: Request): string | undefined {
