@@ -7,9 +7,8 @@
     "jsx": "react-jsx",
     "noEmit": true,
     "types": ["vite/client", "@testing-library/jest-dom/vitest"],
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
+      "@/*": ["./src/*"],
       "@gamebug/shared": ["../../packages/shared/src/index.ts"]
     }
   },
