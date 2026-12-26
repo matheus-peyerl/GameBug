@@ -13,6 +13,7 @@ const bug = (codigo: string, area: string, area_exercitada: boolean, extra: obje
   descricao: `descrição de ${codigo}`,
   sintoma: `sintoma de ${codigo}`,
   frontend: false,
+  plataforma: "ambos",
   area_exercitada,
   ...extra,
 });
@@ -24,12 +25,16 @@ const detalhe = (extra: object = {}) => ({
   ultimo_acesso: "2026-03-10T03:15:20.000Z",
   seed: "cat-0005",
   bugs: 2,
+  plataforma: "mobile",
   status: "ativa",
   motivo: null,
   tipo_usuario: "chaos",
   deslocamento_segundos: 266400,
   deslocamento_login_segundos: 0,
-  bugs_sessao: [bug("BUG_CAT_X", "catalogo", true), bug("BUG_REN_Y", "rental", false, { frontend: true })],
+  bugs_sessao: [
+    bug("BUG_CAT_X", "catalogo", true),
+    bug("BUG_REN_Y", "rental", false, { frontend: true, plataforma: "web" }),
+  ],
   bugs_conta: [],
   areas: [
     { area: "autenticacao", primeira_vez: "2026-03-10T02:30:00.000Z" },
@@ -83,6 +88,8 @@ describe("admin: detalhe da sessão", () => {
     expect(ren).toHaveTextContent("BUG_REN_Y");
     expect(ren).toHaveTextContent("Frontend: sim");
     expect(cat).toHaveTextContent("Frontend: não");
+    expect(ren).toHaveTextContent("Plataforma: Site/API");
+    expect(cat).toHaveTextContent("Plataforma: Ambos");
   });
 
   test("resumo, relógio da sessão e reproduzir", async () => {
@@ -92,6 +99,7 @@ describe("admin: detalhe da sessão", () => {
     expect(resumo).toHaveTextContent("09/03/2026 23:30:00");
     expect(resumo).toHaveTextContent("cat-0005");
     expect(resumo).toHaveTextContent("ativa");
+    expect(resumo).toHaveTextContent("PlataformaApp");
     expect(screen.getByTestId("admin-sessao-relogio")).toHaveTextContent("relógio da sessão: +3 dias 2 h");
     expect(screen.getByTestId("admin-sessao-reproduzir")).toHaveTextContent(
       "Entre como `chaos_user` com a seed `cat-0005`.",

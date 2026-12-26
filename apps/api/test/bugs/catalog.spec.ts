@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BugCatalog, CATALOG, type BugDefinition } from "../../src/bugs/catalog";
+import { BugCatalog, CATALOG, type BugDefinition, platformOf } from "../../src/bugs/catalog";
+import { draw } from "../../src/bugs/engine";
 import { PACKS, validatePacks } from "../../src/bugs/packs";
 import { EMPTY_PACKS } from "../helpers/db";
 
@@ -73,6 +74,31 @@ describe("packs", () => {
       "subscription",
       "visual",
     ]));
+});
+
+describe("plataforma do bug", () => {
+  it("servidor vale nos dois; interface é do site, salvo quando diz outra coisa", () => {
+    const ui = { frontend: true, presentationId: "0123456789abcdef" };
+    expect(platformOf(bug())).toBe("ambos");
+    expect(platformOf(bug(ui))).toBe("web");
+    expect(platformOf(bug({ ...ui, platform: "mobile" }))).toBe("mobile");
+    expect(platformOf(bug({ ...ui, platform: "ambos" }))).toBe("ambos");
+  });
+  it("bug de servidor restrito a uma plataforma é recusado", () => {
+    const c = new BugCatalog();
+    expect(() => c.register(bug({ platform: "mobile" }))).toThrow(/platform/);
+    expect(() => c.register(bug({ platform: "ambos" }))).not.toThrow();
+  });
+  it("os bugs de interface atuais são do site e o sorteio não mudou", () => {
+    for (const b of CATALOG.all()) expect(platformOf(b), b.code).toBe(b.frontend ? "web" : "ambos");
+    expect(draw("suite-01", CATALOG.drawableCodes(), 5)).toEqual([
+      "CAT_AVALIACAO_DUPLICADA",
+      "CAT_CAPA_TROCADA",
+      "NTF_TOAST_REPETIDO",
+      "PRF_AVATAR_SEM_LIMITE",
+      "PRF_DESEJO_DUPLICADO",
+    ]);
+  });
 });
 
 describe("escopo e presentationId", () => {

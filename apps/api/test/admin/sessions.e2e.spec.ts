@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { CATALOG } from "../../src/bugs/catalog";
+import { CATALOG, platformOf } from "../../src/bugs/catalog";
 import { PrismaService } from "../../src/prisma/prisma.service";
 import { adminCookie } from "../helpers/admin";
 import { createTestApp } from "../helpers/create-test-app";
@@ -79,6 +79,29 @@ describe("admin: sessões", () => {
       bugs: 0,
       status: "ativa",
       motivo: null,
+    });
+  });
+
+  it("plataforma da sessão e dos bugs, na lista e no detalhe", async () => {
+    const site = await login(server, "auth_bug_user");
+    const app = await request(server)
+      .post("/api/auth/login")
+      .set("X-GameBug-Client", "mobile")
+      .send({ usuario: "qa_user", senha: "gamebug123" });
+    expect(app.status).toBe(200);
+    const itens = (await lista()).body.itens as { id: string; usuario: string; plataforma: string }[];
+    expect(Object.fromEntries(itens.map((i) => [i.usuario, i.plataforma]))).toEqual({
+      auth_bug_user: "web",
+      qa_user: "mobile",
+    });
+    const d = await detalhe(site.sessionId);
+    expect(d.body.plataforma).toBe("web");
+    const bugs = d.body.bugs_sessao as { codigo: string; plataforma: string }[];
+    expect(Object.fromEntries(bugs.map((b) => [b.codigo, b.plataforma]))).toEqual({
+      AUTH_AVISO_EXPIRACAO_SEM_ANUNCIO: "web",
+      AUTH_INATIVIDADE_IGNORADA: "ambos",
+      AUTH_LOGOUT_NAO_REVOGA: "ambos",
+      AUTH_RENOVACAO_INSTAVEL: "ambos",
     });
   });
 
@@ -206,6 +229,7 @@ describe("admin: sessões", () => {
       descricao: def.description,
       sintoma: def.symptom,
       frontend: def.frontend,
+      plataforma: platformOf(def),
       area_exercitada: ["autenticacao", "catalogo", "checkout"].includes(def.area),
     });
     expect(bugs.some((b) => b.area === "catalogo")).toBe(true);

@@ -21,6 +21,9 @@ export type Severity = "baixa" | "media" | "alta" | "critica";
  */
 export type BugScope = "sessao" | "conta";
 
+/** Onde o bug aparece: no site, no app Android ou nos dois. */
+export type BugPlatform = "web" | "mobile" | "ambos";
+
 export interface BugDefinition {
   readonly code: string;
   readonly area: string;
@@ -32,11 +35,17 @@ export interface BugDefinition {
   /** true quando a variação acontece no navegador (recebe token opaco). */
   readonly frontend: boolean;
   readonly scope: BugScope;
+  /** Só para os bugs de interface (padrão: `web`). Os de servidor valem sempre nos dois. */
+  readonly platform?: BugPlatform;
   /**
    * Obrigatório quando `frontend`: 16 hexadecimais aleatórios e fixos, sem relação com o código.
    * É a única coisa que o bundle do site conhece do bug.
    */
   readonly presentationId?: string;
+}
+
+export function platformOf(bug: Pick<BugDefinition, "frontend" | "platform">): BugPlatform {
+  return bug.frontend ? (bug.platform ?? "web") : "ambos";
 }
 
 const PRESENTATION_ID_PATTERN = /^[0-9a-f]{16}$/;
@@ -58,6 +67,9 @@ export class BugCatalog {
     }
     if (this.symptoms.has(bug.symptom)) {
       throw new Error(`Sintoma duplicado (${bug.code}): "${bug.symptom}"`);
+    }
+    if (!bug.frontend && bug.platform !== undefined && bug.platform !== "ambos") {
+      throw new Error(`Bug de servidor vale nas duas plataformas; tire o platform: ${bug.code}`);
     }
     if (bug.frontend) {
       if (!bug.presentationId || !PRESENTATION_ID_PATTERN.test(bug.presentationId)) {

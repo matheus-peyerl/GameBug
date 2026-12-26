@@ -32,7 +32,8 @@ function ListaDeBugs({ bugs }: { bugs: readonly AdminSessionBug[] }) {
           <p className="font-mono font-semibold text-white">{b.codigo}</p>
           <p className="text-slate-400">
             {b.area} · {b.tipo} · {b.severidade} · {t.admin.sessao.frontend}:{" "}
-            {b.frontend ? t.admin.sim : t.admin.nao}
+            {b.frontend ? t.admin.sim : t.admin.nao} · {t.admin.sessoes.colunas.plataforma}:{" "}
+            {t.admin.plataformas[b.plataforma]}
           </p>
           <p className="mt-1">{b.descricao}</p>
           <p className="text-slate-300">{b.sintoma}</p>
@@ -91,6 +92,8 @@ export function SessionDetailPage() {
               <dd>{formatRealBr(s.ultimo_acesso)}</dd>
               <dt className="text-slate-400">{t.admin.sessoes.colunas.seed}</dt>
               <dd>{s.seed ?? t.admin.vazio}</dd>
+              <dt className="text-slate-400">{t.admin.sessoes.colunas.plataforma}</dt>
+              <dd>{t.admin.plataformas[s.plataforma]}</dd>
               <dt className="text-slate-400">{t.admin.sessoes.colunas.status}</dt>
               <dd>{s.status}</dd>
               <dt className="text-slate-400">{t.admin.sessoes.colunas.motivo}</dt>

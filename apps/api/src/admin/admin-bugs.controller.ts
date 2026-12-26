@@ -36,6 +36,7 @@ const BUG_EXAMPLE: AdminBug = {
     "O campo total da listagem vem com 1 a menos (mínimo 0), e total_paginas é calculado do total errado.",
   sintoma: "Catálogo: total de jogos da listagem incorreto",
   frontend: false,
+  plataforma: "ambos",
   escopo: "sessao",
   pacotes: [],
 };

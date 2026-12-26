@@ -13,8 +13,9 @@ describe("admin: telas", () => {
         status: 200,
         body: {
           telas: [
-            { rota: "/login", classificacao: "com_testid" },
-            { rota: "/checkout", classificacao: "sem_nada" },
+            { rota: "/login", classificacao: "com_testid", plataforma: "web" },
+            { rota: "/checkout", classificacao: "sem_nada", plataforma: "web" },
+            { rota: "cadastro", classificacao: "sem_nada", plataforma: "mobile" },
           ],
         },
       },
@@ -26,5 +27,8 @@ describe("admin: telas", () => {
     const checkout = within(tabela).getByRole("row", { name: /\/checkout/ });
     expect(checkout).toHaveTextContent("Sem data-testid");
     expect(within(tabela).getByRole("row", { name: /\/login/ })).toHaveTextContent("Com data-testid");
+    expect(within(tabela).getByRole("columnheader", { name: "Plataforma" })).toBeInTheDocument();
+    expect(checkout).toHaveTextContent("Site/API");
+    expect(within(tabela).getByRole("row", { name: /cadastro/ })).toHaveTextContent("App");
   });
 });

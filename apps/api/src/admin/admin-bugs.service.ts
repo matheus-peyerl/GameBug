@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { AdminBug, AdminBugs, AdminChaos } from "@gamebug/shared";
 import { draw } from "../bugs/engine";
-import type { BugCatalog, BugDefinition } from "../bugs/catalog";
+import { type BugCatalog, type BugDefinition, platformOf } from "../bugs/catalog";
 import { CHAOS_SEEDS } from "../bugs/definitions/catalog";
 import { CustomPacksService } from "../bugs/custom-packs.service";
 import { BUG_CATALOG, BUG_PACKS, type BugPacks } from "../bugs/tokens";
@@ -73,6 +73,7 @@ function view(b: BugDefinition, pacotes: Map<string, string[]>): AdminBug {
     descricao: b.description,
     sintoma: b.symptom,
     frontend: b.frontend,
+    plataforma: platformOf(b),
     escopo: b.scope,
     pacotes: pacotes.get(b.code) ?? [],
   };

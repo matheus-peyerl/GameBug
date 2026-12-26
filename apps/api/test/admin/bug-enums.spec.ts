@@ -22,6 +22,7 @@ describe("enums de área, tipo e severidade do admin", () => {
       descricao: "d",
       sintoma: "s",
       frontend: false,
+      plataforma: "ambos",
       escopo: "sessao",
       pacotes: [],
     };

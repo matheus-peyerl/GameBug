@@ -7,7 +7,7 @@ import { adminFetch } from "../api";
 const th = "py-2 pr-4";
 const td = "py-2 pr-4 align-top";
 
-/** Telas do site (`/admin/telas`) e a classe de localizadores de cada uma. */
+/** Telas do site e do app (`/admin/telas`) e a classe de localizadores de cada uma. */
 export function ScreensPage() {
   const query = useQuery({
     queryKey: ["admin", "screens"],
@@ -41,13 +41,17 @@ export function ScreensPage() {
                 <th scope="col" className={th}>
                   {t.admin.telas.classificacao}
                 </th>
+                <th scope="col" className={th}>
+                  {t.admin.telas.plataforma}
+                </th>
               </tr>
             </thead>
             <tbody>
               {query.data.telas.map((tela) => (
-                <tr key={tela.rota} className="border-b border-slate-800">
+                <tr key={`${tela.plataforma} ${tela.rota}`} className="border-b border-slate-800">
                   <td className={`${td} font-mono`}>{tela.rota}</td>
                   <td className={td}>{t.admin.telas[tela.classificacao]}</td>
+                  <td className={td}>{t.admin.plataformas[tela.plataforma]}</td>
                 </tr>
               ))}
             </tbody>

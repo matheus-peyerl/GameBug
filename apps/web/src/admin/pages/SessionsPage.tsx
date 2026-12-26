@@ -165,6 +165,7 @@ export function SessionsPage() {
                     <td className="py-2 pr-4 whitespace-nowrap">{formatRealBr(s.ultimo_acesso)}</td>
                     <td className="py-2 pr-4">{s.seed ?? t.admin.vazio}</td>
                     <td className="py-2 pr-4">{s.bugs}</td>
+                    <td className="py-2 pr-4">{t.admin.plataformas[s.plataforma]}</td>
                     <td className="py-2 pr-4">{s.status}</td>
                     <td className="py-2 pr-4">{s.motivo ?? t.admin.vazio}</td>
                   </tr>

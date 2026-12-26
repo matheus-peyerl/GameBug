@@ -156,6 +156,7 @@ export function BugsPage() {
                     <td className={td}>{b.descricao}</td>
                     <td className={td}>{b.sintoma}</td>
                     <td className={td}>{b.frontend ? t.admin.sim : t.admin.nao}</td>
+                    <td className={td}>{t.admin.plataformas[b.plataforma]}</td>
                     <td className={td}>{b.escopo}</td>
                     <td className={td}>{b.pacotes.length > 0 ? b.pacotes.join(", ") : t.admin.vazio}</td>
                   </tr>

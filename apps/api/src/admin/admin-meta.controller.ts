@@ -12,6 +12,9 @@ import {
   adminSchemaSchema,
   adminScreensSchema,
   LOCATOR_POLICY,
+  type LocatorClass,
+  MOBILE_LOCATOR_POLICY,
+  type SessionPlatform,
 } from "@gamebug/shared";
 import { createZodDto } from "nestjs-zod";
 import { ENV } from "../config/env.module";
@@ -41,7 +44,7 @@ export class AdminMetaController {
   @ApiOperation({
     summary: "Telas e localizadores",
     description:
-      "A política de localizadores do site: cada tela tem `data-testid` (`com_testid`) ou nenhum " +
+      "A política de localizadores do site e do app Android (`plataforma`): cada tela tem `data-testid` (`com_testid`) ou nenhum " +
       "(`sem_nada`, só roles, labels e textos). As telas do admin ficam fora: todas têm `data-testid`.",
   })
   @ApiOkResponse({
@@ -49,16 +52,16 @@ export class AdminMetaController {
     type: AdminScreensDto,
     example: {
       telas: [
-        { rota: "/login", classificacao: "com_testid" },
-        { rota: "/checkout", classificacao: "sem_nada" },
+        { rota: "/login", classificacao: "com_testid", plataforma: "web" },
+        { rota: "/checkout", classificacao: "sem_nada", plataforma: "web" },
       ],
     } satisfies AdminScreens,
   })
   @ApiUnauthorizedResponse(SEM_LOGIN)
   screens(): AdminScreens {
-    return {
-      telas: Object.entries(LOCATOR_POLICY).map(([rota, classificacao]) => ({ rota, classificacao })),
-    };
+    const linhas = (policy: Readonly<Record<string, LocatorClass>>, plataforma: SessionPlatform) =>
+      Object.entries(policy).map(([rota, classificacao]) => ({ rota, classificacao, plataforma }));
+    return { telas: [...linhas(LOCATOR_POLICY, "web"), ...linhas(MOBILE_LOCATOR_POLICY, "mobile")] };
   }
 
   @Get("schema")

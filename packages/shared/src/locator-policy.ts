@@ -30,3 +30,22 @@ export const LOCATOR_POLICY: Readonly<Record<string, LocatorClass>> = {
   "/player/index.html": "sem_nada",
   "/": "sem_nada",
 };
+
+/**
+ * A mesma política nas telas do app Android (design da Etapa 11, seção 7). "com_testid" vira `resource-id`
+ * no Android; as telas "sem_nada" só têm textos e nomes acessíveis. `abas` é a barra de baixo.
+ */
+export const MOBILE_LOCATOR_POLICY: Readonly<Record<string, LocatorClass>> = {
+  servidor: "com_testid",
+  login: "com_testid",
+  cadastro: "sem_nada",
+  confirmar: "com_testid",
+  "esqueci-senha": "sem_nada",
+  "redefinir-senha": "com_testid",
+  inbox: "sem_nada",
+  "inbox/[id]": "sem_nada",
+  inicio: "sem_nada",
+  conta: "com_testid",
+  sobre: "sem_nada",
+  abas: "sem_nada",
+};
