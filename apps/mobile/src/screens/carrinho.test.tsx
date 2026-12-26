@@ -105,7 +105,7 @@ describe("carrinho", () => {
     await waitFor(() => expect(screen.queryByText("Cupom BEMVINDO10")).toBeNull());
   });
 
-  test("aluguel aparece com o período, sem edição", async () => {
+  test("aluguel aparece com o período e as datas", async () => {
     const aluguel = item(5, "Reino de Quartzo", {
       tipo: "aluguel",
       dias: 7,

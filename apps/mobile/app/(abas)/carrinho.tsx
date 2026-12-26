@@ -1,4 +1,4 @@
-import type { Cart, CartItem } from "@gamebug/shared";
+import { brasiliaDay, type Cart, type CartItem, type PatchCartItem } from "@gamebug/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -18,7 +18,7 @@ import { useSnackbar } from "@/ui/Snackbar";
 import { Texto } from "@/ui/Texto";
 
 export default function Carrinho() {
-  const { cart, erro, recarregar, remover, aplicarCupom, removerCupom } = useCart();
+  const { cart, erro, recarregar, remover, alterar, aplicarCupom, removerCupom } = useCart();
   const trocado = useVariant(VARIANTES.gesto);
   const avisar = useSnackbar();
   const client = useQueryClient();
@@ -42,6 +42,10 @@ export default function Carrinho() {
     setAvisoCupom(novo.aviso_cupom);
     avisar(t.carrinho.removido(item.nome));
   });
+  const trocar = async (jogoId: number, corpo: PatchCartItem) => {
+    const novo = await alterar(jogoId, corpo);
+    setAvisoCupom(novo.aviso_cupom);
+  };
   const deslizar = (itens: readonly CartItem[], jogoId: number) => {
     const alvo = swipeTarget(itens, jogoId, trocado === true);
     const item = itens.find((i) => i.jogo_id === alvo);
@@ -62,6 +66,7 @@ export default function Carrinho() {
       </Screen>
     );
   }
+  const hoje = brasiliaDay(new Date(cart.agora));
   return (
     <Screen titulo={t.carrinho.titulo}>
       {avisoCupom !== null && <Notice tipo="info" testID="carrinho-aviso" texto={avisoCupom} />}
@@ -77,6 +82,8 @@ export default function Carrinho() {
             <CartRow
               key={item.jogo_id}
               item={item}
+              hoje={hoje}
+              alterar={trocar}
               podeDeslizar={trocado !== null}
               aoRemover={() => void remocao.executar(item)}
               aoDeslizar={() => deslizar(cart.itens, item.jogo_id)}

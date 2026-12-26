@@ -1,6 +1,8 @@
 import type { GameDetail } from "@gamebug/shared";
 import { router } from "expo-router";
+import { useState } from "react";
 import { errorMessage } from "@/api/errors";
+import { RentPanel } from "@/commerce/RentPanel";
 import { useCart } from "@/commerce/useCart";
 import { t } from "@/i18n/pt-BR";
 import { useAction } from "@/lib/useAction";
@@ -9,7 +11,7 @@ import { Notice } from "@/ui/Notice";
 import { useSnackbar } from "@/ui/Snackbar";
 import { Texto } from "@/ui/Texto";
 
-/** Comprar (ou por que não dá) e Alugar, que ainda não está no app. */
+/** Jogar (pelo plano), Comprar e Alugar, ou por que não dá. */
 export function BuyActions({ jogo }: { jogo: GameDetail }) {
   const { cart, adicionar } = useCart();
   const avisar = useSnackbar();
@@ -17,7 +19,12 @@ export function BuyActions({ jogo }: { jogo: GameDetail }) {
     await adicionar(jogo.id);
     avisar(t.detalhe.adicionado);
   });
-  const noCarrinho = cart?.itens.some((i) => i.jogo_id === jogo.id) ?? false;
+  const [painel, setPainel] = useState(false);
+  const item = cart?.itens.find((i) => i.jogo_id === jogo.id);
+  const noCarrinho = item !== undefined;
+  const incluso = jogo.incluso_na_assinatura;
+  const podeAlugar = !jogo.na_biblioteca && !noCarrinho && !incluso && cart !== undefined;
+  const dica = incluso ? t.detalhe.alugarInclusoDica : item?.tipo === "compra" ? t.aluguel.dicaCompra : null;
   const rotulo = jogo.na_biblioteca
     ? t.detalhe.naBiblioteca
     : noCarrinho
@@ -27,6 +34,12 @@ export function BuyActions({ jogo }: { jogo: GameDetail }) {
         : t.detalhe.comprar;
   return (
     <>
+      {incluso && (
+        <Button
+          rotulo={t.biblioteca.jogar}
+          onPress={() => router.push(`/jogar/${encodeURIComponent(jogo.slug)}`)}
+        />
+      )}
       <Button
         rotulo={rotulo}
         ocupado={compra.ocupado}
@@ -38,8 +51,14 @@ export function BuyActions({ jogo }: { jogo: GameDetail }) {
         <Button tipo="link" rotulo={t.detalhe.verCarrinho} onPress={() => router.dismissTo("/carrinho")} />
       )}
       {compra.erro !== null && <Notice tipo="erro" texto={errorMessage(compra.erro)} />}
-      <Button rotulo={t.detalhe.alugar} desativado onPress={() => undefined} />
-      <Texto fraco>{t.detalhe.emBreve}</Texto>
+      <Button
+        rotulo={item?.tipo === "aluguel" ? t.detalhe.noCarrinho : t.detalhe.alugar}
+        desativado={!podeAlugar}
+        aberto={podeAlugar && painel}
+        onPress={() => setPainel((v) => !v)}
+      />
+      {dica !== null && <Texto fraco>{dica}</Texto>}
+      {podeAlugar && painel && <RentPanel jogo={jogo} />}
     </>
   );
 }

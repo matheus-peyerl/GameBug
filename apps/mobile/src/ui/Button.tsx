@@ -9,6 +9,8 @@ interface Props {
   readonly ocupado?: boolean;
   /** Ação indisponível agora (ex.: já feita). */
   readonly desativado?: boolean;
+  /** Para o botão que abre e fecha um painel. */
+  readonly aberto?: boolean;
   readonly testID?: string;
   /** `link` para as ações secundárias. */
   readonly tipo?: "cheio" | "link";
@@ -20,6 +22,7 @@ export function Button({
   onPress,
   ocupado = false,
   desativado = false,
+  aberto,
   testID,
   tipo = "cheio",
 }: Props) {
@@ -28,7 +31,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={nomeAcessivel}
-      accessibilityState={{ disabled: parado }}
+      accessibilityState={{ disabled: parado, ...(aberto === undefined ? {} : { expanded: aberto }) }}
       disabled={parado}
       onPress={onPress}
       style={[tipo === "cheio" ? estilos.cheio : estilos.link, parado && estilos.parado]}

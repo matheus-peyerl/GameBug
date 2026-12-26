@@ -1,4 +1,4 @@
-import type { AddCartItem, Cart } from "@gamebug/shared";
+import type { AddCartItem, Cart, PatchCartItem, Renew } from "@gamebug/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NetworkError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
@@ -35,6 +35,21 @@ export function useCart() {
     recarregar: q.refetch,
     adicionar: (jogoId: number) =>
       gravar(() => api.post<Cart>("/cart/items", { jogo_id: jogoId } satisfies Partial<AddCartItem>)),
+    alugar: (jogoId: number, dias: number, inicio: string) =>
+      gravar(() =>
+        api.post<Cart>("/cart/items", {
+          jogo_id: jogoId,
+          tipo: "aluguel",
+          dias,
+          inicio,
+        } satisfies AddCartItem),
+      ),
+    renovar: (aluguelId: string, dias: number) =>
+      gravar(() =>
+        api.post<Cart>(`/rentals/${encodeURIComponent(aluguelId)}/renew`, { dias } satisfies Renew),
+      ),
+    alterar: (jogoId: number, corpo: PatchCartItem) =>
+      gravar(() => api.patch<Cart>(`/cart/items/${jogoId}`, corpo)),
     remover: (jogoId: number) => gravar(() => api.delete<Cart>(`/cart/items/${jogoId}`)),
     aplicarCupom: (codigo: string) => gravar(() => api.post<Cart>("/cart/coupon", { codigo })),
     removerCupom: () => gravar(() => api.delete<Cart>("/cart/coupon")),

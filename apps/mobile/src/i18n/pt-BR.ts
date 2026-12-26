@@ -33,7 +33,6 @@ export const t = {
   },
   detalhe: {
     ...TEXTOS_COMUNS.detalhe,
-    emBreve: "Em breve",
     posicao: (n: number, total: number) => `Imagem ${n} de ${total}`,
     classificacaoRotulo: "Classificação indicativa",
     anos: (c: string) => `${c} anos`,
@@ -52,6 +51,7 @@ export const t = {
   },
   jogos: { ...TEXTOS_COMUNS.jogos, aplicar: "Aplicar" },
   sobre: { titulo: "Sobre", versao: "Versão", servidor: "Servidor" },
+  calendario: { ok: "OK", cancelar: "Cancelar", dica: "Abre o calendário" },
   tentarDeNovo: "Tentar de novo",
   voltar: "Voltar",
 } as const;

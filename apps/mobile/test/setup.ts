@@ -40,3 +40,8 @@ jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
 });
 
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
+
+// O calendário é um diálogo do Android: `escolherDia` (test/calendario.ts) responde por ele.
+jest.mock("@react-native-community/datetimepicker", () => ({
+  DateTimePickerAndroid: { open: jest.fn(), dismiss: jest.fn() },
+}));

@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { ApiError } from "@/api/client";
 import { errorMessage } from "@/api/errors";
 import { useAuth } from "@/auth/AuthProvider";
+import { invalidateAccess } from "@/commerce/invalidate";
 import { RentalInfo } from "@/commerce/RentalInfo";
 import { Linha, Totals } from "@/commerce/Totals";
 import { t } from "@/i18n/pt-BR";
@@ -40,7 +41,8 @@ export default function Pedido() {
       void refetch();
       throw e;
     } finally {
-      for (const k of ["pedidos", "carrinho", "jogo"]) void client.invalidateQueries({ queryKey: [k] });
+      for (const k of ["pedidos", "carrinho"]) void client.invalidateQueries({ queryKey: [k] });
+      void invalidateAccess(client);
     }
   });
   const copiar = async (codigo: string) => {

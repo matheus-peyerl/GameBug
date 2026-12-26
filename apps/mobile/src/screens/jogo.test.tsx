@@ -46,7 +46,7 @@ const comprar = () =>
   });
 
 describe("detalhe do jogo", () => {
-  test("mostra os dados do jogo, e Alugar fica para depois", async () => {
+  test("mostra os dados do jogo", async () => {
     await abrirJogo();
     expect(await screen.findByRole("header", { name: "Vale dos Ecos" })).toBeOnTheScreen();
     for (const texto of [
@@ -59,8 +59,7 @@ describe("detalhe do jogo", () => {
       "R$ 14,90",
     ])
       expect(screen.getByText(texto)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Alugar" })).toBeDisabled();
-    expect(screen.getByText("Em breve")).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Alugar" })).toBeEnabled());
   });
 
   test("promoção: preço original e os dias que faltam, no relógio da sessão", async () => {

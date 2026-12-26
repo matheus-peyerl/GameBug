@@ -39,6 +39,8 @@ const PRAZO_MS = 30_000;
 export interface Api {
   get<T>(path: string): Promise<T>;
   post<T = void>(path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
+  patch<T = void>(path: string, body: unknown): Promise<T>;
+  put<T = void>(path: string, body: unknown): Promise<T>;
   delete<T = void>(path: string): Promise<T>;
 }
 
@@ -174,6 +176,8 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
   return {
     get: (path) => chamar("GET", path),
     post: (path, body, headers) => chamar("POST", path, body, headers),
+    patch: (path, body) => chamar("PATCH", path, body),
+    put: (path, body) => chamar("PUT", path, body),
     delete: (path) => chamar("DELETE", path),
   };
 }

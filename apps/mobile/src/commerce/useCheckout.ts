@@ -4,6 +4,7 @@ import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
+import { invalidateAccess } from "./invalidate";
 import { CARRINHO } from "./useCart";
 
 export type DadosCheckout = Omit<CheckoutRequest, "total_esperado">;
@@ -58,7 +59,7 @@ export function useCheckout({ cart, livre, aoCriar, aoConcluir, aoFalhar }: Opco
         aviso_cupom: null,
       });
       void client.invalidateQueries({ queryKey: ["pedidos"] });
-      void client.invalidateQueries({ queryKey: ["jogo"] });
+      void invalidateAccess(client);
     } catch (e) {
       if (criado.current) return;
       // Só um 4xx encerra a tentativa. Sem resposta ou com 5xx, o pedido pode existir: a mesma chave o devolve.

@@ -25,5 +25,6 @@ export function useAction<A extends unknown[]>(acao: (...args: A) => Promise<voi
     },
     [acao],
   );
-  return { executar, ocupado, erro };
+  const limpar = useCallback(() => setErro(null), []);
+  return { executar, ocupado, erro, limpar };
 }

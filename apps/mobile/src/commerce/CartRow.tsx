@@ -1,4 +1,4 @@
-import type { CartItem } from "@gamebug/shared";
+import type { CartItem, PatchCartItem } from "@gamebug/shared";
 import { router } from "expo-router";
 import { useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -7,6 +7,7 @@ import { t } from "@/i18n/pt-BR";
 import { Button } from "@/ui/Button";
 import { Price } from "@/ui/Price";
 import { cores, espaco } from "@/ui/theme";
+import { RentalEditor } from "./RentalEditor";
 import { RentalInfo } from "./RentalInfo";
 
 /** Qual jogo sai quando a linha de `jogoId` é deslizada. */
@@ -18,6 +19,9 @@ export function swipeTarget(itens: readonly CartItem[], jogoId: number, trocado:
 
 interface Props {
   readonly item: CartItem;
+  /** O dia de Brasília do relógio da sessão. */
+  readonly hoje: string;
+  readonly alterar: (jogoId: number, corpo: PatchCartItem) => Promise<unknown>;
   readonly podeDeslizar: boolean;
   readonly aoRemover: () => void;
   /** Termina quando a remoção acabou, com ou sem sucesso. */
@@ -25,7 +29,7 @@ interface Props {
 }
 
 /** Um item do carrinho. Sai pelo botão ou deslizando para a esquerda. */
-export function CartRow({ item, podeDeslizar, aoRemover, aoDeslizar }: Props) {
+export function CartRow({ item, hoje, alterar, podeDeslizar, aoRemover, aoDeslizar }: Props) {
   const linha = useRef<SwipeableMethods>(null);
   return (
     <Swipeable
@@ -55,6 +59,7 @@ export function CartRow({ item, podeDeslizar, aoRemover, aoDeslizar }: Props) {
         </Text>
         <Price preco={item.preco} promocional={item.preco_promocional} emPromocao={item.em_promocao} />
         <RentalInfo item={item} renovacao={item.renovacao_de !== null} />
+        <RentalEditor item={item} hoje={hoje} alterar={alterar} />
         <Button
           tipo="link"
           rotulo={t.carrinho.remover}

@@ -7,4 +7,7 @@ export const VARIANTES = {
   gesto: "535ba478f5331060",
   paginas: "21d2d066d47866d1",
   recarga: "52309b058e5d8601",
+  data: "7b1e94c0a5d2f836",
+  dialogo: "c94d07e2b86f1a35",
+  giroJogo: "2fa8635bd17ec409",
 } as const;
