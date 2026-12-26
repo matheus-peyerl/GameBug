@@ -122,7 +122,7 @@ Este módulo guarda o **catálogo de bugs plantados** do GameBug, os **pacotes**
 
 ### Como reproduzir os bugs da compra (`checkout_bug_user`, que tem os 12)
 
-Todos os 12 ficam ligados no login do `checkout_bug_user`. O `qa_user` serve de comparação.
+Todos os 12 ficam ligados no login do `checkout_bug_user`. O `qa_user` serve de comparação. Por sorteio: `chaos_user` com a seed `app-08`, no app, liga `MOB_VOLTAR_SAI_DO_APP` e `MOB_PUXAR_DUPLICA`; no site, a mesma seed não sorteia nenhum bug do app.
 
 | Bug                          | Como reproduzir                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -246,7 +246,6 @@ O app (`apps/mobile`) usa a mesma API: todo bug de servidor aparece nele. Os bug
 A classificação de identificadores das telas do app está em `MOBILE_LOCATOR_POLICY` (`packages/shared/src/locator-policy.ts`) e na tela **Telas** do admin.
 
 - `AUTH_AVISO_EXPIRACAO_SEM_ANUNCIO` continua só do site: no app, o aviso de sessão expirada é sempre anunciado.
-- Ainda não há bug exclusivo do app; eles começam na Etapa 11.2. Antes disso, é preciso decidir o sorteio do `chaos_user` (bugs novos mudam o resultado de todas as seeds) e o limite de 32 tokens de `/api/session/flags` (hoje são 26 bugs de interface). As recomendações estão no fim do plano da Etapa 11.1.
 
 ## Painel admin
 
