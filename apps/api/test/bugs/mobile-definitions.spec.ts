@@ -13,18 +13,21 @@ import { truncateAll } from "../helpers/db";
 import { login } from "../helpers/login";
 
 const CODIGOS = [
+  "MOB_DATA_DIA_ANTERIOR",
   "MOB_DESLIZAR_REMOVE_OUTRO",
   "MOB_GIRAR_APAGA_CHECKOUT",
+  "MOB_GIRAR_ZERA_JOGO",
   "MOB_PUXAR_DUPLICA",
   "MOB_ROLAGEM_PARA",
   "MOB_TECLADO_COBRE_PAGAR",
   "MOB_TOQUE_DUPLO_DOIS_PEDIDOS",
+  "MOB_VOLTAR_CANCELA_ASSINATURA",
   "MOB_VOLTAR_SAI_DO_APP",
 ];
 const idDe = (code: string) => CATALOG.get(code)!.presentationId!;
 
 describe("bugs do app", () => {
-  it("são 7, de interface, só do app e sorteáveis", () => {
+  it("são 10, de interface, só do app e sorteáveis", () => {
     expect(MOBILE_BUGS.map((b) => b.code).sort()).toEqual(CODIGOS);
     for (const b of MOBILE_BUGS) {
       expect(platformOf(b), b.code).toBe("mobile");
@@ -37,7 +40,7 @@ describe("bugs do app", () => {
     expect(web).toHaveLength(74);
     for (const c of CODIGOS) expect(web).not.toContain(c);
     expect(CATALOG.drawableCodes("mobile")).toEqual(CATALOG.drawableCodes());
-    expect(CATALOG.drawableCodes("mobile")).toHaveLength(81);
+    expect(CATALOG.drawableCodes("mobile")).toHaveLength(84);
     expect(draw("suite-01", web, 5)).toEqual([
       "CAT_AVALIACAO_DUPLICADA",
       "CAT_CAPA_TROCADA",
@@ -54,6 +57,9 @@ describe("bugs do app", () => {
     expect(packFor(PACKS, "checkout", "mobile")).toHaveLength(17);
     expect(packFor(PACKS, "flaky", "web")).toHaveLength(2);
     expect(packFor(PACKS, "flaky", "mobile")).toHaveLength(4);
+    for (const p of ["rental", "subscription", "profile"] as const) {
+      expect([packFor(PACKS, p, "web").length, packFor(PACKS, p, "mobile").length], p).toEqual([12, 13]);
+    }
     expect(packFor(PACKS, "slow", "mobile")).toEqual([...PACKS.slow].sort());
   });
 

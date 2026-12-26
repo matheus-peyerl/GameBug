@@ -97,6 +97,9 @@ export const MOBILE_PACK_EXTRAS: Readonly<Partial<Record<PackName, readonly stri
     "MOB_TOQUE_DUPLO_DOIS_PEDIDOS",
     "MOB_DESLIZAR_REMOVE_OUTRO",
   ],
+  rental: ["MOB_DATA_DIA_ANTERIOR"],
+  subscription: ["MOB_VOLTAR_CANCELA_ASSINATURA"],
+  profile: ["MOB_GIRAR_ZERA_JOGO"],
   flaky: ["MOB_ROLAGEM_PARA", "MOB_PUXAR_DUPLICA"],
 };
 
