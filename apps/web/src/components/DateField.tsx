@@ -1,6 +1,6 @@
 import { parseDay } from "@gamebug/shared";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { maskDate } from "@/commerce/masks";
+import { maskDate } from "@gamebug/shared";
 import { Calendar } from "@/components/Calendar";
 import { inputClass } from "@/components/Field";
 import { t } from "@/i18n/pt-BR";
