@@ -4,6 +4,7 @@ import { type Falsa, mockApi, pendente, problema, type Rota, semRede } from "../
 import { abrir, limpar, LOGIN, ok } from "../../test/app";
 import { assinatura, cobranca, PENDENTE, planos, SEM_ASSINATURA } from "../../test/biblioteca";
 import { CATALOGO, escolher, pagina } from "../../test/jogos";
+import { puxar } from "../../test/tela";
 import { VARIANTES } from "../presentation/ids";
 
 beforeEach(limpar);
@@ -75,6 +76,37 @@ describe("assinar", () => {
     expect(screen.queryByTestId("assinatura-numero")).toBeNull();
     expect(screen.queryByTestId("plano-basico-assinar")).toBeNull();
     expect(within(screen.getByTestId("plano-premium")).getByText("Seu plano")).toBeOnTheScreen();
+  });
+
+  test("o relógio andou com o formulário aberto: o resumo acompanha", async () => {
+    let hoje = "2026-01-10";
+    await abrirAssinatura({ "GET /plans": () => ok(planos({ hoje })) });
+    await tocar("plano-premium-teste");
+    expect(await screen.findByTestId("assinatura-resumo")).toHaveTextContent(/até 16\/01\/2026/);
+    hoje = "2026-01-13";
+    await puxar();
+    await waitFor(() =>
+      expect(screen.getByTestId("assinatura-resumo")).toHaveTextContent(/até 19\/01\/2026/),
+    );
+  });
+
+  test("resposta perdida e assinatura encerrada depois: o formulário não reabre sozinho", async () => {
+    const { s, rota } = comEstado(null);
+    await abrirAssinatura({
+      "GET /subscription": rota,
+      "POST /subscription": () => {
+        s.atual = ATIVA;
+        return semRede();
+      },
+    });
+    await tocar("plano-premium-assinar");
+    await preencher();
+    await tocar("assinatura-confirmar");
+    await status();
+    s.atual = assinatura({ status: "encerrada", proxima_cobranca: null });
+    await puxar();
+    expect(await screen.findByTestId("plano-basico-assinar")).toBeOnTheScreen();
+    expect(screen.queryByTestId("assinatura-numero")).toBeNull();
   });
 
   test("teste grátis já usado: só Assinar", async () => {

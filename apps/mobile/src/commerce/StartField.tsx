@@ -19,11 +19,12 @@ interface Props {
   readonly hoje: string;
   readonly onChange: (dia: string) => void;
   readonly erro?: string | undefined;
+  readonly desativado?: boolean;
   readonly testID?: string;
 }
 
 /** Início de um aluguel, no painel do detalhe e no carrinho. */
-export function StartField({ hoje, onChange, ...campo }: Props) {
+export function StartField({ hoje, onChange, desativado = false, ...campo }: Props) {
   const recuo = useVariant(VARIANTES.data);
   return (
     <DateField
@@ -31,7 +32,7 @@ export function StartField({ hoje, onChange, ...campo }: Props) {
       rotulo={t.aluguel.inicio}
       min={hoje}
       max={addDays(hoje, LIMITE_INICIO)}
-      desativado={recuo === null}
+      desativado={desativado || recuo === null}
       onChange={(dia) => onChange(recuo === true ? addDays(dia, -1) : dia)}
     />
   );

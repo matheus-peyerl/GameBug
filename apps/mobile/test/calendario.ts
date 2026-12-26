@@ -11,10 +11,22 @@ export function calendario(): Opcoes {
   return ultima[0];
 }
 
-/** Confirma um dia (`AAAA-MM-DD`) no calendário aberto: o Android devolve a meia-noite do fuso pedido. */
+/**
+ * O dia que o calendário do Android mostra para uma data: sempre no fuso do aparelho. Com `timeZoneName`, os
+ * dias desativados sairiam deslocados, porque o `DatePicker` lê os limites no fuso do aparelho.
+ */
+export function diaMostrado(data: Date | undefined): string {
+  if (!data) throw new Error("Sem data");
+  if (calendario().timeZoneName !== undefined) throw new Error("O calendário usaria outro fuso nos limites");
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${data.getFullYear()}-${p(data.getMonth() + 1)}-${p(data.getDate())}`;
+}
+
+/** Confirma um dia (`AAAA-MM-DD`) no calendário aberto, no fuso do aparelho. */
 export async function escolherDia(dia: string) {
-  const { onValueChange, timeZoneName } = calendario();
-  if (timeZoneName !== "UTC") throw new Error("O calendário usaria o fuso do aparelho");
-  const data = new Date(`${dia}T00:00:00.000Z`);
+  const { onValueChange } = calendario();
+  const [a = 0, m = 0, d = 0] = dia.split("-").map(Number);
+  // Perto da virada do dia, para pegar quem converta para UTC.
+  const data = new Date(a, m - 1, d, 23, 30);
   await act(() => onValueChange?.({ nativeEvent: { timestamp: data.getTime(), utcOffset: 0 } }, data));
 }

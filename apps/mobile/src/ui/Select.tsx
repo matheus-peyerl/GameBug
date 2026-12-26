@@ -8,6 +8,7 @@ interface Props<T extends string | number> {
   readonly opcoes: readonly { readonly valor: T; readonly rotulo: string }[];
   readonly onChange: (valor: T) => void;
   readonly erro?: string | undefined;
+  readonly desativado?: boolean;
   readonly testID?: string;
 }
 
@@ -16,12 +17,13 @@ const descricao = (contentDescription: string): object => ({ contentDescription 
 
 /** Seletor nativo do Android. O nome acessível de cada opção leva o rótulo, que o componente nativo não aceita. */
 export function Select<T extends string | number>(p: Props<T>) {
-  const { rotulo, valor, opcoes, onChange, erro, testID } = p;
+  const { rotulo, valor, opcoes, onChange, erro, desativado = false, testID } = p;
   return (
     <View style={estilos.campo}>
       <Text style={estilos.rotulo}>{rotulo}</Text>
       <View style={[estilos.moldura, erro !== undefined && estilos.comErro]}>
         <Picker
+          enabled={!desativado}
           selectedValue={valor}
           onValueChange={(v) => onChange(v)}
           prompt={rotulo}

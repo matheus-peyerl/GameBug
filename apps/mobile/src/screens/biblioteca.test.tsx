@@ -1,9 +1,10 @@
 import { fireEvent, screen, waitFor, act } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { mockApi, pendente, problema, type Rota, semRede } from "../../test/api";
-import { abrir, carrinho, limpar, LOGIN, ok } from "../../test/app";
+import { abrir, carrinho, limpar, LOGIN, ME, ok } from "../../test/app";
 import { ACESSO, aluguel, BIBLIOTECA, DO_PLANO, EXPIRADO, PENDENTE } from "../../test/biblioteca";
 import { DETALHE, escolher } from "../../test/jogos";
+import { puxar } from "../../test/tela";
 
 beforeEach(limpar);
 
@@ -15,12 +16,6 @@ async function abrirBiblioteca(rotas: Record<string, Rota> = {}) {
 }
 const aba = async (name: string) => fireEvent.press(await screen.findByRole("tab", { name }));
 const nomes = () => screen.getAllByRole("link").map((l) => l.props.accessibilityLabel as string);
-/** Puxa a tela para baixo. O `RefreshControl` dos testes não guarda o evento: ele vem da lista. */
-async function puxar() {
-  const [rolagem] = screen.container.queryAll((e) => e.props.refreshControl !== undefined);
-  const { props } = rolagem?.props.refreshControl as { props: { onRefresh: () => void } };
-  await act(() => props.onRefresh());
-}
 
 describe("biblioteca", () => {
   test("Comprados: por nome, com a data da compra; o jogo abre o detalhe", async () => {
@@ -186,5 +181,35 @@ describe("biblioteca", () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Jogar Noite sem Lua" })).toBeDisabled();
+  });
+
+  test("Renovar usa o aluguel da linha, mesmo com o detalhe guardado de antes dele", async () => {
+    await abrirBiblioteca({
+      "GET /games/noite-sem-lua": ok({ ...DETALHE, id: 20, slug: "noite-sem-lua", aluguel_atual: null }),
+    });
+    await aba("Alugados");
+    await fireEvent.press(await screen.findByRole("button", { name: "Renovar Noite sem Lua" }));
+    expect(await screen.findByText("Alugado até 11/01/2026")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Renovar" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Início/ })).toBeNull();
+  });
+
+  test("ao trocar de usuário, a biblioteca do anterior não aparece", async () => {
+    let quem = "a";
+    await abrirBiblioteca({
+      "GET /auth/me": () => ok({ ...ME, sessao: { ...ME.sessao, id: quem } }),
+      "GET /library": () => ok(quem === "a" ? BIBLIOTECA : { ...BIBLIOTECA, comprados: [] }),
+      "POST /auth/logout": { status: 204 },
+    });
+    await screen.findByRole("link", { name: "Torres de Cristal" });
+    await fireEvent.press(screen.getByRole("tab", { name: "Conta" }));
+    await fireEvent.press(await screen.findByTestId("conta-sair"));
+    quem = "b";
+    await fireEvent.changeText(await screen.findByTestId("login-usuario"), "qa_user");
+    await fireEvent.changeText(screen.getByTestId("login-senha"), "gamebug123");
+    await fireEvent.press(screen.getByTestId("login-entrar"));
+    await fireEvent.press(await screen.findByRole("tab", { name: "Biblioteca" }));
+    expect(await screen.findByText("Você ainda não tem jogos")).toBeOnTheScreen();
+    expect(screen.queryByRole("link", { name: "Torres de Cristal" })).toBeNull();
   });
 });

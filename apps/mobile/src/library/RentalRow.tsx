@@ -78,7 +78,12 @@ function Renovacao({ aluguel }: { aluguel: Rental }) {
       </>
     );
   }
-  if (data) return <RentPanel jogo={data} />;
+  if (data) {
+    // O detalhe guardado pode ser de antes deste aluguel: quem vale é o da linha.
+    const { id, vence_em } = aluguel;
+    const status = aluguel.status === "agendado" ? "agendado" : "ativo";
+    return <RentPanel jogo={{ ...data, aluguel_atual: { id, status, vence_em } }} />;
+  }
   if (error === null) return <Texto fraco>{t.biblioteca.carregando}</Texto>;
   return (
     <>

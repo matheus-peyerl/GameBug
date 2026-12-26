@@ -16,21 +16,29 @@ interface Props {
   readonly testID?: string;
 }
 
-/** Ao meio-dia UTC: longe da virada do dia. O calendário também abre em UTC, e o fuso do aparelho não entra. */
-const meioDia = (dia: string) => new Date(`${dia}T12:00:00.000Z`);
+/**
+ * O calendário do Android só conhece o fuso do aparelho. O dia entra e sai dele como dia, mês e ano locais (ao
+ * meio-dia, longe da virada), e assim o fuso não muda nem o dia nem os que ficam desativados.
+ */
+function paraCalendario(dia: string): Date {
+  const [ano = 0, mes = 1, d = 1] = dia.split("-").map(Number);
+  return new Date(ano, mes - 1, d, 12);
+}
+const dois = (n: number) => String(n).padStart(2, "0");
+const doCalendario = (data: Date) =>
+  `${data.getFullYear()}-${dois(data.getMonth() + 1)}-${dois(data.getDate())}`;
 
 /** Campo de data que abre o calendário do Android. Não aceita digitação. */
 export function DateField({ rotulo, valor, min, max, onChange, erro, desativado = false, testID }: Props) {
   const abrir = () =>
     DateTimePickerAndroid.open({
       mode: "date",
-      value: meioDia(valor),
-      minimumDate: meioDia(min),
-      maximumDate: meioDia(max),
-      timeZoneName: "UTC",
+      value: paraCalendario(valor),
+      minimumDate: paraCalendario(min),
+      maximumDate: paraCalendario(max),
       positiveButton: { label: t.calendario.ok },
       negativeButton: { label: t.calendario.cancelar },
-      onValueChange: (_, data) => onChange(data.toISOString().slice(0, 10)),
+      onValueChange: (_, data) => onChange(doCalendario(data)),
       onDismiss: () => undefined,
     });
   return (

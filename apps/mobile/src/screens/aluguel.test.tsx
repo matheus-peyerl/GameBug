@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { mockApi, pendente, problema, type Rota, semRede } from "../../test/api";
 import { abrir, carrinho, limpar, LOGIN, ME, ok } from "../../test/app";
-import { calendario, escolherDia } from "../../test/calendario";
+import { calendario, diaMostrado, escolherDia } from "../../test/calendario";
 import { item, VALE } from "../../test/compra";
 import { DETALHE, escolher } from "../../test/jogos";
 import { VARIANTES } from "../presentation/ids";
@@ -85,9 +85,12 @@ describe("alugar pelo detalhe", () => {
     await abrirPainel();
     await tocar("Início: 10/01/2026");
     const { mode, value, minimumDate, maximumDate } = calendario();
-    expect(
-      [mode, value, minimumDate, maximumDate].map((d) => (d instanceof Date ? d.toISOString() : d)),
-    ).toEqual(["date", "2026-01-10T12:00:00.000Z", "2026-01-10T12:00:00.000Z", "2026-02-09T12:00:00.000Z"]);
+    expect(mode).toBe("date");
+    expect([value, minimumDate, maximumDate].map(diaMostrado)).toEqual([
+      "2026-01-10",
+      "2026-01-10",
+      "2026-02-09",
+    ]);
   });
 
   test("sem período, avisa e não envia", async () => {
@@ -259,6 +262,16 @@ describe("aluguel no carrinho", () => {
     );
   });
 
+  test("com uma troca em andamento, período e início esperam", async () => {
+    const lenta = pendente(ok(carrinho([{ ...ALUGUEL, dias: 14 }])));
+    await abrirCarrinho([ALUGUEL], { "PATCH /cart/items/3": lenta.rota });
+    await escolher("Período de Vale dos Ecos", "14 dias");
+    await waitFor(() => expect(botao("Início: 20/01/2026")).toBeDisabled());
+    expect(screen.getByTestId("carrinho-item-vale-dos-ecos-periodo").props.enabled).toBe(false);
+    await act(() => lenta.responder());
+    await waitFor(() => expect(botao("Início: 20/01/2026")).toBeEnabled());
+  });
+
   test("troca recusada: o item não muda e a mensagem aparece nele", async () => {
     await abrirCarrinho([RENOVACAO], {
       "PATCH /cart/items/3": problema(409, "A renovação passaria do limite de 60 dias."),
@@ -278,6 +291,24 @@ describe("aluguel no carrinho", () => {
     await abrirCarrinho([VALE]);
     expect(screen.queryByRole("button", { name: /^Início/ })).toBeNull();
   });
+});
+
+test.each([409, 422])("recusa %i ao alugar relê o carrinho", async (status) => {
+  let atual = carrinho([]);
+  await abrirJogo(
+    {},
+    {
+      "GET /cart": () => ok(atual),
+      "POST /cart/items": () => {
+        atual = carrinho([ALUGUEL]);
+        return problema(status, "Este jogo já está no carrinho.");
+      },
+    },
+  );
+  await abrirPainel();
+  await periodo(3);
+  await tocar("Adicionar ao carrinho");
+  await waitFor(() => expect(botao("Ver carrinho")).toBeOnTheScreen());
 });
 
 test("o relógio da sessão, e não o do aparelho, diz que dia é hoje em Brasília", async () => {

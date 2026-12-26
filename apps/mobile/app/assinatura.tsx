@@ -1,7 +1,7 @@
-import { formatBRL, formatDayBr, PLAN_NAME, type PlanInfo, trialEnd } from "@gamebug/shared";
+import { formatBRL, formatDayBr, type Plan, PLAN_NAME, type PlanInfo, trialEnd } from "@gamebug/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Redirect } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { errorMessage } from "@/api/errors";
 import { useAuth } from "@/auth/AuthProvider";
 import { invalidateAccess, PLANOS } from "@/commerce/invalidate";
@@ -20,11 +20,11 @@ import { Screen } from "@/ui/Screen";
 import { Texto } from "@/ui/Texto";
 
 interface Escolha {
-  readonly plano: PlanInfo;
+  readonly plano: Plan;
   readonly teste: boolean;
 }
 
-function resumo({ plano, teste }: Escolha): string {
+function resumo(plano: PlanInfo, teste: boolean): string {
   const valor = formatBRL(plano.preco);
   return teste && plano.hoje !== undefined
     ? t.assinatura.resumoTeste(formatDayBr(trialEnd(plano.hoje)), valor)
@@ -43,6 +43,11 @@ export default function Assinatura() {
     enabled: status === "logado",
   });
   const assinatura = useSubscription();
+  const temAtual = assinatura.data != null && assinatura.data.status !== "encerrada";
+  useEffect(() => {
+    // A assinatura passou a existir, mesmo sem a resposta do envio: a escolha já não vale.
+    if (temAtual) setEscolha(null);
+  }, [temAtual]);
   const reler = () => invalidateAccess(client);
   useRefocus(reler);
 
@@ -64,33 +69,35 @@ export default function Assinatura() {
     );
   }
 
-  const atual = assinatura.data?.status === "encerrada" ? null : assinatura.data;
+  const atual = temAtual ? assinatura.data : null;
+  // O plano vem da leitura mais nova: o fim do teste grátis acompanha o relógio.
+  const escolhido = escolha && !atual ? planos.data.find((p) => p.id === escolha.plano) : undefined;
   return (
     <Screen titulo={t.assinatura.titulo} aoAtualizar={reler}>
       <BackButton />
       <Texto fraco>{t.assinatura.intro}</Texto>
       {erro !== null && <Notice tipo="erro" texto={errorMessage(erro)} />}
       {atual && <MySubscription key={`${atual.id}-${atual.status}-${atual.plano}`} assinatura={atual} />}
-      {escolha && !atual && (
+      {escolha && escolhido && (
         <CardForm
-          key={`${escolha.plano.id}-${escolha.teste}`}
-          resumo={resumo(escolha)}
+          key={`${escolha.plano}-${escolha.teste}`}
+          resumo={resumo(escolhido, escolha.teste)}
           botao={t.assinatura.confirmar}
           aoEnviar={async (cartao) => {
-            await assinar({ plano: escolha.plano.id, teste_gratis: escolha.teste, cartao });
+            await assinar({ plano: escolha.plano, teste_gratis: escolha.teste, cartao });
             setEscolha(null);
           }}
           aoFechar={() => setEscolha(null)}
         />
       )}
-      {(atual || !escolha) &&
+      {!escolhido &&
         planos.data.map((p) => (
           <PlanCard
             key={p.id}
             plano={p}
             atual={atual?.plano === p.id}
             podeAssinar={!atual}
-            aoEscolher={(teste) => setEscolha({ plano: p, teste })}
+            aoEscolher={(teste) => setEscolha({ plano: p.id, teste })}
           />
         ))}
       <Charges />

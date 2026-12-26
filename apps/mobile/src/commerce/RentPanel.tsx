@@ -32,8 +32,11 @@ export function RentPanel({ jogo }: { jogo: Jogo }) {
       await (atual ? renovar(atual.id, n) : alugar(jogo.id, n, inicio));
       avisar(t.detalhe.adicionado);
     } catch (e) {
-      // O aluguel venceu, ou o jogo já é da pessoa: o painel mostrado não é mais o certo.
-      if (e instanceof ApiError && e.status === 409) void invalidateAccess(client);
+      // O aluguel venceu, o jogo já é da pessoa ou está no carrinho, ou o dia virou: o que o painel mostra é velho.
+      if (e instanceof ApiError && (e.status === 409 || e.status === 422)) {
+        void invalidateAccess(client);
+        void recarregar();
+      }
       throw e;
     }
   });

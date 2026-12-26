@@ -30,6 +30,7 @@ export function RentalEditor({ item, hoje, alterar }: Props) {
         testID={`carrinho-item-${slug}-periodo`}
         valor={dias}
         opcoes={PERIODOS}
+        desativado={troca.ocupado}
         onChange={(n) => {
           if (n !== dias) void troca.executar({ dias: n });
         }}
@@ -40,6 +41,7 @@ export function RentalEditor({ item, hoje, alterar }: Props) {
           testID={`carrinho-item-${slug}-inicio`}
           valor={inicio}
           hoje={hoje}
+          desativado={troca.ocupado}
           onChange={(dia) => {
             if (dia !== inicio) void troca.executar({ inicio: dia });
           }}
