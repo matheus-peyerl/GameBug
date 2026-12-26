@@ -211,6 +211,16 @@ Cadastro, confirmação e recuperação de senha acontecem sem login. Os prazos 
 
 - Não exigem login. E-mail sem conta → **404**. Mesmas regras de avanço do relógio da sessão.
 
+## App Android
+
+O GameBug também tem um app Android, para treinar automação mobile. Ele usa a mesma API, então os usuários, a senha, as seeds, os relógios e a caixa de e-mail deste guia valem igual.
+
+- **Instalar:** com o emulador ligado (Android 13 ou mais), arraste o `gamebug.apk` para a janela dele ou use `adb install -r gamebug.apk`. O pacote é `br.gamebug.app`.
+- **Apontar para o servidor:** no emulador, o GameBug do seu computador é `http://10.0.2.2:8180`. `localhost`, ali dentro, é o próprio aparelho. Para um site publicado, use o endereço dele.
+- **Começar do zero:** `adb shell pm clear br.gamebug.app` apaga o servidor e a sessão guardados.
+- **Pela API:** o relógio, o reset e os incidentes de uma sessão do app são comandados com o token dela, como no site.
+- **Ferramentas:** use a que preferir. Appium (com o driver UiAutomator2) e Maestro são as mais comuns. Para ver os elementos da tela, há o Appium Inspector e o `adb shell uiautomator dump`.
+
 ## No site publicado
 
 Se você treina num site GameBug publicado na internet (e não no seu computador), vale saber:

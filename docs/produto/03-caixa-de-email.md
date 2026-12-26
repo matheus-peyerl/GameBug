@@ -19,6 +19,10 @@ O GameBug **nunca envia e-mail de verdade**. Todo e-mail que o site enviaria cai
 - Cada mensagem tem `id`, `para`, `assunto`, `corpo_texto`, `corpo_html`, `links` (lista), `codigo` (o código de 6 dígitos, quando houver), `enviado_em` e `lido`.
 - As mensagens são apagadas depois de 7 dias.
 
+## No app
+
+A caixa de e-mail abre pelo login e pela aba **"Conta"**, com as mesmas regras. Os links de confirmação e de redefinição de senha abrem a tela correspondente **dentro do app**, seja qual for o endereço do link. Os outros links abrem no navegador do aparelho.
+
 ## Dica para testes automatizados
 
 A caixa é **por destinatário**. Para suítes paralelas não pegarem e-mails umas das outras, use um endereço único em cada teste, por exemplo `qa+<algo-único>@exemplo.test`.
