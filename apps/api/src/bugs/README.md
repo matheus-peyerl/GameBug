@@ -268,12 +268,12 @@ As seeds de `CHAOS_SEEDS` (em `definitions/catalog.ts`) sorteiam cada bug abaixo
 
 ### Seeds da missão 7 do tutorial
 
-O tutorial não dá a resposta destas duas. Se o catálogo mudar, o teste `catalog-definitions.spec.ts` acusa, e as seeds precisam ser trocadas em `docs/qa/tutorial.md`.
+A missão só olha a página Jogos, e o tutorial não diz quais são os bugs. Se o catálogo mudar, o teste `catalog-definitions.spec.ts` acusa, e as seeds precisam ser trocadas em `docs/qa/tutorial.md`.
 
-| Seed         | O que o roteiro mostra                                                            |
-| ------------ | --------------------------------------------------------------------------------- |
-| `treino-480` | `CAT_CAPA_TROCADA` na lista e `CHK_CONTADOR_DESATUALIZADO` ao remover do carrinho |
-| `treino-339` | `CAT_PRECO_CORTADO` na lista e `PRF_REMOVE_ITEM_ERRADO` na lista de desejos       |
+| Seed         | O que a lista mostra |
+| ------------ | -------------------- |
+| `treino-480` | `CAT_CAPA_TROCADA`   |
+| `treino-339` | `CAT_PRECO_CORTADO`  |
 
 ## App Android
 

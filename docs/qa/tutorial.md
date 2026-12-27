@@ -6,7 +6,7 @@ São oito missões, e não precisa fazer tudo de uma vez:
 
 - **Partes 1 a 3, o essencial:** achar três bugs e reportar. Dá para parar aqui e já sair caçando.
 - **Partes 4 a 7, as ferramentas:** a API, o relógio, os incidentes e a seed.
-- **Parte 8, opcional:** o app Android.
+- **Parte 8, só para quem quer testar app:** o GameBug no Android. Se não é o seu caso, pule sem medo.
 
 ## 1. O que é o GameBug
 
@@ -17,6 +17,25 @@ O treino é sempre o mesmo:
 1. Faça algo com o usuário **certo** e repare no que acontece.
 2. Repita, igual, com um usuário **com bugs**.
 3. Procure a diferença. A diferença é o bug.
+
+### No trabalho, não existe usuário com bugs
+
+Numa empresa, ninguém entrega a você um usuário "com bugs" para comparar com um "sem bugs". Existe um site só, e quem usa **não espera encontrar erro nenhum**. Quem precisa encontrar antes é você.
+
+O GameBug simula problemas que podem acontecer em sites de verdade, para você treinar esse olhar sem risco. Os usuários com bugs são só o jeito de ligar os problemas. O que você leva para o trabalho são as habilidades de QA: ler a regra, desconfiar, testar, comparar com o esperado e reportar bem.
+
+### O jeito recomendado de treinar
+
+1. **Comece pelo `qa_user`.** Leia a regra na documentação e monte os seus testes com ele, manuais ou automatizados. Aqui, todos devem **passar**.
+2. **Depois, rode os mesmos testes com os outros usuários.** Agora, alguns devem **falhar**, mostrando o erro.
+
+| Com o `qa_user` | Com um usuário com bugs | O que isso diz                                                      |
+| --------------- | ----------------------- | ------------------------------------------------------------------- |
+| Passa           | Falha                   | O seu teste funciona: ele encontrou um bug                          |
+| Passa           | Passa                   | O bug está em outro lugar, ou o seu teste não confere o que deveria |
+| Falha           | Tanto faz               | Reveja o seu teste: o `qa_user` segue a documentação                |
+
+> As primeiras missões mostram a diferença entre os dois usuários só para você pegar o jeito. Depois, a sua referência passa a ser a **regra**, como no trabalho.
 
 ### As peças
 
@@ -455,52 +474,69 @@ Um de cada vez, sempre com o carrinho aberto. Se aparecer **409**, ainda há um 
 
 Entre com o `resilience_bug_user`, que tem bugs nessa área, e repita a missão 6 e os outros incidentes. Compare com o que você viu no `qa_user`: o aviso, a volta e o carrinho. De novo, sem resposta aqui. A regra está em [Notificações e incidentes](/docs/09-notificacoes-e-incidentes).
 
-## 7. Bugs sorteados: a seed
+## 7. "Aqui funciona": a seed
 
-Os usuários com `bug` no nome têm sempre os mesmos bugs. O `chaos_user` é diferente: a cada login, ele recebe **5 bugs sorteados**, de qualquer área da loja.
+Esta cena acontece toda semana em qualquer equipe:
 
-Isso cria um problema. Você acha um bug, sai, entra de novo... e ele sumiu, porque o sorteio mudou. Como provar que existia?
+> **Você:** achei um bug, a lista de jogos está estranha.
+>
+> **Dev:** abri aqui e está normal. Não consegui reproduzir.
 
-É para isso que serve a **seed**: um código que você escolhe ao entrar. **A mesma seed sorteia sempre os mesmos bugs.**
+O bug existe, mas só aparece em **certas condições**. Se você não disser quais, ninguém consegue ver o que você viu, e o bug não é corrigido.
 
-### Missão 7: repita o sorteio
+O `chaos_user` serve para treinar isso. A cada login ele recebe **5 bugs sorteados**. Você acha um, sai, entra de novo, e ele sumiu: foi feito outro sorteio.
 
-Você vai fazer o **mesmo roteiro** em quatro logins e anotar o que viu em cada um:
+### O que é a seed
 
-1. Abra **Jogos** e percorra a lista, olhando capas e preços.
-2. Coloque dois jogos no carrinho e remova um. Olhe a página **e** o topo do site.
-3. Coloque dois jogos na lista de desejos e remova o primeiro.
+A **seed** é um código que **repete o sorteio**. Se você já jogou Minecraft, é a mesma ideia: quem digita a mesma seed recebe o mesmo mundo. Aqui, quem digita a mesma seed recebe os **mesmos bugs**.
 
-| Login | Usuário      | Seed                  | O que você viu de diferente |
-| ----- | ------------ | --------------------- | --------------------------- |
-| 1     | `qa_user`    | nenhuma               | Nada: é a referência        |
-| 2     | `chaos_user` | `treino-480`          | ?                           |
-| 3     | `chaos_user` | `treino-480`, de novo | ?                           |
-| 4     | `chaos_user` | `treino-339`          | ?                           |
+### Missão 7: faça o bug voltar
 
-A seed fica na tela de login: abra **Opções de teste** e preencha o campo **Seed**.
+Olhe só uma coisa: a página **Jogos**.
 
-> **O site caiu no meio?** O `chaos_user` também recebe incidentes de surpresa, uns minutos depois do login. Para fazer o roteiro em paz, use no Swagger **Cancela as surpresas agendadas** (`DELETE /api/test/incident/surpresas`) logo depois de entrar.
+1. Na página [Entrar](/login), escreva `chaos_user` e a senha de sempre. Abra **Opções de teste**, preencha **Seed** com `treino-339` e entre.
+2. Abra **Jogos** e anote o que está estranho na lista.
+3. Saia e entre de novo, com a **mesma** seed. Olhe a lista.
+4. Saia e entre com **outra** seed: `treino-480`. Olhe a lista.
 
 <details>
 <summary>Missão 7, o que deve acontecer</summary>
 
-- **Logins 2 e 3:** as mesmas diferenças, porque a seed é a mesma.
-- **Login 4:** outras diferenças, porque a seed mudou.
+- **Passo 3:** o problema que você anotou está lá de novo.
+- **Passo 4:** ele sumiu, porque o sorteio é outro.
 
-Quais são os bugs, fica com você. O roteiro mostra só uma parte dos 5: os outros estão em áreas que ele não visita.
+Foi isso que o dev da conversa viu: a lista normal. Com a seed `treino-339` no reporte, ele veria o mesmo que você.
+
+Quer um desafio? A lista da `treino-480` também tem um problema, só que diferente e mais escondido.
 
 </details>
 
-### No reporte, anote a seed
+### No dia a dia
 
-Sem a seed, quem ler o seu reporte entra com o `chaos_user`, recebe outros bugs e responde "aqui funciona". Escreva sempre: `chaos_user`, seed `treino-480`.
+**Um reporte que ninguém consegue repetir:** "a lista de jogos está estranha".
 
-Entrou sem seed e achou algo bom? O site criou uma para você: no Swagger, ela aparece em **Usuário e sessão atuais** (`GET /api/auth/me`), no campo `seed`.
+**Um reporte que qualquer pessoa repete:** "com o `chaos_user`, seed `treino-339`, abra Jogos e veja...".
+
+Num site de verdade, não há um campo de seed na tela de login. O que você anota são as condições em que o bug apareceu, e a ideia é a mesma:
+
+| No GameBug       | No trabalho, você anota                                                         |
+| ---------------- | ------------------------------------------------------------------------------- |
+| Usuário e seed   | A conta usada e o que ela tem de especial: plano, permissões, itens no carrinho |
+| Site ou app      | O navegador ou o aparelho, e a versão                                           |
+| Relógio de teste | O dia e a hora em que aconteceu                                                 |
+
+A palavra seed também aparece na automação: ferramentas que criam nomes, preços e endereços ao acaso para os testes costumam aceitar uma. Quando um teste falha, você usa a mesma seed para receber os mesmos dados e investigar.
+
+### Para saber mais
+
+- **Entrou sem seed e achou um bug?** O site criou uma para você. No Swagger, ela aparece em **Usuário e sessão atuais** (`GET /api/auth/me`), no campo `seed`.
+- **O site caiu sozinho?** O `chaos_user` também recebe incidentes de surpresa, alguns minutos depois do login. Para desligar, use no Swagger **Cancela as surpresas agendadas** (`DELETE /api/test/incident/surpresas`).
 
 ## 8. No celular: o app Android
 
-Esta parte é **opcional** e pede mais preparo: um celular Android simulado no computador, o **emulador**. O app usa o mesmo servidor do site, com os mesmos usuários e a mesma senha.
+> **Esta parte não é obrigatória.** O GameBug foi pensado para testar **sites**. O app existe para quem precisa, ou quer, treinar testes de **aplicativo**. Se não é o seu caso, ou se você não tem como rodar o app, vá direto para "Agora é com você", no fim da página: o seu treino está completo sem ela.
+
+Se você quer testar o app, precisa de um celular Android simulado no computador, o **emulador**. O app usa o mesmo servidor do site, com os mesmos usuários e a mesma senha.
 
 Para preparar, siga a parte **App Android** do README do projeto, que ensina a criar o emulador e a conseguir o app. Ao abrir, confira o endereço do servidor: dentro do emulador, o seu computador é `http://10.0.2.2:8180`.
 
