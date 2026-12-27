@@ -214,15 +214,23 @@ Cada linha do Swagger começa com o tipo do pedido:
 | `PUT` e `PATCH` | Altera algo que já existe     | Trocar o período de um aluguel |
 | `DELETE`        | Remove                        | Tirar um jogo do carrinho      |
 
-E toda resposta traz um número, o **status**:
+E toda resposta traz um número de três dígitos, o **status**. Não precisa decorar: olhe o **primeiro dígito**, que diz a família.
 
-| Status     | Quer dizer                                                   |
-| ---------- | ------------------------------------------------------------ |
-| 200 ou 201 | Deu certo                                                    |
-| 400 ou 422 | O pedido foi escrito errado ou tem um valor que não é aceito |
-| 401        | Você não está logado                                         |
-| 404        | Não existe                                                   |
-| 500        | O servidor quebrou. Quase sempre é bug                       |
+| Família                         | Quer dizer                                                                      | De quem é o problema                                 |
+| ------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **200** (200, 201, 204...)      | Deu certo                                                                       | De ninguém                                           |
+| **400** (400, 401, 404, 422...) | O servidor funcionou, mas **recusou** o pedido, porque algo nele não está certo | De quem enviou: dá para corrigir e tentar de novo    |
+| **500** (500, 503...)           | O servidor **falhou** ao atender                                                | Do servidor: quem está usando não tem o que corrigir |
+
+Os outros dois dígitos dão o detalhe:
+
+- **200:** deu certo. **201:** deu certo e criou algo novo, como um pedido.
+- **400:** o pedido foi escrito errado. **401:** você não está logado. **404:** não existe. **422:** um valor não é aceito, como uma data no passado.
+- **500:** erro inesperado. **503:** fora do ar por um tempo, como numa manutenção.
+
+**Qual número é o certo?** O que está no **contrato**, a lista de respostas que o próprio Swagger mostra em cada pedido. Se o contrato diz 201 e veio 200, é bug, mesmo que tenha dado certo.
+
+> Um 400 nem sempre é bug. Se você tenta pagar com um cartão vencido, o certo é o servidor recusar. O bug seria ele aceitar.
 
 ### Missão 4: faça um aluguel vencer
 
