@@ -45,6 +45,8 @@ describe("DocsPage", () => {
       "Deu 409 ou 422 no Swagger?",
       "Missão 6, o que deve acontecer",
       "O que deve acontecer em cada um",
+      "Missão 7, o que deve acontecer",
+      "Missão 8, o que deve acontecer",
     ]);
     for (const d of fechados) expect(d).not.toHaveAttribute("open");
     // A resposta só existe dentro do trecho fechado, e nenhuma marcação sobra na tela.
@@ -69,7 +71,7 @@ describe("DocsPage", () => {
       paths: Record<string, Record<string, { summary: string }>>;
     };
     const citados = [...TUTORIAL.markdown.matchAll(/\*\*([^*]+)\*\* \(`([A-Z]+) (\/api\/[^`]+)`\)/g)];
-    expect(citados).toHaveLength(7);
+    expect(citados).toHaveLength(9);
     for (const [, nome, metodo, rota] of citados)
       expect(paths[rota!]?.[metodo!.toLowerCase()]?.summary, rota).toBe(nome);
   });

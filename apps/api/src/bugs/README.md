@@ -266,6 +266,15 @@ As seeds de `CHAOS_SEEDS` (em `definitions/catalog.ts`) sorteiam cada bug abaixo
 | `CAT_ORDEM_NOTA_DESEMPATE`   | `cat-0002` |
 | `CAT_TOTAL_ERRADO`           | `cat-0005` |
 
+### Seeds da missão 7 do tutorial
+
+O tutorial não dá a resposta destas duas. Se o catálogo mudar, o teste `catalog-definitions.spec.ts` acusa, e as seeds precisam ser trocadas em `docs/qa/tutorial.md`.
+
+| Seed         | O que o roteiro mostra                                                            |
+| ------------ | --------------------------------------------------------------------------------- |
+| `treino-480` | `CAT_CAPA_TROCADA` na lista e `CHK_CONTADOR_DESATUALIZADO` ao remover do carrinho |
+| `treino-339` | `CAT_PRECO_CORTADO` na lista e `PRF_REMOVE_ITEM_ERRADO` na lista de desejos       |
+
 ## App Android
 
 O app (`apps/mobile`) usa a mesma API: todo bug de servidor aparece nele. Os bugs de interface do site **não** aparecem no app. A coluna "Plataforma" do admin mostra onde cada bug vale, e a sessão diz se o login veio do site/API ou do app.

@@ -1,6 +1,12 @@
 # Comece aqui: sua primeira caça
 
-Em três missões curtas você vai entender o que é o GameBug, achar seus primeiros bugs e escrever um reporte. A primeira leva uns 15 minutos. Não precisa saber programar nem ter experiência com testes.
+Aqui você vai entender o que é o GameBug, achar seus primeiros bugs e escrever um reporte. Não precisa saber programar nem ter experiência com testes.
+
+São oito missões, e não precisa fazer tudo de uma vez:
+
+- **Partes 1 a 3, o essencial:** achar três bugs e reportar. Dá para parar aqui e já sair caçando.
+- **Partes 4 a 7, as ferramentas:** a API, o relógio, os incidentes e a seed.
+- **Parte 8, opcional:** o app Android.
 
 ## 1. O que é o GameBug
 
@@ -17,12 +23,13 @@ O treino é sempre o mesmo:
 | Peça                       | Para que serve                                                           | Precisa agora? |
 | -------------------------- | ------------------------------------------------------------------------ | -------------- |
 | `qa_user`                  | A loja certa. É a sua referência                                         | Sim            |
-| `tutorial_user`            | A mesma loja com **3 bugs**, um para cada missão desta página            | Sim            |
+| `tutorial_user`            | A mesma loja com **3 bugs**, um para cada missão da parte 2              | Sim            |
 | Documentação               | Diz como cada tela deve funcionar. Serve para tirar a dúvida             | Sim            |
 | Usuários com `bug` no nome | A loja com bugs numa área. O `checkout_bug_user`, por exemplo, na compra | Depois         |
-| `chaos_user` e seed        | Bugs sorteados. A seed é o número que repete o mesmo sorteio             | Depois         |
+| `chaos_user` e seed        | Bugs sorteados. A seed é o número que repete o mesmo sorteio             | Na parte 7     |
 | Relógio de teste           | Adianta os dias, para um aluguel vencer na hora                          | Na parte 4     |
 | Incidentes                 | Simulam queda, lentidão e manutenção                                     | Na parte 6     |
+| App Android                | A mesma loja, no celular                                                 | Na parte 8     |
 
 Pode mexer à vontade: jogos, pagamentos e dados são fictícios. Cada login começa do zero, com o carrinho vazio, então nada do que você fizer estraga o próximo teste.
 
@@ -446,11 +453,93 @@ Um de cada vez, sempre com o carrinho aberto. Se aparecer **409**, ainda há um 
 
 Entre com o `resilience_bug_user`, que tem bugs nessa área, e repita a missão 6 e os outros incidentes. Compare com o que você viu no `qa_user`: o aviso, a volta e o carrinho. De novo, sem resposta aqui. A regra está em [Notificações e incidentes](/docs/09-notificacoes-e-incidentes).
 
+## 7. Bugs sorteados: a seed
+
+Os usuários com `bug` no nome têm sempre os mesmos bugs. O `chaos_user` é diferente: a cada login, ele recebe **5 bugs sorteados**, de qualquer área da loja.
+
+Isso cria um problema. Você acha um bug, sai, entra de novo... e ele sumiu, porque o sorteio mudou. Como provar que existia?
+
+É para isso que serve a **seed**: um código que você escolhe ao entrar. **A mesma seed sorteia sempre os mesmos bugs.**
+
+### Missão 7: repita o sorteio
+
+Você vai fazer o **mesmo roteiro** em quatro logins e anotar o que viu em cada um:
+
+1. Abra **Jogos** e percorra a lista, olhando capas e preços.
+2. Coloque dois jogos no carrinho e remova um. Olhe a página **e** o topo do site.
+3. Coloque dois jogos na lista de desejos e remova o primeiro.
+
+| Login | Usuário      | Seed                  | O que você viu de diferente |
+| ----- | ------------ | --------------------- | --------------------------- |
+| 1     | `qa_user`    | nenhuma               | Nada: é a referência        |
+| 2     | `chaos_user` | `treino-480`          | ?                           |
+| 3     | `chaos_user` | `treino-480`, de novo | ?                           |
+| 4     | `chaos_user` | `treino-339`          | ?                           |
+
+A seed fica na tela de login: abra **Opções de teste** e preencha o campo **Seed**.
+
+> **O site caiu no meio?** O `chaos_user` também recebe incidentes de surpresa, uns minutos depois do login. Para fazer o roteiro em paz, use no Swagger **Cancela as surpresas agendadas** (`DELETE /api/test/incident/surpresas`) logo depois de entrar.
+
+<details>
+<summary>Missão 7, o que deve acontecer</summary>
+
+- **Logins 2 e 3:** as mesmas diferenças, porque a seed é a mesma.
+- **Login 4:** outras diferenças, porque a seed mudou.
+
+Quais são os bugs, fica com você. O roteiro mostra só uma parte dos 5: os outros estão em áreas que ele não visita.
+
+</details>
+
+### No reporte, anote a seed
+
+Sem a seed, quem ler o seu reporte entra com o `chaos_user`, recebe outros bugs e responde "aqui funciona". Escreva sempre: `chaos_user`, seed `treino-480`.
+
+Entrou sem seed e achou algo bom? O site criou uma para você: no Swagger, ela aparece em **Usuário e sessão atuais** (`GET /api/auth/me`), no campo `seed`.
+
+## 8. No celular: o app Android
+
+Esta parte é **opcional** e pede mais preparo: um celular Android simulado no computador, o **emulador**. O app usa o mesmo servidor do site, com os mesmos usuários e a mesma senha.
+
+Para preparar, siga a parte **App Android** do README do projeto, que ensina a criar o emulador e a conseguir o app. Ao abrir, confira o endereço do servidor: dentro do emulador, o seu computador é `http://10.0.2.2:8180`.
+
+As missões 1 a 3 também funcionam no app. Mas o que vale treinar aqui é o que **só acontece num celular**.
+
+### Missão 8: atrapalhe o app
+
+Quem usa um celular é interrompido o tempo todo. O app precisa aguentar. Entre com o `qa_user` e coloque um jogo no carrinho.
+
+| Atrapalhe               | Como fazer no emulador                                                                        | O que observar                  |
+| ----------------------- | --------------------------------------------------------------------------------------------- | ------------------------------- |
+| Saia no meio            | No carrinho, toque no botão de início do Android. Depois, abra o app de novo                  | O carrinho continua igual?      |
+| Gire o aparelho         | Toque em "Finalizar compra", preencha o nome completo e gire pela barra lateral do emulador   | O que você digitou continua lá? |
+| Use o Voltar do Android | No pagamento, com o teclado fechado, volte pelo gesto ou botão do aparelho, e não pelo do app | Para onde ele vai?              |
+| Corte a internet        | Puxe o painel do topo e ligue o modo avião. Depois, desligue                                  | O app avisa? E volta sozinho?   |
+
+<details>
+<summary>Missão 8, o que deve acontecer</summary>
+
+- **Sair e voltar:** o carrinho está igual.
+- **Girar:** o que você digitou continua lá.
+- **Voltar:** abre o carrinho, sem fechar o app.
+- **Sem internet:** aparece a faixa "Sem conexão com a internet." no topo, e a tela continua lá. Quando a conexão volta, a faixa some.
+
+</details>
+
+### Agora com bugs, no app
+
+Repita a missão 8 com o `checkout_bug_user` e depois com o `resilience_bug_user`. Eles têm bugs que **só existem no app**: no site, você não os encontraria. No reporte, escreva sempre se foi no site ou no app, porque até a mesma seed sorteia bugs diferentes em cada um.
+
 ## Agora é com você
 
-Os três bugs do `tutorial_user` acabaram, e ele só serve para esta página. O próximo passo é caçar sem dicas: entre com o `checkout_bug_user`, que tem bugs na compra, e use o mesmo método. Bons lugares para mexer são o carrinho, os cupons e o pagamento, e as regras estão em [Carrinho e compra](/docs/05-carrinho-e-compra).
+Você já tem o método e as ferramentas. O que falta é caçar **sem roteiro**.
+
+1. Escolha uma área e leia a regra dela na documentação.
+2. Entre com o usuário dela: `checkout_bug_user` na compra, `rental_bug_user` no aluguel, `subscription_bug_user` na assinatura. Um bom começo é a compra, com a regra em [Carrinho e compra](/docs/05-carrinho-e-compra).
+3. Compare com o `qa_user` e escreva um reporte para cada bug.
+
+O `tutorial_user` pode descansar: ele só serve para esta página.
 
 Quando quiser ir além:
 
-- [Guia de teste](/docs/90-guia-de-teste): todos os usuários, a seed, o relógio, os incidentes e o app Android.
+- [Guia de teste](/docs/90-guia-de-teste): todos os usuários e atalhos, para consultar.
 - [Carta da Bugs S.A.](/docs/comece-aqui): o desafio completo. Você é contratado para dizer se o GameBug pode ir para produção.
