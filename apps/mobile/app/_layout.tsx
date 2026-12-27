@@ -15,7 +15,7 @@ import { VARIANTES } from "@/presentation/ids";
 import { useVariant } from "@/presentation/useVariant";
 import { QueryProvider } from "@/query/QueryProvider";
 import { NotificationsProvider } from "@/realtime/NotificationsProvider";
-import { TopNoticesProvider } from "@/realtime/TopNotices";
+import { TopNotices, TopNoticesProvider } from "@/realtime/TopNotices";
 import { ServerProvider } from "@/server/ServerProvider";
 import { ServerScreen } from "@/server/ServerScreen";
 import { Button } from "@/ui/Button";
@@ -65,6 +65,7 @@ function Telas() {
         ) : (
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo } }} />
         )}
+        <TopNotices />
       </SafeAreaProvider>
     </View>
   );

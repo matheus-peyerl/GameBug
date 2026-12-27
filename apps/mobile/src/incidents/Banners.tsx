@@ -50,6 +50,7 @@ function Faixa({
 }
 
 const estilos = StyleSheet.create({
-  area: { backgroundColor: cores.aviso },
-  faixa: { padding: espaco.p, textAlign: "center", color: cores.fundo, fontSize: 14, fontWeight: "600" },
+  // Fundo escuro: os ícones da barra de status são claros.
+  area: { backgroundColor: cores.painel, borderBottomWidth: 1, borderBottomColor: cores.aviso },
+  faixa: { padding: espaco.p, textAlign: "center", color: cores.aviso, fontSize: 14, fontWeight: "600" },
 });

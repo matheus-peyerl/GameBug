@@ -20,11 +20,16 @@ interface Aviso extends Conteudo {
 
 const Contexto = createContext<(aviso: Conteudo) => void>(() => undefined);
 
+interface Lista {
+  readonly visiveis: readonly Aviso[];
+  readonly fechar: (n: number) => void;
+}
+const Visiveis = createContext<Lista>({ visiveis: [], fechar: () => undefined });
+
 /** Mostra um aviso no topo da tela: some em 6 s, no máximo 3 de cada vez (o mais antigo sai primeiro). */
 export const useTopNotice = () => useContext(Contexto);
 
 export function TopNoticesProvider({ children }: { children: ReactNode }) {
-  const { top } = useSafeAreaInsets();
   const sessao = useAuth().me?.sessao.id;
   const [avisos, setAvisos] = useState<readonly Aviso[]>([]);
   const seq = useRef(0);
@@ -52,21 +57,28 @@ export function TopNoticesProvider({ children }: { children: ReactNode }) {
   const visiveis = avisos.filter((a) => a.sessao === sessao);
   return (
     <Contexto.Provider value={mostrar}>
-      {children}
-      {visiveis.length > 0 && (
-        <View pointerEvents="box-none" style={[estilos.area, { top: top + espaco.p }]}>
-          {visiveis.map((a) => (
-            <View key={a.n} testID="aviso-topo" style={estilos.aviso}>
-              <View accessibilityLiveRegion="polite" style={estilos.texto}>
-                <Text style={estilos.titulo}>{a.titulo}</Text>
-                {a.mensagem !== undefined && <Text style={estilos.mensagem}>{a.mensagem}</Text>}
-              </View>
-              <Button tipo="link" rotulo={t.toasts.fechar} onPress={() => fechar(a.n)} />
-            </View>
-          ))}
-        </View>
-      )}
+      <Visiveis.Provider value={{ visiveis, fechar }}>{children}</Visiveis.Provider>
     </Contexto.Provider>
+  );
+}
+
+/** Onde os avisos aparecem: por cima das telas e abaixo das faixas fixas. */
+export function TopNotices() {
+  const { top } = useSafeAreaInsets();
+  const { visiveis, fechar } = useContext(Visiveis);
+  if (visiveis.length === 0) return null;
+  return (
+    <View pointerEvents="box-none" style={[estilos.area, { top: top + espaco.p }]}>
+      {visiveis.map((a) => (
+        <View key={a.n} testID="aviso-topo" style={estilos.aviso}>
+          <View accessibilityLiveRegion="polite" style={estilos.texto}>
+            <Text style={estilos.titulo}>{a.titulo}</Text>
+            {a.mensagem !== undefined && <Text style={estilos.mensagem}>{a.mensagem}</Text>}
+          </View>
+          <Button tipo="link" rotulo={t.toasts.fechar} onPress={() => fechar(a.n)} />
+        </View>
+      ))}
+    </View>
   );
 }
 
