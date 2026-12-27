@@ -190,26 +190,61 @@ O que faz este reporte ser bom:
 
 </details>
 
-## 4. Viaje no tempo: o relógio
+## 4. O Swagger e o relógio
 
 Um aluguel dura dias. Para saber se ele vence na hora certa, você teria que esperar. O GameBug tem um **relógio de teste** que adianta o tempo **só para você**, sem mexer no computador nem nos outros usuários.
 
-Esta missão não tem bug: você vai usar o `qa_user` para aprender a ferramenta.
+O relógio não tem botão no site. Você mexe nele pelo **Swagger**, então vale conhecer os dois juntos.
+
+### O que é o Swagger
+
+Quando você clica em **Comprar**, o site manda um pedido ao servidor, e o servidor responde. Essa conversa acontece pela **API**. A tela só mostra o resultado.
+
+O [Swagger](/api/docs) é uma página com a lista de todos os pedidos que o servidor aceita, e deixa você enviar cada um **sem usar a tela e sem programar**. Para quem testa, ele serve para duas coisas:
+
+- **Testar a API:** mandar o pedido direto e conferir a resposta. Ajuda a descobrir **onde está o bug**: se a resposta vem certa e a tela mostra errado, o problema é da tela; se a resposta já vem errada, é do servidor.
+- **Preparar o teste:** fazer o que a tela não faz, como avançar o relógio ou simular uma queda.
+
+Cada linha do Swagger começa com o tipo do pedido:
+
+| Tipo            | O que faz                     | Exemplo                        |
+| --------------- | ----------------------------- | ------------------------------ |
+| `GET`           | Só consulta, não muda nada    | Ver os seus aluguéis           |
+| `POST`          | Cria algo ou executa uma ação | Pagar, avançar o relógio       |
+| `PUT` e `PATCH` | Altera algo que já existe     | Trocar o período de um aluguel |
+| `DELETE`        | Remove                        | Tirar um jogo do carrinho      |
+
+E toda resposta traz um número, o **status**:
+
+| Status     | Quer dizer                                                   |
+| ---------- | ------------------------------------------------------------ |
+| 200 ou 201 | Deu certo                                                    |
+| 400 ou 422 | O pedido foi escrito errado ou tem um valor que não é aceito |
+| 401        | Você não está logado                                         |
+| 404        | Não existe                                                   |
+| 500        | O servidor quebrou. Quase sempre é bug                       |
 
 ### Missão 4: faça um aluguel vencer
+
+Esta missão não tem bug: você vai usar o `qa_user` para aprender as ferramentas.
 
 1. Entre com o `qa_user`, na janela normal do navegador.
 2. Abra a **Biblioteca** e clique na aba **Alugados**.
 3. Ache o jogo **Noite sem Lua**. Ele está **Ativo**, com 2 dias restantes. Anote a data em "Vence em".
 
-Agora, avance um dia:
+Agora, faça o seu primeiro pedido no Swagger, só de consulta:
 
-1. Em outra aba da **mesma janela**, abra a página de [comandos da API](/api/docs). Ela se chama Swagger, e o site e ela usam o mesmo login.
-2. Procure a parte **Ferramentas de teste** e clique em `POST /api/test/clock/advance`.
-3. Clique em **Try it out**.
-4. Apague o que está na caixa de texto e escreva `{ "dias": 1 }`.
-5. Clique em **Execute**. Se deu certo, aparece o código **200** logo abaixo, com a nova data em `agora`.
-6. Volte à aba da Biblioteca e **recarregue a página**.
+1. Em outra aba da **mesma janela**, abra o [Swagger](/api/docs). Ele usa o login que você fez no site.
+2. Procure a parte **Ferramentas de teste** e clique em `GET /api/test/clock`.
+3. Clique em **Try it out** e depois em **Execute**.
+4. Em **Server response**, veja o status **200** e, em `agora`, a hora do seu relógio. Ela está no horário universal, 3 horas à frente do de Brasília.
+
+Depois, avance um dia:
+
+1. Clique em `POST /api/test/clock/advance` e em **Try it out**.
+2. Apague o que está na caixa de texto e escreva `{ "dias": 1 }`.
+3. Clique em **Execute** e confira: status **200** e a data de amanhã em `agora`.
+4. Volte à aba da Biblioteca e **recarregue a página**.
 
 Antes de continuar, tente adivinhar: se você avançar **mais um dia**, o que vai mudar? Clique em **Execute** de novo, recarregue a Biblioteca e confira.
 
@@ -236,9 +271,24 @@ O aluguel vence à meia-noite do dia que aparece em "Vence em". Por isso, vale t
 
 </details>
 
+### Compare a tela com a API
+
+Você já preparou um teste com o Swagger. Agora, teste a API com ele:
+
+1. No Swagger, procure a parte **Aluguel** e clique em `GET /api/rentals`.
+2. Clique em **Try it out** e em **Execute**.
+3. Ache o jogo Noite sem Lua na resposta e compare `status`, `vence_em` e `dias_restantes` com o que a Biblioteca mostra.
+
+<details>
+<summary>O que comparar</summary>
+
+O `status` diz `expirado`, como na tela, e `dias_restantes` é 0. O `vence_em` parece diferente, mas é a mesma hora: `03:00` no horário universal é meia-noite em Brasília. As duas pontas contam a mesma história, então está certo. Se contassem histórias diferentes, você teria achado um bug.
+
+</details>
+
 ### Use o que aprendeu
 
-Entre com o `rental_bug_user`, que tem bugs de aluguel, e repita a missão 4. Compare as datas e o status com o que você viu no `qa_user`. Desta vez não há resposta aqui: a regra está na página [Aluguel](/docs/06-aluguel), e o que você achar vira um reporte.
+Entre com o `rental_bug_user`, que tem bugs de aluguel, e repita a missão 4. Compare as datas e o status com o que você viu no `qa_user`, na tela **e** no Swagger: às vezes o bug só aparece em um dos dois. Desta vez não há resposta aqui: a regra está na página [Aluguel](/docs/06-aluguel), e o que você achar vira um reporte.
 
 ## Agora é com você
 
