@@ -28,7 +28,8 @@
                 "escopo": {
                   "enum": [
                     "sessao",
-                    "conta"
+                    "conta",
+                    "tutorial"
                   ],
                   "type": "string"
                 },
@@ -169,7 +170,8 @@
                 "escopo": {
                   "enum": [
                     "sessao",
-                    "conta"
+                    "conta",
+                    "tutorial"
                   ],
                   "type": "string"
                 },

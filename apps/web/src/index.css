@@ -17,6 +17,9 @@ body {
 }
 
 /* Tipografia da documentação renderizada a partir de markdown. */
+.docs-content {
+  overflow-wrap: break-word;
+}
 .docs-content h1 {
   @apply mb-4 text-3xl font-bold text-white;
 }
@@ -48,7 +51,7 @@ body {
   @apply text-violet-300 underline underline-offset-4;
 }
 .docs-content table {
-  @apply mb-6 w-full border-collapse text-left text-sm;
+  @apply w-full border-collapse text-left text-sm;
 }
 .docs-content th {
   @apply border-b border-slate-700 px-3 py-2 font-semibold text-white;
@@ -61,4 +64,16 @@ body {
 }
 .docs-content blockquote p {
   @apply mb-0;
+}
+.docs-content pre {
+  @apply mb-4 overflow-x-auto rounded-md bg-slate-800 p-4;
+}
+.docs-content pre code {
+  @apply p-0;
+}
+.docs-content details {
+  @apply mb-3 rounded-md border border-slate-700 px-4;
+}
+.docs-content summary {
+  @apply cursor-pointer py-3 font-semibold text-violet-300;
 }

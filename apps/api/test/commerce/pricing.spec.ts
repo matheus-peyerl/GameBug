@@ -3,7 +3,13 @@ import { COUPONS, CUPOM_MINIMO, CUPOM_SO_PROMOCAO, CUPOM_EXPIRADO } from "../../
 import { priceCart } from "../../src/commerce/pricing";
 import { GAMES } from "../../src/catalog/data/games";
 
-const CERTO = { acumulaPromo: false, truncaPorItem: false, cupomNoAluguel: false };
+const CERTO = {
+  acumulaPromo: false,
+  truncaPorItem: false,
+  cupomNoAluguel: false,
+  ignoraMinimo: false,
+  totalSemDesconto: false,
+};
 const item = (vigenteCentavos: number, emPromocao = false) => ({
   vigenteCentavos,
   emPromocao,

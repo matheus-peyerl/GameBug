@@ -460,6 +460,8 @@ export class CartService {
       acumulaPromo: isActive(session, "CHK_CUPOM_ACUMULA_PROMO", this.env),
       truncaPorItem: isActive(session, "CHK_TOTAL_CENTAVO", this.env),
       cupomNoAluguel: isActive(session, "RNT_CUPOM_NO_ALUGUEL", this.env),
+      ignoraMinimo: isActive(session, "TUT_MINIMO_IGNORADO", this.env),
+      totalSemDesconto: isActive(session, "TUT_TOTAL_SEM_DESCONTO", this.env),
     };
   }
 

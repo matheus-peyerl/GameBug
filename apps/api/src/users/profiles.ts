@@ -32,4 +32,5 @@ export const PROFILES: Readonly<Record<string, TestUserProfile>> = {
   flaky_user: profile("flaky_user", "fixed", "flaky"),
   unstable_user: profile("unstable_user", "incident"),
   chaos_user: profile("chaos_user", "chaos"),
+  tutorial_user: profile("tutorial_user", "fixed", "tutorial"),
 };

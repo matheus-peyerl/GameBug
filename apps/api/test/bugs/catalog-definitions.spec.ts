@@ -89,6 +89,18 @@ describe("bugs do catálogo", () => {
     ]);
   });
 
+  // A missão 7 do tutorial só olha a lista de jogos: se o sorteio mudar, troque as seeds em docs/qa/tutorial.md.
+  it("as seeds do tutorial sorteiam bugs que a lista da missão 7 mostra", () => {
+    const tutorial = readFileSync(join(process.cwd(), "../../docs/qa/tutorial.md"), "utf8");
+    expect(new Set(tutorial.match(/treino-\d+/g))).toEqual(new Set(["treino-480", "treino-339"]));
+    const a = draw("treino-480", CATALOG.drawableCodes("web"), 5);
+    const b = draw("treino-339", CATALOG.drawableCodes("web"), 5);
+    expect(a).toContain("CAT_CAPA_TROCADA");
+    expect(a).not.toContain("CAT_PRECO_CORTADO");
+    expect(b).toContain("CAT_PRECO_CORTADO");
+    expect(b).not.toContain("CAT_CAPA_TROCADA");
+  });
+
   it("as seeds citadas no README sorteiam o bug que dizem", () => {
     const readme = readFileSync(join(process.cwd(), "src/bugs/README.md"), "utf8");
     const citadas = new Map<string, Set<string>>();

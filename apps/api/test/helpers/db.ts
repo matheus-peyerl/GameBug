@@ -18,6 +18,7 @@ export const EMPTY_PACKS = {
   visual: [],
   slow: [],
   flaky: [],
+  tutorial: [],
 };
 
 /** Tabelas de dados fixos (catálogo), carregadas na subida da API: o truncate as preserva. */

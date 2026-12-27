@@ -80,7 +80,10 @@ export type BugCode =
   | "INC_SEM_RECUPERACAO"
   | "NTF_TOAST_REPETIDO"
   | "NTF_SEM_ANUNCIO"
-  | "MOB_TOQUE_DUPLO_DOIS_PEDIDOS";
+  | "MOB_TOQUE_DUPLO_DOIS_PEDIDOS"
+  | "TUT_DESCRICAO_TROCADA"
+  | "TUT_TOTAL_SEM_DESCONTO"
+  | "TUT_MINIMO_IGNORADO";
 
 /** Contas do cadastro com este domínio recebem os bugs de autenticação (documentado no guia de teste). */
 export const AUTH_BUG_DOMAIN = "@auth-bug.test";

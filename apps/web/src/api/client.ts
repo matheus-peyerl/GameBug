@@ -57,6 +57,15 @@ export interface UnavailableDetail {
   readonly retryAfter: number;
 }
 
+/** Site fora do ar ou em manutenção: a sessão não foi conferida, e o aviso de página inteira cuida da volta. */
+export function siteIndisponivel(e: unknown): boolean {
+  return (
+    e instanceof ApiError &&
+    e.status === 503 &&
+    (e.problem.motivo === "fora_do_ar" || e.problem.motivo === "manutencao")
+  );
+}
+
 const BASE = "/api";
 
 /** Rotas em que um 401 é a resposta final: não faz sentido renovar o token. */

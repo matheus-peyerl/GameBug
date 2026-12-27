@@ -3,8 +3,8 @@ import { PACKS } from "../../src/bugs/packs";
 import { PROFILES } from "../../src/users/profiles";
 
 describe("perfis de teste", () => {
-  it("12 perfis, e todo pacote de perfil fixed existe em PACKS", () => {
-    expect(Object.keys(PROFILES)).toHaveLength(12);
+  it("13 perfis, e todo pacote de perfil fixed existe em PACKS", () => {
+    expect(Object.keys(PROFILES)).toHaveLength(13);
     for (const p of Object.values(PROFILES)) {
       if (p.kind === "fixed") {
         expect(p.pack).not.toBeNull();
@@ -30,6 +30,7 @@ describe("perfis de teste", () => {
     expect(PROFILES["visual_bug_user"]?.pack).toBe("visual");
     expect(PROFILES["slow_user"]?.pack).toBe("slow");
     expect(PROFILES["flaky_user"]?.pack).toBe("flaky");
+    expect(PROFILES["tutorial_user"]?.pack).toBe("tutorial");
     expect(PROFILES["auth_bug_user"]).toEqual({ username: "auth_bug_user", kind: "fixed", pack: "auth" });
   });
   it("a chave de cada perfil é o próprio username", () => {

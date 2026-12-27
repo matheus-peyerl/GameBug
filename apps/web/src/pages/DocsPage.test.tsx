@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, test } from "vitest";
-import { DOC_PAGES } from "@/docs/content";
+import { DOC_PAGES, TUTORIAL } from "@/docs/content";
 import { DocsPage } from "./DocsPage";
 
 function Onde() {
@@ -22,11 +22,71 @@ function renderDocs(path = "/docs") {
 }
 
 describe("DocsPage", () => {
-  test("Comece aqui: a carta da Bugs S.A. fica no topo do índice e liga as páginas citadas", () => {
+  test("o tutorial abre o índice, com as dicas e as respostas fechadas", () => {
+    renderDocs("/docs/tutorial");
+    const links = within(screen.getByRole("navigation")).getAllByRole("link");
+    expect(links[0]).toHaveTextContent("Comece aqui: sua primeira caça");
+    expect(links[0]).toHaveAttribute("aria-current", "page");
+    const fechados = [...screen.getByRole("article").querySelectorAll("details")];
+    expect(fechados.map((d) => d.querySelector("summary")!.textContent)).toEqual([
+      "Missão 1, dica 1",
+      "Missão 1, dica 2",
+      "Missão 1, resposta (abra só depois de tentar)",
+      "Missão 2, dica 1",
+      "Missão 2, dica 2",
+      "Missão 2, resposta (abra só depois de tentar)",
+      "Missão 3, dica",
+      "Missão 3, resposta (abra só depois de tentar)",
+      "Exemplo preenchido (abra só depois de escrever o seu)",
+      "Missão 4, o que deve acontecer",
+      "Não funcionou?",
+      "O que comparar",
+      "Missão 5, o que deve acontecer",
+      "Deu 409 ou 422 no Swagger?",
+      "Missão 6, o que deve acontecer",
+      "O que deve acontecer em cada um",
+      "Missão 7, o que deve acontecer",
+      "Missão 8, o que deve acontecer",
+    ]);
+    for (const d of fechados) expect(d).not.toHaveAttribute("open");
+    // A resposta só existe dentro do trecho fechado, e nenhuma marcação sobra na tela.
+    expect(fechados[2]).toContainElement(screen.getByText(/o texto fala de uma corrida de kart/i));
+    expect(screen.getByRole("article")).not.toHaveTextContent("<");
+  });
+
+  test("os links do tutorial levam a páginas que existem", () => {
+    const slugs = ["tutorial", "comece-aqui", ...DOC_PAGES.map((p) => p.slug)];
+    const citados = [...TUTORIAL.markdown.matchAll(/\]\(\/docs\/([^)]+)\)/g)].map((m) => m[1]!);
+    expect(citados.length).toBeGreaterThan(0);
+    for (const c of citados) expect(slugs).toContain(c);
+  });
+
+  test("os pedidos do tutorial têm o nome que o Swagger mostra", () => {
+    const arquivos = import.meta.glob<string>("../../../api/openapi.json", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    });
+    const { paths } = JSON.parse(Object.values(arquivos)[0]!) as {
+      paths: Record<string, Record<string, { summary: string }>>;
+    };
+    const citados = [...TUTORIAL.markdown.matchAll(/\*\*([^*]+)\*\* \(`([A-Z]+) (\/api\/[^`]+)`\)/g)];
+    expect(citados).toHaveLength(9);
+    for (const [, nome, metodo, rota] of citados)
+      expect(paths[rota!]?.[metodo!.toLowerCase()]?.summary, rota).toBe(nome);
+  });
+
+  test("o tutorial cita a regra do MENOS20 como está na documentação", () => {
+    const regra = "Só quando a base do cupom for **R$ 100,00 ou mais**";
+    expect(TUTORIAL.markdown).toContain(regra);
+    expect(DOC_PAGES.find((p) => p.slug === "05-carrinho-e-compra")!.markdown).toContain(regra);
+  });
+
+  test("a carta da Bugs S.A. vem depois do tutorial e liga as páginas citadas", () => {
     renderDocs("/docs/comece-aqui");
     const links = within(screen.getByRole("navigation")).getAllByRole("link");
-    expect(links[0]).toHaveTextContent("Comece aqui: carta da Bugs S.A.");
-    expect(links[0]).toHaveAttribute("aria-current", "page");
+    expect(links[1]).toHaveTextContent("Carta da Bugs S.A.");
+    expect(links[1]).toHaveAttribute("aria-current", "page");
     const artigo = screen.getByRole("article");
     expect(
       within(artigo).getByRole("heading", { level: 1, name: /Bugs S\.A\. — Contratação de QA/ }),

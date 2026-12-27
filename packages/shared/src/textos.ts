@@ -24,7 +24,7 @@ export const TEXTOS_COMUNS = {
     criarConta: "Criar conta",
     usuariosTeste: "Usuários de teste",
     senhaComum: "Senha de todos:",
-    comeceAqui: "Novo por aqui? Comece pela carta da Bugs S.A.",
+    comeceAqui: "Novo por aqui? Ache seu primeiro bug em 15 minutos",
     verGuia: "Ver o guia de teste",
     informeUsuario: "Informe o usuário ou e-mail.",
     informeSenha: "Informe a senha.",
@@ -525,6 +525,7 @@ export const USUARIOS_TESTE = [
   "flaky_user",
   "unstable_user",
   "chaos_user",
+  "tutorial_user",
 ] as const;
 /** Senha comum dos usuários de teste, também mostrada no login. */
 export const SENHA_COMUM = "gamebug123";

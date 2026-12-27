@@ -45,14 +45,14 @@ describe("admin: usuários de teste próprios", () => {
     expect((await admin.pack("meu_pacote", ["CHK_TOTAL_CENTAVO", "CAT_BUSCA_LENTA"])).status).toBe(201);
   });
 
-  it("GET lista os 12 fixos, os próprios e as contas do cadastro", async () => {
+  it("GET lista os 13 fixos, os próprios e as contas do cadastro", async () => {
     const reg = await request(server)
       .post("/api/auth/register")
       .send({ nome: "Ana Teste", email: "ana@exemplo.test", senha: "segredo123" });
     expect(reg.status, reg.text).toBe(201);
     const r = await admin.get();
     expect(r.status, r.text).toBe(200);
-    expect(r.body.fixos).toHaveLength(12);
+    expect(r.body.fixos).toHaveLength(13);
     expect((r.body.fixos as { usuario: string }[]).map((u) => u.usuario)).toEqual(Object.keys(PROFILES));
     expect(r.body.fixos).toContainEqual({ usuario: "chaos_user", tipo: "chaos", pacote: null });
     expect(r.body.fixos).toContainEqual({ usuario: "rental_bug_user", tipo: "fixed", pacote: "rental" });
