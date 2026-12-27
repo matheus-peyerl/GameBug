@@ -82,6 +82,15 @@ export const t = {
     jogoNoCarrinho: (nome: string) => `${nome}: No carrinho`,
     removerJogo: (nome: string) => `Remover ${nome} da lista de desejos`,
   },
+  notificacoes: {
+    ...TEXTOS_COMUNS.notificacoes,
+    carregando: "Carregando...",
+    erro: "Não foi possível carregar as notificações.",
+    com: (n: number) => `Notificações (${n > 9 ? "9+" : n})`,
+    semPermissao: "As notificações do Android estão desligadas.",
+    abrirConfiguracoes: "Abrir configurações",
+    naoLida: "Não lida",
+  },
   tentarDeNovo: "Tentar de novo",
   voltar: "Voltar",
 } as const;

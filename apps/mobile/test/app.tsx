@@ -48,6 +48,9 @@ export const LOGIN = {
   "GET /session/flags": ok({ nonce: "n", tokens: [] }),
   "GET /auth/me": ok(ME),
   "GET /cart": ok(carrinho([])),
+  "GET /notifications": ok({ itens: [], nao_lidas: 0 }),
+  // Um canal aberto em que nada chega.
+  "GET /notifications/stream": () => new Promise<Falsa>(() => undefined),
 };
 export const EMAIL: InboxMessage = {
   id: "0b7c2f4e-2d1a-4c3b-9e8f-1a2b3c4d5e6f",

@@ -8,6 +8,8 @@ import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { t } from "@/i18n/pt-BR";
 import { useAction } from "@/lib/useAction";
 import { QueryProvider } from "@/query/QueryProvider";
+import { NotificationsProvider } from "@/realtime/NotificationsProvider";
+import { TopNoticesProvider } from "@/realtime/TopNotices";
 import { ServerProvider } from "@/server/ServerProvider";
 import { ServerScreen } from "@/server/ServerScreen";
 import { Button } from "@/ui/Button";
@@ -26,7 +28,11 @@ export default function RootLayout() {
           <AuthProvider>
             <QueryProvider>
               <SnackbarProvider>
-                <Telas />
+                <TopNoticesProvider>
+                  <NotificationsProvider>
+                    <Telas />
+                  </NotificationsProvider>
+                </TopNoticesProvider>
               </SnackbarProvider>
             </QueryProvider>
           </AuthProvider>

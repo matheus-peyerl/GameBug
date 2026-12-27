@@ -46,6 +46,8 @@ export interface Api {
   upload<T>(path: string, form: FormData): Promise<T>;
   /** Lê uma imagem protegida pela sessão, como `data:` pronta para mostrar. */
   image(path: string): Promise<string>;
+  /** Abre um canal `text/event-stream`; `ultimo` é o id do último evento já recebido. */
+  stream(path: string, ultimo: string, signal: AbortSignal): Promise<ReadableStream<Uint8Array>>;
 }
 
 /** Rotas em que um 401 é a resposta final: não faz sentido renovar o token. */
@@ -192,7 +194,32 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     return r.corpo as T;
   }
 
+  /** Sem prazo e sem renovar o token: quem mantém o canal confere a sessão antes de reabrir. */
+  async function stream(path: string, ultimo: string, signal: AbortSignal) {
+    const token = (await sessionStore.ler(servidor))?.access;
+    // Saiu ou trocou de servidor enquanto o canal reabria.
+    if (token === undefined) throw new NetworkError();
+    let r: Response;
+    try {
+      r = await fetch(`${servidor}/api${path}`, {
+        signal,
+        credentials: "omit",
+        headers: {
+          Accept: "text/event-stream",
+          [CLIENT_HEADER]: "mobile",
+          Authorization: `Bearer ${token}`,
+          ...(ultimo === "" ? {} : { "Last-Event-ID": ultimo }),
+        },
+      });
+    } catch {
+      throw new NetworkError();
+    }
+    if (r.status !== 200 || !r.body) throw new NetworkError();
+    return r.body;
+  }
+
   return {
+    stream,
     get: (path) => chamar("GET", path),
     post: (path, body, headers) => chamar("POST", path, body, headers),
     patch: (path, body) => chamar("PATCH", path, body),

@@ -5,6 +5,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { t } from "@/i18n/pt-BR";
 import { formatDateTime } from "@/lib/dates";
 import { useAction } from "@/lib/useAction";
+import { NotificationsLink } from "@/realtime/NotificationsLink";
 import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
 import { Dado } from "@/ui/Texto";
@@ -35,6 +36,7 @@ export default function Conta() {
         </>
       )}
       <View>
+        <NotificationsLink testID="conta-notificacoes" />
         <Button
           tipo="link"
           rotulo={t.perfil.titulo}

@@ -1,6 +1,7 @@
 import { LIBRARY_ORDERS, type LibraryOrder } from "@gamebug/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { invalidateAccess } from "@/commerce/invalidate";
 import { t } from "@/i18n/pt-BR";
 import { useRefocus } from "@/lib/useRefocus";
@@ -22,6 +23,13 @@ const ABAS = (["comprados", "alugados", "plano"] as const).map((valor) => ({
 export default function Biblioteca() {
   const client = useQueryClient();
   const [aba, setAba] = useState<Aba>("comprados");
+  // Uma notificação pode pedir a aba (`?aba=alugados`); atendido, o pedido sai para poder se repetir.
+  const pedida = useLocalSearchParams<{ aba?: string }>().aba;
+  useEffect(() => {
+    if (pedida === undefined) return;
+    if (pedida in LISTAS) setAba(pedida as Aba);
+    router.setParams({ aba: undefined });
+  }, [pedida]);
   const [busca, setBusca] = useState("");
   const [ordem, setOrdem] = useState<LibraryOrder>("nome");
   const reler = () => invalidateAccess(client);

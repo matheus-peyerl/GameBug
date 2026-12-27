@@ -2,6 +2,8 @@
 import type * as Crypto from "node:crypto";
 import type * as React from "react";
 import "react-native-gesture-handler/jestSetup";
+// Antes de `expo-router/testing-library`, que troca o Reanimated por um simulado incompleto.
+import "react-native-gesture-handler";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual<object>("@react-native-async-storage/async-storage/jest/async-storage-mock"),
@@ -52,6 +54,18 @@ jest.mock("expo-file-system", () => ({
   File: function (this: { uri: string }, caminho: string) {
     this.uri = caminho;
   },
+}));
+
+// A barra de notificações e a permissão são do Android: `test/notificacoes.ts` responde por elas.
+jest.mock("expo-notifications", () => ({
+  AndroidImportance: { DEFAULT: 5 },
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
+  scheduleNotificationAsync: jest.fn(() => Promise.resolve("n")),
+  dismissAllNotificationsAsync: jest.fn(() => Promise.resolve()),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false, canAskAgain: true })),
+  requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false, canAskAgain: true })),
 }));
 
 // O calendário é um diálogo do Android: `escolherDia` (test/calendario.ts) responde por ele.
