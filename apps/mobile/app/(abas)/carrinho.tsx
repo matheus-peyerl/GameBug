@@ -7,8 +7,8 @@ import { CartRow, swipeTarget } from "@/commerce/CartRow";
 import { CouponBox } from "@/commerce/CouponBox";
 import { Totals } from "@/commerce/Totals";
 import { CARRINHO, useCart } from "@/commerce/useCart";
+import { useRemoval } from "@/commerce/useRemoval";
 import { t } from "@/i18n/pt-BR";
-import { useAction } from "@/lib/useAction";
 import { VARIANTES } from "@/presentation/ids";
 import { useVariant } from "@/presentation/useVariant";
 import { Button } from "@/ui/Button";
@@ -37,10 +37,12 @@ export default function Carrinho() {
     }, [client, recarregar]),
   );
 
-  const remocao = useAction(async (item: CartItem) => {
-    const novo = await remover(item.jogo_id);
-    setAvisoCupom(novo.aviso_cupom);
-    avisar(t.carrinho.removido(item.nome));
+  const remocao = useRemoval({
+    remover,
+    aoRemover: (item, novo) => {
+      setAvisoCupom(novo.aviso_cupom);
+      avisar(t.carrinho.removido(item.nome));
+    },
   });
   const trocar = async (jogoId: number, corpo: PatchCartItem) => {
     const novo = await alterar(jogoId, corpo);

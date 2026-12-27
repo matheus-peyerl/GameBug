@@ -24,7 +24,7 @@ export default function Jogos() {
   const [busca, setBusca] = useState("");
   const [escolhas, setEscolhas] = useState<Omit<Filtros, "busca">>(FILTROS_PADRAO);
   const [painel, setPainel] = useState(false);
-  const buscaParada = useDebounced(busca, ESPERA_BUSCA_MS);
+  const [buscaParada, pararBusca] = useDebounced(busca, ESPERA_BUSCA_MS);
   const filtros = useMemo<Filtros>(() => ({ ...escolhas, busca: buscaParada }), [escolhas, buscaParada]);
   const lista = useGames(filtros);
 
@@ -33,12 +33,15 @@ export default function Jogos() {
   useEffect(() => {
     if (plano === undefined) return;
     setBusca("");
+    pararBusca("");
     setEscolhas({ ...FILTROS_PADRAO, plano: PLANS.find((p) => p === plano) ?? null });
     router.setParams({ plano: undefined });
-  }, [plano]);
+  }, [plano, pararBusca]);
 
   const limpar = () => {
     setBusca("");
+    // Sem esperar: a lista seria pedida antes com a busca antiga.
+    pararBusca("");
     setEscolhas(FILTROS_PADRAO);
   };
 

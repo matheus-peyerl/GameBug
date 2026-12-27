@@ -28,14 +28,21 @@ export function useGames(filtros: Filtros) {
     enabled: limitada !== null && repetida !== null,
   });
 
+  const { refetch } = q;
   const recarga = useAction(
     useCallback(async () => {
       // Uma página ainda chegando pertence à lista antiga.
       await client.cancelQueries({ queryKey: chave });
+      // Ainda sem lista: recomeça a primeira carga, que mostra a própria falha.
+      if (client.getQueryData(chave) === undefined) {
+        const { isSuccess } = await refetch();
+        if (isSuccess) setDobrada(repetida ? chave : null);
+        return;
+      }
       const primeira = await api.get<GamesPage>(gamesPath(filtros, 1));
       client.setQueryData(chave, { pages: [primeira], pageParams: [1] });
       setDobrada(repetida ? chave : null);
-    }, [api, chave, client, filtros, repetida]),
+    }, [api, chave, client, filtros, refetch, repetida]),
   );
 
   const paginas = q.data?.pages;

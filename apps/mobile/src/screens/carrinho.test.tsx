@@ -52,6 +52,42 @@ describe("carrinho", () => {
     expect(screen.queryByText("Vale dos Ecos")).toBeNull();
   });
 
+  test("remover o segundo enquanto o primeiro ainda sai: os dois saem, um de cada vez", async () => {
+    const primeira = pendente(ok(carrinho([NOITE, FAROL])));
+    const api = await abrirCarrinho({
+      "GET /cart": ok(TRES),
+      "DELETE /cart/items/3": primeira.rota,
+      [`DELETE /cart/items/${NOITE.jogo_id}`]: ok(carrinho([FAROL])),
+    });
+    const remover = (nome: string) =>
+      fireEvent.press(screen.getByRole("button", { name: `Remover ${nome} do carrinho` }));
+    await screen.findByText("Vale dos Ecos");
+    await remover("Vale dos Ecos");
+    // O toque repetido no mesmo jogo não vira outro pedido.
+    await remover("Vale dos Ecos");
+    await remover(NOITE.nome);
+    expect(removidos(api)).toEqual(["3"]);
+    await act(() => primeira.responder());
+    await waitFor(() => expect(screen.queryByText(NOITE.nome)).toBeNull());
+    expect(screen.queryByText("Vale dos Ecos")).toBeNull();
+    expect(screen.getByText(FAROL.nome)).toBeOnTheScreen();
+    expect(removidos(api)).toEqual(["3", String(NOITE.jogo_id)]);
+  });
+
+  test("falha numa remoção em fila: o erro fica, e a seguinte ainda sai", async () => {
+    const primeira = pendente(problema(404, "Este jogo não está no carrinho."));
+    await abrirCarrinho({
+      "GET /cart": ok(TRES),
+      "DELETE /cart/items/3": primeira.rota,
+      [`DELETE /cart/items/${NOITE.jogo_id}`]: ok(carrinho([VALE, FAROL])),
+    });
+    await deslizar("vale-dos-ecos");
+    await fireEvent.press(screen.getByRole("button", { name: `Remover ${NOITE.nome} do carrinho` }));
+    await act(() => primeira.responder());
+    await waitFor(() => expect(screen.queryByText(NOITE.nome)).toBeNull());
+    expect(screen.getByText("Este jogo não está no carrinho.")).toBeOnTheScreen();
+  });
+
   test("deslizar tira o jogo deslizado", async () => {
     const api = await abrirCarrinho({
       "GET /cart": ok(TRES),
@@ -220,4 +256,29 @@ test("a resposta atrasada de uma ação do usuário anterior não avisa o seguin
   await act(() => atrasada.responder());
   await act(() => jest.advanceTimersByTimeAsync(500));
   expect(screen.queryByText(/removido do carrinho/)).toBeNull();
+});
+
+test("a remoção que esperava na fila não age no carrinho do usuário seguinte", async () => {
+  const atrasada = pendente(ok(carrinho([NOITE, FAROL])));
+  let quem = "a";
+  const api = mockApi({
+    ...LOGIN,
+    "GET /auth/me": () => ok({ ...ME, sessao: { ...ME.sessao, id: quem } }),
+    "GET /cart": ok(TRES),
+    "DELETE /cart/items/3": atrasada.rota,
+    "POST /auth/logout": { status: 204 },
+  });
+  await abrir("/carrinho", { logado: true });
+  await fireEvent.press(await screen.findByTestId("carrinho-remover-vale-dos-ecos"));
+  await fireEvent.press(screen.getByRole("button", { name: `Remover ${NOITE.nome} do carrinho` }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Conta" }));
+  await fireEvent.press(await screen.findByTestId("conta-sair"));
+  quem = "b";
+  await fireEvent.changeText(await screen.findByTestId("login-usuario"), "qa_user");
+  await fireEvent.changeText(screen.getByTestId("login-senha"), "gamebug123");
+  await fireEvent.press(screen.getByTestId("login-entrar"));
+  await screen.findByText("Olá, qa_user!");
+  await act(() => atrasada.responder());
+  await act(() => jest.advanceTimersByTimeAsync(500));
+  expect(removidos(api)).toEqual(["3"]);
 });

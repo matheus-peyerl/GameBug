@@ -108,6 +108,23 @@ describe("catálogo", () => {
     expect(screen.getByLabelText("Buscar jogos")).toHaveProp("value", "");
   });
 
+  test("Limpar filtros com busca faz um pedido só, já sem a busca", async () => {
+    const api = await abrirJogos({
+      "GET /games?ordem=nome&pagina=1": ok(pagina(1, 5)),
+      "GET /games?busca=zzz&ordem=nome&pagina=1": ok(pagina(1, 0)),
+      "GET /games?busca=zzz&pagina=1": ok(pagina(1, 0)),
+    });
+    await escolher("Ordenar por", "Nome (A a Z)");
+    await contar(5);
+    await fireEvent.changeText(screen.getByLabelText("Buscar jogos"), "zzz");
+    await screen.findByText("Nenhum jogo encontrado");
+    const antes = api.de("GET /games?pagina=1").length;
+    await fireEvent.press(screen.getByRole("button", { name: "Limpar filtros" }));
+    await contar(12);
+    expect(api.de("GET /games?busca=zzz&pagina=1")).toHaveLength(0);
+    expect(api.de("GET /games?pagina=1")).toHaveLength(antes + 1);
+  });
+
   test("erro numa página mantém os jogos, e tentar de novo não repete nenhum", async () => {
     let falhar = true;
     const api = await abrirJogos({
@@ -131,6 +148,26 @@ describe("catálogo", () => {
     await puxar();
     await contar(12);
     expect(api.de("GET /games?pagina=1")).toHaveLength(2);
+  });
+
+  test("puxar na primeira carga, sem conexão: mostra o erro, e tentar de novo carrega", async () => {
+    const primeira = pendente(ok(pagina(1)));
+    let vez = 0;
+    let cair = true;
+    mockApi({
+      ...LOGIN,
+      ...CATALOGO,
+      "GET /games?pagina=1": () =>
+        vez++ === 0 ? primeira.rota() : cair ? new TypeError("rede") : ok(pagina(1)),
+    });
+    await abrir("/jogos", { logado: true });
+    await waitFor(() => expect(vez).toBe(1));
+    await puxar();
+    expect(await screen.findByText("Não foi possível carregar os jogos.")).toBeOnTheScreen();
+    expect(screen.queryByText("Carregando...")).toBeNull();
+    cair = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Tentar novamente" }));
+    await contar(12);
   });
 
   test("puxar sem conexão mantém a lista e avisa", async () => {
