@@ -1,5 +1,6 @@
 import { CLIENT_HEADER, type LoginResponse, type ProblemDetails } from "@gamebug/shared";
 import { sessionStore } from "@/auth/session-store";
+import { conferirIndisponivel } from "@/incidents/unavailable";
 import { withDeadline } from "@/lib/deadline";
 import { finalOrigin } from "@/server/url";
 
@@ -123,6 +124,7 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     } catch {
       corpo = undefined;
     }
+    conferirIndisponivel(r.status, corpo, r.headers.get("Retry-After"));
     return { status: r.status, corpo };
   }
 

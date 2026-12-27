@@ -4,6 +4,19 @@ import { NetworkError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
 
 export const CARRINHO = ["carrinho"] as const;
+/** Ligada pela variação `carrinhoVolta`: as leituras mostram o carrinho sem itens até a próxima ação. */
+export const CARRINHO_RESUMIDO = ["carrinho-resumido"] as const;
+
+export const resumir = (cart: Cart): Cart => ({
+  ...cart,
+  itens: [],
+  quantidade: 0,
+  subtotal: 0,
+  cupom: null,
+  desconto_cupom: 0,
+  total: 0,
+  aviso_cupom: null,
+});
 
 /** Carrinho da sessão e as ações que o mudam. A resposta de cada ação vai direto para o cache. */
 export function useCart() {
@@ -11,7 +24,10 @@ export function useCart() {
   const client = useQueryClient();
   const q = useQuery({
     queryKey: CARRINHO,
-    queryFn: () => api.get<Cart>("/cart"),
+    queryFn: async () => {
+      const cart = await api.get<Cart>("/cart");
+      return client.getQueryData(CARRINHO_RESUMIDO) === true ? resumir(cart) : cart;
+    },
     enabled: status === "logado",
   });
 
@@ -20,6 +36,7 @@ export function useCart() {
     await client.cancelQueries({ queryKey: CARRINHO });
     try {
       const cart = await acao();
+      client.removeQueries({ queryKey: CARRINHO_RESUMIDO });
       client.setQueryData(CARRINHO, cart);
       return cart;
     } catch (e) {

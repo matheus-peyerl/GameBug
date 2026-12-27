@@ -21,6 +21,8 @@ const config: ExpoConfig = {
   plugins: [
     ["expo-router", { sitemap: false }],
     "expo-secure-store",
+    // Só avisos locais: nenhum serviço de push. O ícone da barra precisa ser branco com fundo transparente.
+    ["expo-notifications", { icon: "./assets/notification-icon.png", color: "#7c3aed" }],
     // A câmera só tira fotos: sem pedir o microfone.
     ["expo-image-picker", { microphonePermission: false }],
     // O GameBug local responde em http (http://10.0.2.2:8180), que o Android bloqueia por padrão.

@@ -2,6 +2,7 @@ import type { AppNotification, IncidentEvent, NotificationList } from "@gamebug/
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { useConnected } from "@/incidents/Connection";
 import { useForeground } from "@/lib/useForeground";
 import { aoTocarNaBarra, limparBarra, mostrarNaBarra } from "./system";
 import { useTopNotice } from "./TopNotices";
@@ -34,6 +35,7 @@ function Canal(p: { readonly sessao: string; readonly aoIncidente: (e: IncidentE
   const avisar = useTopNotice();
   const { abrir } = useNotifications();
   const aberto = useForeground();
+  const conectado = useConnected();
   /** As que já apareceram no topo: a reconexão não repete. */
   const mostradas = useRef(new Set<string>());
 
@@ -51,7 +53,7 @@ function Canal(p: { readonly sessao: string; readonly aoIncidente: (e: IncidentE
     void mostrarNaBarra(n, sessao).catch(() => undefined);
   };
 
-  useEventStream(api, aberto, {
+  useEventStream(api, aberto && conectado, {
     onOpen: (reconexao) => {
       if (!reconexao) return;
       const antes = new Set(client.getQueryData<NotificationList>(NOTIFICACOES)?.itens.map((x) => x.id));

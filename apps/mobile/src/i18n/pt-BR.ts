@@ -91,6 +91,11 @@ export const t = {
     abrirConfiguracoes: "Abrir configurações",
     naoLida: "Não lida",
   },
+  incidentes: { ...TEXTOS_COMUNS.incidentes, semInternet: "Sem conexão com a internet." },
+  termos: {
+    titulo: "Termos de uso",
+    erro: "Não foi possível abrir os termos de uso.",
+  },
   tentarDeNovo: "Tentar de novo",
   voltar: "Voltar",
 } as const;

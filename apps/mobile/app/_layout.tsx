@@ -1,12 +1,18 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { errorMessage } from "@/api/errors";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { t } from "@/i18n/pt-BR";
+import { Banners } from "@/incidents/Banners";
+import { ConnectionProvider, useConnected } from "@/incidents/Connection";
+import { IncidentOverlay } from "@/incidents/IncidentOverlay";
 import { useAction } from "@/lib/useAction";
+import { VARIANTES } from "@/presentation/ids";
+import { useVariant } from "@/presentation/useVariant";
 import { QueryProvider } from "@/query/QueryProvider";
 import { NotificationsProvider } from "@/realtime/NotificationsProvider";
 import { TopNoticesProvider } from "@/realtime/TopNotices";
@@ -29,9 +35,12 @@ export default function RootLayout() {
             <QueryProvider>
               <SnackbarProvider>
                 <TopNoticesProvider>
-                  <NotificationsProvider>
-                    <Telas />
-                  </NotificationsProvider>
+                  <ConnectionProvider>
+                    <NotificationsProvider>
+                      <Telas />
+                      <IncidentOverlay />
+                    </NotificationsProvider>
+                  </ConnectionProvider>
                 </TopNoticesProvider>
               </SnackbarProvider>
             </QueryProvider>
@@ -43,10 +52,29 @@ export default function RootLayout() {
 }
 
 function Telas() {
-  const { status } = useAuth();
-  if (status === "carregando") return <Abertura />;
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo } }} />;
+  const { status, me } = useAuth();
+  const limpa = useVariant(VARIANTES.semRede, me?.sessao.id);
+  const vazia = !useConnected() && me !== null && limpa === true;
+  return (
+    <View style={[estilos.tudo, vazia && estilos.vazia]}>
+      {!vazia && <Banners />}
+      {/* Outro provider: com uma faixa em cima, as telas não somam de novo o espaço da barra de status. */}
+      <SafeAreaProvider style={vazia && estilos.oculta}>
+        {status === "carregando" ? (
+          <Abertura />
+        ) : (
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo } }} />
+        )}
+      </SafeAreaProvider>
+    </View>
+  );
 }
+
+const estilos = StyleSheet.create({
+  tudo: { flex: 1, backgroundColor: cores.fundo },
+  vazia: { backgroundColor: "#ffffff" },
+  oculta: { display: "none" },
+});
 
 /** Abertura com sessão guardada: confere no servidor e, sem conexão, oferece tentar de novo ou trocar de servidor. */
 function Abertura() {

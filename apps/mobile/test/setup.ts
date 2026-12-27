@@ -68,6 +68,18 @@ jest.mock("expo-notifications", () => ({
   requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false, canAskAgain: true })),
 }));
 
+// A conexão do aparelho: `test/tela.ts` liga e desliga.
+jest.mock("expo-network", () => ({
+  getNetworkStateAsync: jest.fn(() => Promise.resolve({ isConnected: true })),
+  addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
+}));
+
+// A página web roda fora do JavaScript do app.
+jest.mock("react-native-webview", () => {
+  const { createElement } = jest.requireActual<typeof React>("react");
+  return { WebView: (props: object) => createElement("WebView", props) };
+});
+
 // O calendário é um diálogo do Android: `escolherDia` (test/calendario.ts) responde por ele.
 jest.mock("@react-native-community/datetimepicker", () => ({
   DateTimePickerAndroid: { open: jest.fn(), dismiss: jest.fn() },

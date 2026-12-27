@@ -1,11 +1,12 @@
 import type { AppNotification } from "@gamebug/shared";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import * as Notifications from "expo-notifications";
-import { AppState, Linking } from "react-native";
+import { Linking } from "react-native";
 import { canal, mockApi, type Rota, semRede } from "../../test/api";
 import { abrir, limpar, LOGIN, ME, ok } from "../../test/app";
 import { ACESSO } from "../../test/biblioteca";
 import { aviso, evento } from "../../test/notificacoes";
+import { segundoPlano } from "../../test/tela";
 import { VARIANTES } from "../presentation/ids";
 
 const permissao = Notifications.getPermissionsAsync as jest.Mock;
@@ -94,14 +95,8 @@ describe("ao vivo", () => {
   }, 30_000);
 
   test("em segundo plano o canal fecha; ao voltar, reabre", async () => {
-    const mudar = jest.spyOn(AppState, "addEventListener");
+    const estado = segundoPlano();
     const { api, c } = await abrirCom("/inicio");
-    const estado = (s: "active" | "background") =>
-      act(async () => {
-        AppState.currentState = s;
-        mudar.mock.calls.filter(([e]) => e === "change").forEach(([, f]) => (f as (x: string) => void)(s));
-        await Promise.resolve();
-      });
     await estado("background");
     await waitFor(() => expect(c.cancelado()).toBe(true));
     expect(api.de("GET /notifications/stream")).toHaveLength(1);

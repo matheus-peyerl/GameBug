@@ -14,6 +14,8 @@ interface Props {
   readonly aoAtualizar?: () => Promise<unknown>;
   /** Para um conteúdo que precisa rolar a tela. */
   readonly rolagem?: ScrollControl;
+  /** Sem rolagem: o conteúdo ocupa o resto da tela e rola por conta própria. */
+  readonly fixa?: boolean;
   readonly children: ReactNode;
 }
 
@@ -24,11 +26,29 @@ export function Screen({
   evitarTeclado = true,
   aoAtualizar,
   rolagem,
+  fixa = false,
   children,
 }: Props) {
   const atualizacao = useAction(async () => {
     await aoAtualizar?.();
   });
+  const cabecalho = (
+    <Text
+      accessibilityRole="header"
+      style={estilos.titulo}
+      {...(tituloTestID === undefined ? {} : { testID: tituloTestID })}
+    >
+      {titulo}
+    </Text>
+  );
+  if (fixa) {
+    return (
+      <SafeAreaView style={[estilos.tela, estilos.conteudo]}>
+        {cabecalho}
+        {children}
+      </SafeAreaView>
+    );
+  }
   return (
     <SafeAreaView style={estilos.tela}>
       <KeyboardAvoidingView style={estilos.tela} behavior="padding" enabled={evitarTeclado}>
@@ -47,13 +67,7 @@ export function Screen({
                 ),
               })}
         >
-          <Text
-            accessibilityRole="header"
-            style={estilos.titulo}
-            {...(tituloTestID === undefined ? {} : { testID: tituloTestID })}
-          >
-            {titulo}
-          </Text>
+          {cabecalho}
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
