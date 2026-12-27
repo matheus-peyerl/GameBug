@@ -57,6 +57,21 @@ describe("DocsPage", () => {
     for (const c of citados) expect(slugs).toContain(c);
   });
 
+  test("os pedidos do tutorial têm o nome que o Swagger mostra", () => {
+    const arquivos = import.meta.glob<string>("../../../api/openapi.json", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    });
+    const { paths } = JSON.parse(Object.values(arquivos)[0]!) as {
+      paths: Record<string, Record<string, { summary: string }>>;
+    };
+    const citados = [...TUTORIAL.markdown.matchAll(/\*\*([^*]+)\*\* \(`([A-Z]+) (\/api\/[^`]+)`\)/g)];
+    expect(citados).toHaveLength(6);
+    for (const [, nome, metodo, rota] of citados)
+      expect(paths[rota!]?.[metodo!.toLowerCase()]?.summary, rota).toBe(nome);
+  });
+
   test("o tutorial cita a regra do MENOS20 como está na documentação", () => {
     const regra = "Só quando a base do cupom for **R$ 100,00 ou mais**";
     expect(TUTORIAL.markdown).toContain(regra);

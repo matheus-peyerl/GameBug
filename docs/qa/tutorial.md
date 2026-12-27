@@ -205,7 +205,27 @@ O [Swagger](/api/docs) é uma página com a lista de todos os pedidos que o serv
 - **Testar a API:** mandar o pedido direto e conferir a resposta. Ajuda a descobrir **onde está o bug**: se a resposta vem certa e a tela mostra errado, o problema é da tela; se a resposta já vem errada, é do servidor.
 - **Preparar o teste:** fazer o que a tela não faz, como avançar o relógio ou simular uma queda.
 
-Cada linha do Swagger começa com o tipo do pedido:
+### Como ele ajuda no dia a dia
+
+| Situação                                 | O que você faz no Swagger                                                                                |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Achou um bug na tela                     | Envia o mesmo pedido e descobre se o erro é da tela ou do servidor. O reporte já sai com essa informação |
+| A tela ainda não ficou pronta            | Testa a API antes, sem esperar por ela                                                                   |
+| Precisa de dados para testar             | Cria tudo em segundos, sem clicar tela por tela                                                          |
+| A tela não deixa digitar um valor errado | Manda o valor errado direto e vê se o servidor também recusa                                             |
+| Vai automatizar                          | Consulta ali quais pedidos existem, o que enviar e o que esperar                                         |
+
+### Como ler uma linha do Swagger
+
+Cada linha tem três partes. Por exemplo:
+
+| Tipo  | Caminho        | Nome                   |
+| ----- | -------------- | ---------------------- |
+| `GET` | `/api/rentals` | **Listar os aluguéis** |
+
+**Guie-se pelo nome**, à direita: ele diz o que o pedido faz. O caminho é o endereço do pedido, e serve para confirmar que você abriu a linha certa. Neste tutorial, o nome vem sempre primeiro, com o tipo e o caminho entre parênteses.
+
+O tipo diz se o pedido só olha ou se muda alguma coisa:
 
 | Tipo            | O que faz                     | Exemplo                        |
 | --------------- | ----------------------------- | ------------------------------ |
@@ -243,13 +263,13 @@ Esta missão não tem bug: você vai usar o `qa_user` para aprender as ferrament
 Agora, faça o seu primeiro pedido no Swagger, só de consulta:
 
 1. Em outra aba da **mesma janela**, abra o [Swagger](/api/docs). Ele usa o login que você fez no site.
-2. Procure a parte **Ferramentas de teste** e clique em `GET /api/test/clock`.
+2. Procure a parte **Ferramentas de teste** e clique em **Hora atual da sessão** (`GET /api/test/clock`).
 3. Clique em **Try it out** e depois em **Execute**.
 4. Em **Server response**, veja o status **200** e, em `agora`, a hora do seu relógio. Ela está no horário universal, 3 horas à frente do de Brasília.
 
 Depois, avance um dia:
 
-1. Clique em `POST /api/test/clock/advance` e em **Try it out**.
+1. Clique em **Avança o relógio da sessão** (`POST /api/test/clock/advance`) e em **Try it out**.
 2. Apague o que está na caixa de texto e escreva `{ "dias": 1 }`.
 3. Clique em **Execute** e confira: status **200** e a data de amanhã em `agora`.
 4. Volte à aba da Biblioteca e **recarregue a página**.
@@ -283,7 +303,7 @@ O aluguel vence à meia-noite do dia que aparece em "Vence em". Por isso, vale t
 
 Você já preparou um teste com o Swagger. Agora, teste a API com ele:
 
-1. No Swagger, procure a parte **Aluguel** e clique em `GET /api/rentals`.
+1. No Swagger, procure a parte **Aluguel** e clique em **Listar os aluguéis** (`GET /api/rentals`).
 2. Clique em **Try it out** e em **Execute**.
 3. Ache o jogo Noite sem Lua na resposta e compare `status`, `vence_em` e `dias_restantes` com o que a Biblioteca mostra.
 
@@ -311,7 +331,7 @@ Para testar isso, você precisaria esperar o servidor cair. No GameBug, você de
 De novo com o `qa_user`, para ver o jeito certo.
 
 1. Compre o jogo [Vale dos Ecos](/jogos/vale-dos-ecos) e abra o carrinho.
-2. Em outra aba da mesma janela, abra o [Swagger](/api/docs). Em **Ferramentas de teste**, clique em `POST /api/test/incident` e em **Try it out**.
+2. Em outra aba da mesma janela, abra o [Swagger](/api/docs). Em **Ferramentas de teste**, clique em **Dispara um incidente agora** (`POST /api/test/incident`) e em **Try it out**.
 3. Na caixa de texto, escreva `{ "tipo": "fora_do_ar", "segundos": 60 }` e clique em **Execute**. O status é **201**: o incidente foi criado, e você tem um minuto.
 4. Volte à aba do carrinho e clique em **Jogos**, no topo. **Não recarregue** a página.
 5. Observe até o site voltar, sem clicar em nada.
@@ -326,13 +346,13 @@ Enquanto espera, responda: a mensagem explica o que houve? Diz o que vai acontec
 - O site **volta sozinho**, com a mensagem "Conexão restabelecida.".
 - O carrinho **continua com o Vale dos Ecos**.
 
-Se você usar o Swagger durante a queda, em `GET /api/cart`, a resposta é **503**: a família 500, um problema do servidor que quem está usando não tem como resolver.
+Se você usar o Swagger durante a queda, em **Ver o carrinho** (`GET /api/cart`), a resposta é **503**: a família 500, um problema do servidor que quem está usando não tem como resolver.
 
 </details>
 
 ### Teste os outros incidentes
 
-Um de cada vez, sempre com o carrinho aberto. Se aparecer **409**, ainda há um incidente em andamento: espere acabar, ou encerre com `DELETE /api/test/incident`.
+Um de cada vez, sempre com o carrinho aberto. Se aparecer **409**, ainda há um incidente em andamento: espere acabar, ou encerre com **Encerra o incidente atual** (`DELETE /api/test/incident`).
 
 | O que escrever na caixa                                          | O que fazer no site                             | O que observar                                                        |
 | ---------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------- |
