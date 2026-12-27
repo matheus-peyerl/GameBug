@@ -4,6 +4,7 @@ export interface Falsa {
   readonly body?: unknown;
   /** Endereço final, quando o servidor redirecionou. */
   readonly url?: string;
+  readonly headers?: Readonly<Record<string, string>>;
 }
 export interface Pedido {
   readonly url: string;
@@ -27,7 +28,7 @@ export function mockApi(rotas: Record<string, Rota>) {
       url,
       method: init.method ?? "GET",
       headers: (init.headers ?? {}) as Record<string, string>,
-      body: typeof init.body === "string" ? (JSON.parse(init.body) as unknown) : undefined,
+      body: typeof init.body === "string" ? (JSON.parse(init.body) as unknown) : (init.body ?? undefined),
       credentials: init.credentials,
     };
     pedidos.push(p);
@@ -41,7 +42,8 @@ export function mockApi(rotas: Record<string, Rota>) {
       url: r.url ?? url,
       status: r.status,
       ok: r.status >= 200 && r.status < 300,
-      headers: { get: () => null },
+      headers: { get: (nome: string) => r.headers?.[nome] ?? null },
+      arrayBuffer: () => Promise.resolve(new TextEncoder().encode(texto).buffer),
       text: () => Promise.resolve(texto),
     };
   }) as unknown as typeof fetch;

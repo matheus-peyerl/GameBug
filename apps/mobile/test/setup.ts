@@ -41,6 +41,18 @@ jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
 
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 
+// A galeria e a câmera são telas do Android: cada teste diz o que elas devolvem.
+jest.mock("expo-image-picker", () => ({
+  launchImageLibraryAsync: jest.fn(),
+  launchCameraAsync: jest.fn(),
+  requestCameraPermissionsAsync: jest.fn(),
+}));
+jest.mock("expo-file-system", () => ({
+  File: function (this: { uri: string }, caminho: string) {
+    this.uri = caminho;
+  },
+}));
+
 // O calendário é um diálogo do Android: `escolherDia` (test/calendario.ts) responde por ele.
 jest.mock("@react-native-community/datetimepicker", () => ({
   DateTimePickerAndroid: { open: jest.fn(), dismiss: jest.fn() },

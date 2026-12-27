@@ -37,6 +37,12 @@ export default function Conta() {
       <View>
         <Button
           tipo="link"
+          rotulo={t.perfil.titulo}
+          testID="conta-perfil"
+          onPress={() => router.push("/perfil")}
+        />
+        <Button
+          tipo="link"
           rotulo={t.pedidos.titulo}
           testID="conta-pedidos"
           onPress={() => router.navigate("/pedidos")}

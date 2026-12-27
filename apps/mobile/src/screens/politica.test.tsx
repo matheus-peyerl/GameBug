@@ -4,6 +4,7 @@ import { mockApi } from "../../test/api";
 import { PEDIDO, UM } from "../../test/compra";
 import { ACESSO, assinatura, SEM_ASSINATURA } from "../../test/biblioteca";
 import { CATALOGO, DETALHE } from "../../test/jogos";
+import { PERFIL } from "../../test/perfil";
 import { abrir, EMAIL, limpar, LOGIN, ok } from "../../test/app";
 
 beforeEach(limpar);
@@ -23,9 +24,12 @@ function testIDs(): string[] {
 }
 
 const NOSSOS =
-  /^(jogos?|carrinho|checkout|pedidos?|servidor|login|cadastro|confirmar|esqueci|redefinir|inbox|inicio|conta|sobre|aba|biblioteca|jogar|assinatura|plano|cobranca)/;
+  /^(jogos?|carrinho|checkout|pedidos?|servidor|login|cadastro|confirmar|esqueci|redefinir|inbox|inicio|conta|sobre|aba|perfil|historico|desejos?|notificac|termos|biblioteca|jogar|assinatura|plano|cobranca)/;
 
 const LOGADAS = [
+  "perfil",
+  "lista-de-desejos",
+  "notificacoes",
   "biblioteca",
   "jogar/[slug]",
   "assinatura",
@@ -48,6 +52,7 @@ describe("identificadores das telas do app", () => {
         ...LOGIN,
         ...CATALOGO,
         ...ACESSO,
+        ...PERFIL,
         "POST /library/3/play": ok({ jogo: DETALHE.slug, iniciado_em: "2026-01-10T12:05:00.000Z" }),
         ...SEM_ASSINATURA,
         "GET /subscription": ok(assinatura()),

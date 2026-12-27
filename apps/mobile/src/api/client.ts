@@ -42,6 +42,10 @@ export interface Api {
   patch<T = void>(path: string, body: unknown): Promise<T>;
   put<T = void>(path: string, body: unknown): Promise<T>;
   delete<T = void>(path: string): Promise<T>;
+  /** Envia um formulário com arquivo (multipart). */
+  upload<T>(path: string, form: FormData): Promise<T>;
+  /** Lê uma imagem protegida pela sessão, como `data:` pronta para mostrar. */
+  image(path: string): Promise<string>;
 }
 
 /** Rotas em que um 401 é a resposta final: não faz sentido renovar o token. */
@@ -50,6 +54,17 @@ const SEM_RENOVACAO = ["/auth/login", "/auth/logout", "/auth/register", "/auth/c
 interface Resposta {
   readonly status: number;
   readonly corpo: unknown;
+}
+
+/** A resposta como `data:<tipo>;base64,...`. */
+async function dataUri(r: Response): Promise<string> {
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  let binario = "";
+  // Em blocos: a imagem inteira não cabe nos argumentos de uma chamada.
+  for (let i = 0; i < bytes.length; i += 8192) {
+    binario += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return `data:${r.headers.get("Content-Type") ?? "image/png"};base64,${btoa(binario)}`;
 }
 
 function erro({ status, corpo }: Resposta): ApiError {
@@ -71,9 +86,11 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     body: unknown,
     token?: string,
     extras?: Record<string, string>,
+    imagem = false,
   ): Promise<Resposta> {
     let r: Response;
     let texto: string;
+    const arquivo = body instanceof FormData;
     try {
       [r, texto] = await withDeadline(PRAZO_MS, async (signal) => {
         const resposta = await fetch(`${servidor}/api${path}`, {
@@ -84,12 +101,12 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
             ...extras,
             Accept: "application/json",
             [CLIENT_HEADER]: "mobile",
-            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+            ...(body === undefined || arquivo ? {} : { "Content-Type": "application/json" }),
             ...(token === undefined ? {} : { Authorization: `Bearer ${token}` }),
           },
-          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          ...(body === undefined ? {} : { body: arquivo ? body : JSON.stringify(body) }),
         });
-        return [resposta, await resposta.text()] as const;
+        return [resposta, await (imagem && resposta.ok ? dataUri(resposta) : resposta.text())] as const;
       });
     } catch {
       throw new NetworkError();
@@ -97,6 +114,7 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     const origem = finalOrigin(r, servidor);
     if (origem !== servidor) throw new ServerMovedError(origem);
     if (r.status === 502) throw new NetworkError();
+    if (imagem && r.ok) return { status: r.status, corpo: texto };
     let corpo: unknown;
     try {
       corpo = texto ? JSON.parse(texto) : undefined;
@@ -156,16 +174,17 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     path: string,
     body?: unknown,
     extras?: Record<string, string>,
+    imagem = false,
   ): Promise<T> {
     const token = (await sessionStore.ler(servidor))?.access;
-    let r = await enviar(method, path, body, token, extras);
+    let r = await enviar(method, path, body, token, extras, imagem);
     if (r.status === 401 && token !== undefined && !SEM_RENOVACAO.some((p) => path.startsWith(p))) {
       // Outra chamada pode ter renovado enquanto esta esperava: aí basta repetir com o token atual.
       const atual = (await sessionStore.ler(servidor))?.access;
       const novo = atual !== undefined && atual !== token ? atual : await renovar();
       // Se outra pessoa entrou, a ação era da sessão anterior: não se repete na dela.
       if (novo !== null && mesmaSessao(token, novo)) {
-        r = await enviar(method, path, body, novo, extras);
+        r = await enviar(method, path, body, novo, extras, imagem);
         if (r.status === 401) await encerrar(novo);
       }
     }
@@ -179,5 +198,7 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     patch: (path, body) => chamar("PATCH", path, body),
     put: (path, body) => chamar("PUT", path, body),
     delete: (path) => chamar("DELETE", path),
+    upload: (path, form) => chamar("POST", path, form),
+    image: (path) => chamar("GET", path, undefined, undefined, true),
   };
 }
