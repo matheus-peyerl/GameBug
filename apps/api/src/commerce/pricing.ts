@@ -1,4 +1,4 @@
-// ⚠️ Os ramos `acumulaPromo`, `truncaPorItem` e `cupomNoAluguel` são bugs PROPOSITAIS (gabarito do treino de QA): não remova.
+// ⚠️ Os ramos `acumulaPromo`, `truncaPorItem`, `cupomNoAluguel`, `ignoraMinimo` e `totalSemDesconto` são bugs PROPOSITAIS (gabarito do treino de QA): não remova.
 import {
   CARRINHO_VAZIO,
   CUPOM_EXPIRADO,
@@ -22,6 +22,10 @@ export interface PricingOptions {
   readonly truncaPorItem: boolean;
   /** Bug RNT_CUPOM_NO_ALUGUEL: os aluguéis entram na base do cupom. */
   readonly cupomNoAluguel: boolean;
+  /** Bug TUT_MINIMO_IGNORADO: o cupom fixo vale abaixo do mínimo. */
+  readonly ignoraMinimo: boolean;
+  /** Bug TUT_TOTAL_SEM_DESCONTO: o desconto percentual não sai do total. */
+  readonly totalSemDesconto: boolean;
 }
 
 /** Totais do carrinho, em centavos. `recusa` é o motivo de o cupom não valer (o desconto fica 0). */
@@ -63,7 +67,8 @@ export function priceCart(
 
   let desconto: number;
   if (cupom.tipo === "fixo") {
-    if (base < cupom.minimoCentavos) return sem(CUPOM_MINIMO);
+    // ⚠️ Bug proposital (TUT_MINIMO_IGNORADO): o mínimo não é conferido.
+    if (base < cupom.minimoCentavos && !opts.ignoraMinimo) return sem(CUPOM_MINIMO);
     desconto = cupom.centavos;
   } else if (opts.truncaPorItem) {
     // ⚠️ Bug proposital (CHK_TOTAL_CENTAVO): desconto item a item, truncado, em vez de uma vez sobre a base.
@@ -78,5 +83,7 @@ export function priceCart(
     desconto = Math.round((base * cupom.pct) / 100);
   }
   desconto = Math.min(desconto, base);
-  return { subtotal, base, desconto, total: subtotal - desconto, recusa: null };
+  // ⚠️ Bug proposital (TUT_TOTAL_SEM_DESCONTO): o desconto percentual aparece, mas o total não muda.
+  const semDesconto = opts.totalSemDesconto && cupom.tipo === "percentual";
+  return { subtotal, base, desconto, total: semDesconto ? subtotal : subtotal - desconto, recusa: null };
 }

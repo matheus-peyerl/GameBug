@@ -525,6 +525,7 @@ export const USUARIOS_TESTE = [
   "flaky_user",
   "unstable_user",
   "chaos_user",
+  "tutorial_user",
 ] as const;
 /** Senha comum dos usuários de teste, também mostrada no login. */
 export const SENHA_COMUM = "gamebug123";

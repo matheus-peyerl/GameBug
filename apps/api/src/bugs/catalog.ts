@@ -19,8 +19,9 @@ export type Severity = "baixa" | "media" | "alta" | "critica";
 /**
  * sessao: ativado pela sessão (login); entra no sorteio do chaos_user.
  * conta: ativado pelo perfil da conta do cadastro, em fluxos sem login; fora do sorteio.
+ * tutorial: só do tutorial_user; fora do sorteio e dos pacotes próprios, porque a resposta é pública.
  */
-export type BugScope = "sessao" | "conta";
+export type BugScope = "sessao" | "conta" | "tutorial";
 
 /** Onde o bug aparece: no site, no app Android ou nos dois. */
 export type BugPlatform = "web" | "mobile" | "ambos";

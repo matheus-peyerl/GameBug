@@ -32,11 +32,11 @@ describe("admin: pacotes de bugs", () => {
   afterAll(async () => app.close());
   beforeEach(async () => truncateAll(prisma));
 
-  it("GET lista os 9 fixos na ordem dos pacotes, com o usuário, e nenhum próprio", async () => {
+  it("GET lista os 10 fixos na ordem dos pacotes, com o usuário, e nenhum próprio", async () => {
     const r = await get();
     expect(r.status, r.text).toBe(200);
     expect((r.body.fixos as { nome: string }[]).map((p) => p.nome)).toEqual(Object.keys(PACKS));
-    expect(r.body.fixos).toHaveLength(9);
+    expect(r.body.fixos).toHaveLength(10);
     expect(r.body.fixos[1]).toEqual({
       nome: "checkout",
       usuario: "checkout_bug_user",

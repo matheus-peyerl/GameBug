@@ -206,6 +206,9 @@ export class CatalogService {
     if (!v) throw new ProblemException(HttpStatus.NOT_FOUND, JOGO_NAO_ENCONTRADO);
     return {
       ...this.resumo(v),
+      // ⚠️ Bug proposital (TUT_CLASSIFICACAO_LIVRE): o detalhe diz que todo jogo é Livre.
+      ...(session &&
+        isActive(session, "TUT_CLASSIFICACAO_LIVRE", this.env) && { classificacao: "L" as const }),
       descricao: v.row.descricao,
       lancamento: v.row.lancamento.toISOString(),
       aluguel: {

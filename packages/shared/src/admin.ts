@@ -308,7 +308,7 @@ export const adminBugSchema = z.object({
   sintoma: z.string(),
   frontend: z.boolean(),
   plataforma: adminBugPlatformSchema,
-  escopo: z.enum(["sessao", "conta"]),
+  escopo: z.enum(["sessao", "conta", "tutorial"]),
   /** Pacotes que contêm o bug: os fixos (na ordem dos pacotes), depois os próprios (por nome). */
   pacotes: z.array(z.string()),
 });

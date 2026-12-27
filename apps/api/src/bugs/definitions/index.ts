@@ -8,6 +8,7 @@ import { PROFILE_BUGS } from "./profile";
 import { RENTAL_BUGS } from "./rental";
 import { RESILIENCE_BUGS } from "./resilience";
 import { SUBSCRIPTION_BUGS } from "./subscription";
+import { TUTORIAL_BUGS } from "./tutorial";
 
 /** Todas as definições de bugs, uma lista por área (`definitions/<area>.ts`). */
 export const DEFINITIONS: readonly BugDefinition[] = [
@@ -19,4 +20,5 @@ export const DEFINITIONS: readonly BugDefinition[] = [
   ...PROFILE_BUGS,
   ...RESILIENCE_BUGS,
   ...MOBILE_BUGS,
+  ...TUTORIAL_BUGS,
 ];

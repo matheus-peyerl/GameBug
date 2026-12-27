@@ -3,7 +3,16 @@ import type { SessionPlatform } from "@gamebug/shared";
 import type { BugCatalog } from "./catalog";
 
 export type PackName =
-  "auth" | "checkout" | "rental" | "subscription" | "profile" | "resilience" | "visual" | "slow" | "flaky";
+  | "auth"
+  | "checkout"
+  | "rental"
+  | "subscription"
+  | "profile"
+  | "resilience"
+  | "visual"
+  | "slow"
+  | "flaky"
+  | "tutorial";
 
 /** Pacotes fixos de bugs dos usuários de teste. */
 export const PACKS: Readonly<Record<PackName, readonly string[]>> = {
@@ -86,6 +95,7 @@ export const PACKS: Readonly<Record<PackName, readonly string[]>> = {
   visual: ["CAT_CAPA_TROCADA", "CAT_PRECO_CORTADO", "CAT_ESTRELAS_ARREDONDADAS"],
   slow: ["CAT_BUSCA_LENTA", "CAT_AVALIACOES_LENTAS"],
   flaky: ["CAT_LISTA_FALHA_INTERMITENTE", "CAT_AVALIACAO_DUPLICADA"],
+  tutorial: ["TUT_CLASSIFICACAO_LIVRE", "TUT_TOTAL_SEM_DESCONTO", "TUT_MINIMO_IGNORADO"],
 };
 
 /** Bugs que os pacotes fixos ganham só nas sessões do app: no site, os pacotes continuam os mesmos. */

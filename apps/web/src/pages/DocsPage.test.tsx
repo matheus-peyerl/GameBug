@@ -29,15 +29,19 @@ describe("DocsPage", () => {
     expect(links[0]).toHaveAttribute("aria-current", "page");
     const fechados = [...screen.getByRole("article").querySelectorAll("details")];
     expect(fechados.map((d) => d.querySelector("summary")!.textContent)).toEqual([
-      "Dica 1: quando olhar",
-      "Dica 2: onde olhar",
-      "Resposta (abra só depois de tentar)",
-      "O que a regra diz",
+      "Missão 1, dica 1",
+      "Missão 1, dica 2",
+      "Missão 1, resposta (abra só depois de tentar)",
+      "Missão 2, dica 1",
+      "Missão 2, dica 2",
+      "Missão 2, resposta (abra só depois de tentar)",
+      "Missão 3, dica",
+      "Missão 3, resposta (abra só depois de tentar)",
       "Exemplo preenchido (abra só depois de escrever o seu)",
     ]);
     for (const d of fechados) expect(d).not.toHaveAttribute("open");
     // A resposta só existe dentro do trecho fechado, e nenhuma marcação sobra na tela.
-    expect(fechados[2]).toContainElement(screen.getByText(/número no ícone do carrinho continua/));
+    expect(fechados[2]).toContainElement(screen.getByText(/o tamanho na tela não diz/i));
     expect(screen.getByRole("article")).not.toHaveTextContent("<");
   });
 
@@ -48,8 +52,8 @@ describe("DocsPage", () => {
     for (const c of citados) expect(slugs).toContain(c);
   });
 
-  test("o tutorial cita a regra do contador como está na documentação", () => {
-    const regra = "Ela atualiza na hora ao adicionar ou remover.";
+  test("o tutorial cita a regra do MENOS20 como está na documentação", () => {
+    const regra = "Só quando a base do cupom for **R$ 100,00 ou mais**";
     expect(TUTORIAL.markdown).toContain(regra);
     expect(DOC_PAGES.find((p) => p.slug === "05-carrinho-e-compra")!.markdown).toContain(regra);
   });

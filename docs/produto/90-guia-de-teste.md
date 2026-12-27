@@ -22,6 +22,7 @@ Todos usam a mesma senha: **`gamebug123`**.
 | `flaky_user`            | Falhas intermitentes (no catálogo)                                                  |
 | `unstable_user`         | Incidentes de surpresa, com seed                                                    |
 | `chaos_user`            | Bugs sorteados a cada login, a partir de uma seed                                   |
+| `tutorial_user`         | Só para o tutorial [Comece aqui](/docs/tutorial): 3 bugs, com as respostas lá       |
 
 - Usuários de teste entram pelo nome de usuário e não têm e-mail.
 - Vários testes podem usar o mesmo usuário ao mesmo tempo: cada login tem a sua própria sessão.
