@@ -26,7 +26,7 @@ O treino é sempre o mesmo:
 | `tutorial_user`            | A mesma loja com **3 bugs**, um para cada missão da parte 2              | Sim            |
 | Documentação               | Diz como cada tela deve funcionar. Serve para tirar a dúvida             | Sim            |
 | Usuários com `bug` no nome | A loja com bugs numa área. O `checkout_bug_user`, por exemplo, na compra | Depois         |
-| `chaos_user` e seed        | Bugs sorteados. A seed é o número que repete o mesmo sorteio             | Na parte 7     |
+| `chaos_user` e seed        | Bugs sorteados. A seed é o código que repete o mesmo sorteio             | Na parte 7     |
 | Relógio de teste           | Adianta os dias, para um aluguel vencer na hora                          | Na parte 4     |
 | Incidentes                 | Simulam queda, lentidão e manutenção                                     | Na parte 6     |
 | App Android                | A mesma loja, no celular                                                 | Na parte 8     |
