@@ -7,12 +7,12 @@ import type { BugDefinition } from "../catalog";
  */
 export const TUTORIAL_BUGS: readonly BugDefinition[] = [
   {
-    code: "TUT_CLASSIFICACAO_LIVRE",
+    code: "TUT_DESCRICAO_TROCADA",
     area: "catalogo",
     type: "funcional",
-    severity: "alta",
-    description: "O detalhe de todo jogo vem com a classificação indicativa Livre.",
-    symptom: "Tutorial, jogo: classificação indicativa errada",
+    severity: "media",
+    description: "O detalhe de Cidadela Sombria vem com a descrição de Kart dos Ventos.",
+    symptom: "Tutorial, jogo: descrição de outro jogo",
     frontend: false,
     scope: "tutorial",
   },

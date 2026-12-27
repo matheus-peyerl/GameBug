@@ -11,7 +11,7 @@ import { createTestApp } from "../helpers/create-test-app";
 import { truncateAll } from "../helpers/db";
 import { login } from "../helpers/login";
 
-const CODIGOS = ["TUT_CLASSIFICACAO_LIVRE", "TUT_MINIMO_IGNORADO", "TUT_TOTAL_SEM_DESCONTO"];
+const CODIGOS = ["TUT_DESCRICAO_TROCADA", "TUT_MINIMO_IGNORADO", "TUT_TOTAL_SEM_DESCONTO"];
 
 describe("bugs do tutorial", () => {
   it("são 3, só do tutorial_user e fora de qualquer sorteio", () => {
@@ -70,10 +70,16 @@ describe("tutorial_user e qa_user lado a lado", () => {
     }
   });
 
-  it("missão 1: a classificação do detalhe", async () => {
-    expect((await (await entrar("qa_user")).jogo("cidadela-sombria")).classificacao).toBe("18");
-    expect((await (await entrar("tutorial_user")).jogo("cidadela-sombria")).classificacao).toBe("L");
-    expect((await request(server).get("/api/games/cidadela-sombria")).body.classificacao).toBe("18");
+  it("missão 1: a descrição do detalhe, só na Cidadela Sombria", async () => {
+    const qa = await entrar("qa_user");
+    const tutorial = await entrar("tutorial_user");
+    const certa = await qa.jogo("cidadela-sombria");
+    const kart = await qa.jogo("kart-dos-ventos");
+    expect(certa.descricao).toMatch(/^Uma fortaleza abandonada/);
+    expect(await tutorial.jogo("cidadela-sombria")).toEqual({ ...certa, descricao: kart.descricao });
+    expect(await tutorial.jogo("vale-dos-ecos")).toEqual(await qa.jogo("vale-dos-ecos"));
+    const visitante = await request(server).get("/api/games/cidadela-sombria");
+    expect((visitante.body as GameDetail).descricao).toBe(certa.descricao);
   });
 
   it("missão 2: o total com BEMVINDO10", async () => {

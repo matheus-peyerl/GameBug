@@ -206,10 +206,7 @@ export class CatalogService {
     if (!v) throw new ProblemException(HttpStatus.NOT_FOUND, JOGO_NAO_ENCONTRADO);
     return {
       ...this.resumo(v),
-      // ⚠️ Bug proposital (TUT_CLASSIFICACAO_LIVRE): o detalhe diz que todo jogo é Livre.
-      ...(session &&
-        isActive(session, "TUT_CLASSIFICACAO_LIVRE", this.env) && { classificacao: "L" as const }),
-      descricao: v.row.descricao,
+      descricao: this.descricao(v, vistos, session),
       lancamento: v.row.lancamento.toISOString(),
       aluguel: {
         dias_3: reais(v.row.aluguel3Centavos),
@@ -226,6 +223,14 @@ export class CatalogService {
       incluso_na_assinatura: await this.inclusoNaAssinatura(v.row.planos, session),
       aluguel_atual: await this.aluguelAtual(v.row.id, session),
     };
+  }
+
+  private descricao(v: Visto, vistos: readonly Visto[], session: TestSession | undefined): string {
+    // ⚠️ Bug proposital (TUT_DESCRICAO_TROCADA): o jogo de terror vem com a descrição do jogo de kart.
+    const trocada =
+      session && v.row.slug === "cidadela-sombria" && isActive(session, "TUT_DESCRICAO_TROCADA", this.env);
+    const outro = trocada ? vistos.find((x) => x.row.slug === "kart-dos-ventos") : undefined;
+    return (outro ?? v).row.descricao;
   }
 
   /** Com login, o aluguel `ativo` ou `agendado` do jogo (ou null). */

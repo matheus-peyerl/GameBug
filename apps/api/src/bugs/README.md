@@ -126,7 +126,7 @@ Este módulo guarda o **catálogo de bugs plantados** do GameBug, os **pacotes**
 | `MOB_SEM_INTERNET_TELA_BRANCA`       | incidentes   | funcional      | sessao   | App, sem internet: tela em branco                              | só no app: `resilience_bug_user` (interface, `presentationId` `83d6f1a94ce7205b`), sorteio do `chaos_user` no app   |
 | `MOB_PERMISSAO_TRAVA_NOTIFICACOES`   | notificacoes | funcional      | sessao   | App, notificações: não carrega com a permissão negada          | só no app: `resilience_bug_user` (interface, `presentationId` `46b8e07d13fa9c52`), sorteio do `chaos_user` no app   |
 | `MOB_ARRASTAR_SOLTA_AO_LADO`         | profile      | funcional      | sessao   | App, lista de desejos: arrastar deixa o jogo na posição errada | só no app: `profile_bug_user` (interface, `presentationId` `d05f72c86b1ae394`), sorteio do `chaos_user` no app      |
-| `TUT_CLASSIFICACAO_LIVRE`            | catalogo     | funcional      | tutorial | Tutorial, jogo: classificação indicativa errada                | `tutorial_user`                                                                                                     |
+| `TUT_DESCRICAO_TROCADA`              | catalogo     | funcional      | tutorial | Tutorial, jogo: descrição de outro jogo                        | `tutorial_user`                                                                                                     |
 | `TUT_TOTAL_SEM_DESCONTO`             | checkout     | calculo        | tutorial | Tutorial, carrinho: total não desconta o cupom                 | `tutorial_user`                                                                                                     |
 | `TUT_MINIMO_IGNORADO`                | checkout     | validacao      | tutorial | Tutorial, carrinho: cupom aceito abaixo do valor mínimo        | `tutorial_user`                                                                                                     |
 
@@ -250,11 +250,11 @@ Só existem em sessões do app (login com `X-GameBug-Client: mobile`). Os mesmos
 
 O passo a passo e as respostas são públicos, em `docs/qa/tutorial.md` (no site, `/docs/tutorial`). Por isso eles têm o escopo `tutorial`: ficam fora do sorteio do `chaos_user` e dos pacotes próprios. Mudou um deles, mude também a missão.
 
-| Bug                       | Como reproduzir                                                                                                                              |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TUT_CLASSIFICACAO_LIVRE` | Abra Cidadela Sombria (`cidadela-sombria`). Certo: 18. Com o bug: Livre                                                                      |
-| `TUT_TOTAL_SEM_DESCONTO`  | Vale dos Ecos e Eco do Oceano no carrinho, com `BEMVINDO10`. Certo: total R$ 94,32. Com o bug: R$ 104,80, com o desconto de R$ 10,48 na tela |
-| `TUT_MINIMO_IGNORADO`     | Vale dos Ecos no carrinho, com `MENOS20`. Certo: 422 com o motivo. Com o bug: aceito, total R$ 59,90                                         |
+| Bug                      | Como reproduzir                                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TUT_DESCRICAO_TROCADA`  | Abra Cidadela Sombria (`cidadela-sombria`). Certo: "Uma fortaleza abandonada...". Com o bug: a descrição de Kart dos Ventos. Os outros jogos vêm certos |
+| `TUT_TOTAL_SEM_DESCONTO` | Vale dos Ecos e Eco do Oceano no carrinho, com `BEMVINDO10`. Certo: total R$ 94,32. Com o bug: R$ 104,80, com o desconto de R$ 10,48 na tela            |
+| `TUT_MINIMO_IGNORADO`    | Vale dos Ecos no carrinho, com `MENOS20`. Certo: 422 com o motivo. Com o bug: aceito, total R$ 59,90                                                    |
 
 ### Seeds do `chaos_user` para os bugs fora de pacote (no site: 74 sorteáveis, `CHAOS_BUG_COUNT=5`)
 

@@ -41,7 +41,7 @@ describe("DocsPage", () => {
     ]);
     for (const d of fechados) expect(d).not.toHaveAttribute("open");
     // A resposta só existe dentro do trecho fechado, e nenhuma marcação sobra na tela.
-    expect(fechados[2]).toContainElement(screen.getByText(/o tamanho na tela não diz/i));
+    expect(fechados[2]).toContainElement(screen.getByText(/o texto fala de uma corrida de kart/i));
     expect(screen.getByRole("article")).not.toHaveTextContent("<");
   });
 

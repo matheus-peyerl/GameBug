@@ -28,50 +28,51 @@ Pode mexer à vontade: jogos, pagamentos e dados são fictícios. Cada login com
 
 ## 2. As missões
 
-### Missão 1: olhe a página inteira
+### Missão 1: compare lado a lado
 
 Primeiro, veja o certo:
 
 1. Abra a página [Entrar](/login) e entre com o usuário `qa_user` e a senha `gamebug123`.
-2. Abra o jogo [Cidadela Sombria](/jogos/cidadela-sombria).
-3. Anote **tudo** o que a página mostra sobre o jogo, não só o preço.
+2. Abra o jogo [Cidadela Sombria](/jogos/cidadela-sombria) e leia a página.
 
-> Em QA, isso se chama levantar o **resultado esperado**: o que deve aparecer quando tudo está certo.
+Agora, abra a versão com bugs **ao lado**, sem fechar a primeira:
 
-Agora, repita com os bugs:
+1. Abra uma **janela anônima** do navegador (no Chrome, `Ctrl` + `Shift` + `N`). Ela permite usar os dois usuários ao mesmo tempo.
+2. Nela, abra o mesmo endereço do site e entre com o usuário `tutorial_user` e a mesma senha.
+3. Procure o jogo **Cidadela Sombria** em **Jogos** e abra.
 
-1. Abra o menu da conta, no topo, e clique em **Sair**.
-2. Entre com o usuário `tutorial_user` e a mesma senha.
-3. Abra o jogo [Cidadela Sombria](/jogos/cidadela-sombria) de novo e compare com as suas anotações.
+Coloque as duas janelas lado a lado e compare. Uma coisa está errada. Qual?
 
-Uma informação está diferente. Qual? Se não achou, abra uma dica por vez:
+> A janela do `qa_user` mostra o **resultado esperado**, e a do `tutorial_user`, o **resultado obtido**. Comparar os dois é o centro do trabalho de QA.
+
+Se não achou, abra uma dica por vez:
 
 <details>
 <summary>Missão 1, dica 1</summary>
 
-Não é o preço nem a descrição. Olhe as informações pequenas, perto do nome do jogo.
+Não olhe só preços e botões. Leia os textos.
 
 </details>
 
 <details>
 <summary>Missão 1, dica 2</summary>
 
-É um jogo de terror. Você deixaria uma criança jogar?
+A capa e o gênero dizem que é um jogo de terror. O resto da página combina com isso?
 
 </details>
 
 <details>
 <summary>Missão 1, resposta (abra só depois de tentar)</summary>
 
-A **classificação indicativa**. Com o `qa_user`, o jogo é para maiores de **18**. Com o `tutorial_user`, ele aparece como **Livre**.
+A **descrição** é de outro jogo. A Cidadela Sombria é um jogo de terror, mas o texto fala de uma corrida de kart.
 
-É um selo pequeno, mas o problema é grande: uma criança poderia comprar o jogo. O tamanho na tela não diz o tamanho do bug.
+Repare que dava para desconfiar mesmo sem comparar: o texto não combina com a capa nem com o gênero. Quando duas informações da mesma tela se contradizem, uma delas está errada.
 
 </details>
 
 ### Missão 2: não confie no número, faça a conta
 
-1. Continue com o `tutorial_user`.
+1. Na janela do `tutorial_user`, volte a esta página (ou procure os jogos pelo nome).
 2. Abra o jogo [Vale dos Ecos](/jogos/vale-dos-ecos) e clique em **Comprar**.
 3. Abra o jogo [Eco do Oceano](/jogos/eco-do-oceano) e clique em **Comprar**.
 4. Clique no ícone do carrinho, no topo da página.
