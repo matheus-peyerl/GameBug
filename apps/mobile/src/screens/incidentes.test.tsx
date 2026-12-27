@@ -110,6 +110,28 @@ test("manutenção avisada: faixa com a contagem até começar", async () => {
   expect(screen.queryByText(/^Manutenção em/)).toBeNull();
 });
 
+test("manutenção avisada e segundo plano: na volta, a faixa segue o que o canal novo disser", async () => {
+  const plano = segundoPlano();
+  let c = canal();
+  mockApi({ ...LOGIN, "GET /notifications/stream": () => (c = canal()).resposta });
+  await abrir("/inicio", { logado: true });
+  await screen.findByText("Olá, qa_user!");
+  const avisar = () =>
+    act(async () => {
+      c.enviar(eventoIncidente({ inicio: new Date(Date.now() + 60_000).toISOString() }));
+      await Promise.resolve();
+    });
+  // Avisada com o app em segundo plano: o canal novo conta.
+  await plano("background");
+  await plano("active");
+  await avisar();
+  expect(await screen.findByText(/^Manutenção em \d+ s$/)).toBeOnTheScreen();
+  // Cancelada com o app em segundo plano: o canal novo não a traz.
+  await plano("background");
+  await plano("active");
+  await waitFor(() => expect(screen.queryByText(/^Manutenção em/)).toBeNull());
+});
+
 test("passados 5 s, o botão tocado diz que está demorando", async () => {
   const lenta = pendente(ok(perfil()));
   mockApi({ ...LOGIN, ...PERFIL, "PATCH /profile": lenta.rota });

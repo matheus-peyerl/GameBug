@@ -186,7 +186,7 @@ As notificações e os incidentes são os mesmos do site, com estas diferenças 
 - **App fechado ou em segundo plano:** nada chega. Ao voltar, o app reabre o canal, relê os dados da tela e mostra no topo o que chegou nesse meio-tempo.
 - **Segundo plano:** o carrinho, os formulários preenchidos e a tela aberta continuam como estavam.
 - **Fora do ar e manutenção:** o aviso cobre a tela inteira, com a mesma contagem, "Tentar de novo" e volta sozinho. O Voltar do Android não fecha o aviso.
-- **Manutenção avisada:** a faixa "Manutenção em N s" fica no topo de todas as telas.
+- **Manutenção avisada:** a faixa "Manutenção em N s" fica no topo de todas as telas. Vale também na volta do segundo plano: aparece se o aviso saiu nesse meio-tempo e some se a manutenção foi cancelada.
 - **Pagamento fora e queda de conexão:** a mensagem aparece perto do botão, e tocar no botão de novo repete a ação, com as mesmas garantias do site. No checkout, o pedido não duplica.
 - **Lentidão:** passados **5 s**, aparece embaixo do botão "Isso está demorando mais que o normal.".
 - **Sem internet** (modo avião, por exemplo): a faixa "Sem conexão com a internet." fica no topo, e o que já estava na tela continua. Quando a conexão volta, a faixa some e os dados são relidos.
@@ -206,7 +206,7 @@ Tag "Notificações" no Swagger.
 - O canal aceita o cookie de login e também `Authorization: Bearer` (para API pura, sem navegador).
 - **Eventos do canal:**
   - `notificacao`: os dados de uma notificação. O campo `id:` do evento é a sequência da notificação na sessão;
-  - `incidente`: `{ status, tipo, aviso_em, inicio, fim }`, sem `origem`;
+  - `incidente`: `{ status, tipo, aviso_em, inicio, fim }`, sem `origem`. Com uma manutenção já avisada, o aviso vem de novo ao abrir o canal;
   - um comentário de vida (`: ping`) a cada 15 s.
 - **Reconexão:** com o cabeçalho `Last-Event-ID`, o canal reenvia, em ordem, as notificações criadas depois dele.
 
@@ -257,4 +257,5 @@ Com `data-testid`: `header-notificacoes` (botão do sino), `notificacoes-contado
 - **Dado** a permissão de notificação negada, **quando** abro "Notificações", **então** vejo a lista e o aviso com "Abrir configurações".
 - **Dado** o checkout preenchido e `fora_do_ar`, **quando** o aviso some, **então** o formulário continua preenchido.
 - **Dado** o modo avião ligado, **quando** olho qualquer tela, **então** vejo "Sem conexão com a internet." e o conteúdo que já estava nela; ao desligar, a faixa some.
+- **Dado** o app em segundo plano, **quando** uma manutenção é avisada e eu volto antes de ela começar, **então** vejo "Manutenção em N s"; se ela foi cancelada nesse meio-tempo, não vejo.
 - **Dado** um carrinho com itens, **quando** mando o app para o segundo plano e volto, **então** o carrinho está igual.

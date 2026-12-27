@@ -23,7 +23,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === "anonimo") void limparBarra().catch(() => undefined);
   }, [status]);
-  const [incidente, setIncidente] = useState<{ sessao: string; evento: IncidentEvent } | null>(null);
+  const [incidente, setIncidente] = useState<{ sessao: string; evento: IncidentEvent | null } | null>(null);
   return (
     <Incidente.Provider value={incidente?.sessao === sessao ? (incidente?.evento ?? null) : null}>
       {children}
@@ -34,7 +34,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function Canal(p: { readonly sessao: string; readonly aoIncidente: (e: IncidentEvent) => void }) {
+function Canal(p: { readonly sessao: string; readonly aoIncidente: (e: IncidentEvent | null) => void }) {
   const { sessao, aoIncidente } = p;
   const { api } = useAuth();
   const client = useQueryClient();
@@ -64,6 +64,8 @@ function Canal(p: { readonly sessao: string; readonly aoIncidente: (e: IncidentE
 
   useEventStream(api, aberto && conectado, {
     onOpen: (reconexao) => {
+      // Com o canal fechado, a manutenção pode ter sido cancelada: se ainda vale, o canal novo a manda de novo.
+      aoIncidente(null);
       if (!reconexao) return;
       const antes = conhecidas.current;
       void client
