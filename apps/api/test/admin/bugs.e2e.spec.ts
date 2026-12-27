@@ -61,6 +61,8 @@ describe("admin: catálogo de bugs e prévia do chaos_user", () => {
       expect(bug(r.body.itens, "CHK_TOTAL_CENTAVO").pacotes).toEqual(["checkout"]);
       expect(bug(r.body.itens, "AUTH_EMAIL_DUPLICADO")).toMatchObject({ escopo: "conta", pacotes: [] });
       expect(bug(r.body.itens, "CAT_FILTRO_PRECO_EXCLUSIVO").pacotes).toEqual([]);
+      expect(bug(r.body.itens, "CHK_TOTAL_CENTAVO")).toMatchObject({ plataforma: "ambos" });
+      expect(bug(r.body.itens, "CAT_CAPA_TROCADA")).toMatchObject({ plataforma: "web" });
 
       const p = await request(c.server)
         .post("/api/admin/packs")

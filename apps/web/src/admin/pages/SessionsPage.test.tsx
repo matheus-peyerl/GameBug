@@ -14,6 +14,7 @@ const linha = (id: string, extra: object = {}) => ({
   ultimo_acesso: "2026-03-10T03:15:20.000Z",
   seed: null,
   bugs: 0,
+  plataforma: "web",
   status: "ativa",
   motivo: null,
   ...extra,
@@ -56,6 +57,7 @@ describe("admin: lista de sessões", () => {
           bugs: 5,
           status: "encerrada",
           motivo: "logout",
+          plataforma: "mobile",
         }),
       ]),
     });
@@ -73,6 +75,9 @@ describe("admin: lista de sessões", () => {
     expect(linhas[1]).toHaveTextContent("cat-0005");
     expect(linhas[1]).toHaveTextContent("encerrada");
     expect(linhas[1]).toHaveTextContent("logout");
+    expect(within(tabela).getByRole("columnheader", { name: "Plataforma" })).toBeInTheDocument();
+    expect(within(linhas[0]!).getByRole("cell", { name: "Site/API" })).toBeInTheDocument();
+    expect(within(linhas[1]!).getByRole("cell", { name: "App" })).toBeInTheDocument();
     expect(screen.getByTestId("admin-sessoes-pagina")).toHaveTextContent("Página 1 de 1");
     expect(chamadas(fetchMock)).toEqual(["/api/admin/sessions?pagina=1"]);
   });

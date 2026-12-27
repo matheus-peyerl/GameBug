@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { SENHA_COMUM, USUARIOS_TESTE } from "@gamebug/shared";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -9,22 +10,6 @@ import { inputClass } from "@/components/Field";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/pt-BR";
 import { SessionNotice } from "@/presentation/SessionNotice";
-
-const USUARIOS_TESTE = [
-  "qa_user",
-  "auth_bug_user",
-  "checkout_bug_user",
-  "rental_bug_user",
-  "subscription_bug_user",
-  "profile_bug_user",
-  "resilience_bug_user",
-  "visual_bug_user",
-  "slow_user",
-  "flaky_user",
-  "unstable_user",
-  "chaos_user",
-];
-const SENHA_COMUM = "gamebug123";
 
 const formSchema = z.object({
   // Sem aparar: o nome de usuário é comparado exatamente, na tela e na API.

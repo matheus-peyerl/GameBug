@@ -30,8 +30,9 @@ Quem constrói atua como **desenvolvedor sênior**, com as melhores práticas e 
 | Camada   | Ferramentas                                                                                                                    |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Frontend | React + TypeScript, Vite, React Router, TanStack Query, React Hook Form + Zod, shadcn/ui (Radix) + Tailwind, ESLint + Prettier |
+| App      | Expo (React Native) + TypeScript, Expo Router, React Hook Form + Zod, SecureStore, Jest + Testing Library                      |
 | Backend  | Node.js 22 LTS + TypeScript, NestJS, Prisma, Zod (`nestjs-zod`), Pino, `@nestjs/throttler`, Vitest + Supertest                 |
-| Monorepo | pnpm workspaces (`apps/web`, `apps/api`, `packages/shared`)                                                                    |
+| Monorepo | pnpm workspaces (`apps/web`, `apps/api`, `apps/mobile`, `packages/shared`)                                                     |
 | Banco    | PostgreSQL 16                                                                                                                  |
 | Infra    | Docker + Docker Compose, `.env` por ambiente, Lefthook (pre-commit)                                                            |
 | CI       | GitLab CI                                                                                                                      |
@@ -62,6 +63,9 @@ O pnpm roda via Corepack, sem ativação global: use `corepack pnpm <comando>`.
 | Banco dos testes da API       | `docker compose --profile test up -d db-test` (Postgres em 127.0.0.1:5433, em memória)                                                                    |
 | Testes da API                 | `corepack pnpm --filter api test` (precisa do `db-test`)                                                                                                  |
 | Testes do web                 | `corepack pnpm --filter web test`                                                                                                                         |
+| Testes do app                 | `corepack pnpm --filter mobile test`                                                                                                                      |
+| Gerar o `.apk` do app         | `corepack pnpm mobile:apk` (Docker aberto; sai em `apps/mobile/dist/gamebug.apk`)                                                                         |
+| App em desenvolvimento        | `corepack pnpm --filter mobile start` (emulador ligado)                                                                                                   |
 | Testes (todos)                | `corepack pnpm test`                                                                                                                                      |
 | Exportar / conferir o OpenAPI | `corepack pnpm --filter api openapi:export` · `corepack pnpm --filter api openapi:check`                                                                  |
 | Criar migração                | `DATABASE_URL=postgresql://gamebug:gamebug@127.0.0.1:5433/gamebug_test corepack pnpm --filter api exec prisma migrate dev --name <nome>`                  |

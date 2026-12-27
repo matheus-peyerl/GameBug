@@ -39,6 +39,7 @@ const ROW_EXAMPLE: AdminSessionRow = {
   ultimo_acesso: "2026-03-10T12:20:00.000Z",
   seed: "cat-0005",
   bugs: 5,
+  plataforma: "web",
   status: "encerrada",
   motivo: "inatividade",
 };
@@ -58,6 +59,7 @@ const DETAIL_EXAMPLE: AdminSessionDetail = {
         "O campo total da listagem vem com 1 a menos (mínimo 0), e total_paginas é calculado do total errado.",
       sintoma: "Catálogo: total de jogos da listagem incorreto",
       frontend: false,
+      plataforma: "ambos",
       area_exercitada: true,
     },
   ],

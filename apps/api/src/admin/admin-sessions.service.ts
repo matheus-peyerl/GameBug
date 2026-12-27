@@ -9,10 +9,11 @@ import {
   type AdminUserKind,
   addDays,
   MSG_ADMIN_SESSAO_NAO_ENCONTRADA,
+  type SessionPlatform,
 } from "@gamebug/shared";
 import type { Prisma, TestSession } from "@prisma/client";
 import { AUTH_BUG_DOMAIN } from "../bugs/active";
-import { CATALOG } from "../bugs/catalog";
+import { CATALOG, platformOf } from "../bugs/catalog";
 import { ProblemException } from "../common/problem-details.filter";
 import { REAL_NOW, type RealNow } from "../common/real-now";
 import { ENV } from "../config/env.module";
@@ -105,6 +106,7 @@ export class AdminSessionsService {
         descricao: def?.description ?? "",
         sintoma: def?.symptom ?? "",
         frontend: def?.frontend ?? false,
+        plataforma: def ? platformOf(def) : "ambos",
         area_exercitada: def !== undefined && exercitadas.has(def.area),
       };
     };
@@ -148,6 +150,8 @@ export class AdminSessionsService {
       ultimo_acesso: s.lastSeenAt.toISOString(),
       seed: s.seed,
       bugs: s.activeBugs.length,
+      // O CHECK da migração só deixa gravar estes dois valores.
+      plataforma: s.platform as SessionPlatform,
       ...sessionStatus(s, this.env, agora),
     };
   }

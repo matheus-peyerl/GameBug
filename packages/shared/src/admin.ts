@@ -191,6 +191,9 @@ export const adminSessionsQuerySchema = z
   });
 export type AdminSessionsQuery = z.infer<typeof adminSessionsQuerySchema>;
 
+/** Onde o bug aparece: os de servidor valem nos dois; os de interface, no site ou no app. */
+export const adminBugPlatformSchema = z.enum(["web", "mobile", "ambos"]);
+
 /** Uma linha da lista de sessões. Horários em hora real. */
 export const adminSessionRowSchema = z.object({
   id: z.string().uuid(),
@@ -200,6 +203,8 @@ export const adminSessionRowSchema = z.object({
   seed: z.string().nullable(),
   /** Quantidade de bugs da sessão. */
   bugs: z.number().int(),
+  /** De onde veio o login: `web` (site ou API direta) ou `mobile` (app Android). */
+  plataforma: z.enum(["web", "mobile"]),
   /** Pelas regras corretas da Etapa 1 (revogação, inatividade e duração máxima), sem olhar bugs. */
   status: z.enum(["ativa", "encerrada"]),
   /** O motivo gravado da revogação ou o calculado (`inatividade`, `duracao_maxima`); null se ativa. */
@@ -225,6 +230,7 @@ export const adminSessionBugSchema = z.object({
   descricao: z.string(),
   sintoma: z.string(),
   frontend: z.boolean(),
+  plataforma: adminBugPlatformSchema,
   /** A sessão fez alguma requisição da área deste bug. */
   area_exercitada: z.boolean(),
 });
@@ -301,6 +307,7 @@ export const adminBugSchema = z.object({
   descricao: z.string(),
   sintoma: z.string(),
   frontend: z.boolean(),
+  plataforma: adminBugPlatformSchema,
   escopo: z.enum(["sessao", "conta"]),
   /** Pacotes que contêm o bug: os fixos (na ordem dos pacotes), depois os próprios (por nome). */
   pacotes: z.array(z.string()),
@@ -347,13 +354,14 @@ export const adminChaosSchema = z.object({
 });
 export type AdminChaos = z.infer<typeof adminChaosSchema>;
 
-/** Resposta de `GET /api/admin/screens`: as telas do site e a classe de localizadores de cada uma. */
+/** Resposta de `GET /api/admin/screens`: as telas do site e do app, e a classe de localizadores de cada uma. */
 export const adminScreensSchema = z.object({
   telas: z.array(
     z.object({
-      /** Rota do site (ou um pedaço comum, como `cabecalho`). */
+      /** Rota do site ou do app (ou um pedaço comum, como `cabecalho`). */
       rota: z.string(),
       classificacao: z.enum(["com_testid", "sem_nada"]),
+      plataforma: z.enum(["web", "mobile"]),
     }),
   ),
 });

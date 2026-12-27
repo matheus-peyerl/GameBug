@@ -24,6 +24,7 @@ Este módulo guarda o **catálogo de bugs plantados** do GameBug, os **pacotes**
    - `symptom`: frase pública e **única** (ex.: "Carrinho: valor total incorreto");
    - `scope`: `"sessao"` (ativado pelo login; entra no sorteio do `chaos_user`) ou `"conta"` (fluxos sem login, ativado pelo perfil da conta; fora do sorteio);
    - `frontend: true` se a variação acontece no navegador, com `presentationId`: 16 hexadecimais **aleatórios** (`openssl rand -hex 8`), sem relação com o código.
+   - `platform` (só com `frontend: true`): `"web"` (padrão), `"mobile"` (app Android) ou `"ambos"`. Bug de servidor vale sempre nos dois, porque o app usa a mesma API.
 3. **Registre** a definição na lista de `definitions/index.ts`. O `CATALOG` rejeita código ou sintoma duplicado.
 4. **Use** o bug só via `isActive(sessãoOuConta, "CODIGO", env)` de `active.ts` (acrescente o código em `BugCode`), no ponto exato do desvio. No frontend, o site só conhece o `presentationId` (em `apps/web/src/presentation/ids.ts`, com nome neutro) e compara `sha256(nonce:presentationId)` com os tokens de `/api/session/flags`; nunca escreva o código nem o sintoma do bug no bundle.
    Para comportamento intermitente, use `roll(seed, chave, contador)`, nunca `Math.random`.
@@ -216,6 +217,15 @@ As seeds de `CHAOS_SEEDS` (em `definitions/catalog.ts`) sorteiam cada bug abaixo
 | `CAT_FILTRO_PRECO_EXCLUSIVO` | `cat-0005` |
 | `CAT_ORDEM_NOTA_DESEMPATE`   | `cat-0002` |
 | `CAT_TOTAL_ERRADO`           | `cat-0005` |
+
+## App Android
+
+O app (`apps/mobile`) usa a mesma API: todo bug de servidor aparece nele. Os bugs de interface do site **não** aparecem no app. A coluna "Plataforma" do admin mostra onde cada bug vale, e a sessão diz se o login veio do site/API ou do app.
+
+A classificação de identificadores das telas do app está em `MOBILE_LOCATOR_POLICY` (`packages/shared/src/locator-policy.ts`) e na tela **Telas** do admin.
+
+- `AUTH_AVISO_EXPIRACAO_SEM_ANUNCIO` continua só do site: no app, o aviso de sessão expirada é sempre anunciado.
+- Ainda não há bug exclusivo do app; eles começam na Etapa 11.2. Antes disso, é preciso decidir o sorteio do `chaos_user` (bugs novos mudam o resultado de todas as seeds) e o limite de 32 tokens de `/api/session/flags` (hoje são 26 bugs de interface). As recomendações estão no fim do plano da Etapa 11.1.
 
 ## Painel admin
 

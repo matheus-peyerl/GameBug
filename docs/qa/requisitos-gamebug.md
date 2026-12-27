@@ -315,6 +315,24 @@ Detalhe em `/docs/09-notificacoes-e-incidentes`. Os incidentes são falhas simul
 | RF-NOT-13 | Queda de conexão: “Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.” com “Tentar de novo”. No checkout, tentar de novo mostra o pedido já criado, sem duplicar nem cobrar de novo; nas outras ações, não repete o que já foi gravado.                                                                                         | Incidente `queda_conexao` e “Pagar”; `/pedidos`        |
 | RF-NOT-14 | Renovações e fim do teste grátis esperam o fim do incidente e depois acontecem com as datas originais.                                                                                                                                                                                                                                                     | Histórico em `/assinatura` depois do incidente         |
 
+## App Android (RF-APP)
+
+O app usa a mesma API do site. Os requisitos das outras seções valem também nele, nas áreas que ele já tem: autenticação, cadastro, recuperação de senha e caixa de e-mail.
+
+| ID        | O que esperar                                                                                                                                                       | Onde conferir                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| RF-APP-01 | Na primeira abertura, a tela “Servidor” vem com `http://10.0.2.2:8180`. “Continuar” guarda o endereço; nas próximas vezes o app abre direto.                        | App recém-instalado                               |
+| RF-APP-02 | “Testar conexão” responde em até 10 s: “Conexão funcionando.” ou uma mensagem de erro. Endereço inválido: “Informe um endereço válido, como http://10.0.2.2:8180.”. | Tela “Servidor”, com o GameBug ligado e desligado |
+| RF-APP-03 | Fechar e abrir o app mantém o login enquanto a sessão valer.                                                                                                        | App; `GET /api/auth/me`                           |
+| RF-APP-04 | Sem conexão na abertura, o app avisa, oferece “Tentar de novo” e não perde a sessão.                                                                                | Modo avião                                        |
+| RF-APP-05 | Token de acesso vencido: o app renova sozinho e a ação continua. Sessão encerrada: login com “Sua sessão expirou. Entre novamente.”.                                | App; relógio do login                             |
+| RF-APP-06 | “Sair” encerra a sessão no servidor e apaga a do aparelho, mesmo sem conexão.                                                                                       | Aba “Conta”                                       |
+| RF-APP-07 | Guardar outro servidor volta ao login e apaga a sessão do anterior.                                                                                                 | Tela “Servidor”                                   |
+| RF-APP-08 | Depois do cadastro, a confirmação abre com o e-mail preenchido; os links da caixa de e-mail abrem dentro do app.                                                    | “Criar conta”; “Caixa de e-mail”                  |
+| RF-APP-09 | Voltar: em Início sai do app, em Conta vai para Início, nas outras telas volta à anterior; depois de entrar, não retorna ao login.                                  | Botão Voltar do Android                           |
+| RF-APP-10 | Com `X-GameBug-Client: mobile`, login e renovação devolvem `refresh_token` no corpo, sem cookies; renovação só com cookie: 401.                                     | `POST /api/auth/login` e `/refresh`               |
+| RF-APP-11 | Todo campo e botão tem nome acessível, e os erros são anunciados.                                                                                                   | TalkBack; Appium Inspector                        |
+
 ## Requisitos não funcionais (RNF)
 
 | ID     | O que esperar                                                                                                                                                                                             | Onde conferir                                                       |

@@ -1,5 +1,11 @@
 import type { INestApplication } from "@nestjs/common";
-import { type AdminSchema, type AdminScreens, LOCATOR_POLICY, MSG_ADMIN_LOGIN } from "@gamebug/shared";
+import {
+  type AdminSchema,
+  type AdminScreens,
+  LOCATOR_POLICY,
+  MOBILE_LOCATOR_POLICY,
+  MSG_ADMIN_LOGIN,
+} from "@gamebug/shared";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import request from "supertest";
@@ -31,9 +37,21 @@ describe("admin: telas e esquema do banco", () => {
     const r = await get("/screens");
     expect(r.status).toBe(200);
     const body = r.body as AdminScreens;
-    expect(body.telas).toEqual(
-      Object.entries(LOCATOR_POLICY).map(([rota, classificacao]) => ({ rota, classificacao })),
-    );
+    const linhas = (policy: object, plataforma: string) =>
+      Object.entries(policy).map(([rota, classificacao]) => ({
+        rota,
+        classificacao: classificacao as string,
+        plataforma,
+      }));
+    expect(body.telas).toEqual([
+      ...linhas(LOCATOR_POLICY, "web"),
+      ...linhas(MOBILE_LOCATOR_POLICY, "mobile"),
+    ]);
+    expect(body.telas).toContainEqual({
+      rota: "servidor",
+      classificacao: "com_testid",
+      plataforma: "mobile",
+    });
     expect(body.telas.find((t) => t.rota === "/checkout")?.classificacao).toBe("sem_nada");
     expect(body.telas.some((t) => t.rota.startsWith("/admin"))).toBe(false);
   });

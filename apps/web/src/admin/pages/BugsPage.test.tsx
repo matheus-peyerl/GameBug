@@ -26,6 +26,7 @@ function catalogo() {
       descricao: `descrição ${area} ${i + 1}`,
       sintoma: `sintoma ${area} ${i + 1}`,
       frontend: area === "catalogo" && i < 3,
+      plataforma: area === "catalogo" && i < 3 ? "web" : "ambos",
       escopo: area === "autenticacao" && i < 2 ? "conta" : "sessao",
       pacotes: i === 0 ? ["pacote_x"] : [],
     })),
@@ -70,6 +71,8 @@ describe("admin: catálogo de bugs", () => {
     const tabela = screen.getByTestId("admin-bugs-tabela");
     expect(within(tabela).getByRole("columnheader", { name: "Pacotes" })).toBeInTheDocument();
     expect(within(tabela).getAllByText("pacote_x").length).toBeGreaterThan(0);
+    expect(within(tabela).getByRole("columnheader", { name: "Plataforma" })).toBeInTheDocument();
+    expect(within(tabela).getAllByRole("cell", { name: "Site/API" })).toHaveLength(3);
   });
 
   test("filtrar por área checkout", async () => {

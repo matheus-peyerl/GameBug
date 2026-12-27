@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { HttpStatus, Inject, Injectable } from "@nestjs/common";
-import type { LoginResponse, MeResponse } from "@gamebug/shared";
+import type { LoginResponse, MeResponse, SessionPlatform } from "@gamebug/shared";
 import type { TestSession } from "@prisma/client";
 import { AccountsService } from "../accounts/accounts.service";
 import { isActive } from "../bugs/active";
@@ -46,7 +46,12 @@ export class AuthService {
     private readonly customUsers: CustomUsersService,
   ) {}
 
-  async login(usuario: string, senha: string, seed?: string): Promise<IssuedTokens> {
+  async login(
+    usuario: string,
+    senha: string,
+    seed?: string,
+    platform: SessionPlatform = "web",
+  ): Promise<IssuedTokens> {
     const invalido = () => new ProblemException(HttpStatus.UNAUTHORIZED, CREDENCIAL_INVALIDA);
     let session: TestSession;
     if (usuario.includes("@")) {
@@ -60,18 +65,18 @@ export class AuthService {
           data: { passwordHash: await hashPassword(senha) },
         });
       }
-      session = await this.sessions.createForAccount(account);
+      session = await this.sessions.createForAccount(account, platform);
     } else {
       // Usuários de teste: nome exato (Object.hasOwn barra "constructor" e afins) e a senha comum.
       const senhaComum = sameText(senha, this.env.TEST_USERS_PASSWORD);
       if (Object.hasOwn(PROFILES, usuario)) {
         if (!senhaComum) throw invalido();
-        session = await this.sessions.create(usuario, seed);
+        session = await this.sessions.create(usuario, seed, platform);
       } else {
         // Usuário próprio (criado no admin): os bugs atuais do pacote dele; a seed é ignorada.
         const bugs = await this.customUsers.loginBugs(usuario);
         if (!bugs || !senhaComum) throw invalido();
-        session = await this.sessions.createForCustomUser(usuario, bugs);
+        session = await this.sessions.createForCustomUser(usuario, bugs, platform);
       }
     }
     return this.issue(session, await this.refreshTokens.issue(session.id));

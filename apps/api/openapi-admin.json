@@ -41,6 +41,14 @@
                   },
                   "type": "array"
                 },
+                "plataforma": {
+                  "enum": [
+                    "web",
+                    "mobile",
+                    "ambos"
+                  ],
+                  "type": "string"
+                },
                 "severidade": {
                   "enum": [
                     "baixa",
@@ -77,6 +85,7 @@
                 "descricao",
                 "sintoma",
                 "frontend",
+                "plataforma",
                 "escopo",
                 "pacotes"
               ],
@@ -173,6 +182,14 @@
                   },
                   "type": "array"
                 },
+                "plataforma": {
+                  "enum": [
+                    "web",
+                    "mobile",
+                    "ambos"
+                  ],
+                  "type": "string"
+                },
                 "severidade": {
                   "enum": [
                     "baixa",
@@ -209,6 +226,7 @@
                 "descricao",
                 "sintoma",
                 "frontend",
+                "plataforma",
                 "escopo",
                 "pacotes"
               ],
@@ -587,13 +605,21 @@
                   ],
                   "type": "string"
                 },
+                "plataforma": {
+                  "enum": [
+                    "web",
+                    "mobile"
+                  ],
+                  "type": "string"
+                },
                 "rota": {
                   "type": "string"
                 }
               },
               "required": [
                 "rota",
-                "classificacao"
+                "classificacao",
+                "plataforma"
               ],
               "type": "object"
             },
@@ -647,6 +673,14 @@
                 "frontend": {
                   "type": "boolean"
                 },
+                "plataforma": {
+                  "enum": [
+                    "web",
+                    "mobile",
+                    "ambos"
+                  ],
+                  "type": "string"
+                },
                 "severidade": {
                   "type": "string"
                 },
@@ -665,6 +699,7 @@
                 "descricao",
                 "sintoma",
                 "frontend",
+                "plataforma",
                 "area_exercitada"
               ],
               "type": "object"
@@ -689,6 +724,14 @@
                 "frontend": {
                   "type": "boolean"
                 },
+                "plataforma": {
+                  "enum": [
+                    "web",
+                    "mobile",
+                    "ambos"
+                  ],
+                  "type": "string"
+                },
                 "severidade": {
                   "type": "string"
                 },
@@ -707,6 +750,7 @@
                 "descricao",
                 "sintoma",
                 "frontend",
+                "plataforma",
                 "area_exercitada"
               ],
               "type": "object"
@@ -801,6 +845,13 @@
             "nullable": true,
             "type": "string"
           },
+          "plataforma": {
+            "enum": [
+              "web",
+              "mobile"
+            ],
+            "type": "string"
+          },
           "reproduzir": {
             "type": "string"
           },
@@ -841,6 +892,7 @@
           "ultimo_acesso",
           "seed",
           "bugs",
+          "plataforma",
           "status",
           "motivo",
           "tipo_usuario",
@@ -875,6 +927,13 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "plataforma": {
+                  "enum": [
+                    "web",
+                    "mobile"
+                  ],
+                  "type": "string"
+                },
                 "seed": {
                   "nullable": true,
                   "type": "string"
@@ -901,6 +960,7 @@
                 "ultimo_acesso",
                 "seed",
                 "bugs",
+                "plataforma",
                 "status",
                 "motivo"
               ],
@@ -1121,6 +1181,7 @@
                       "escopo": "sessao",
                       "frontend": false,
                       "pacotes": [],
+                      "plataforma": "ambos",
                       "severidade": "media",
                       "sintoma": "Catálogo: total de jogos da listagem incorreto",
                       "tipo": "api"
@@ -1204,6 +1265,7 @@
                       "escopo": "sessao",
                       "frontend": false,
                       "pacotes": [],
+                      "plataforma": "ambos",
                       "severidade": "media",
                       "sintoma": "Catálogo: total de jogos da listagem incorreto",
                       "tipo": "api"
@@ -2002,7 +2064,7 @@
     },
     "/api/admin/screens": {
       "get": {
-        "description": "A política de localizadores do site: cada tela tem `data-testid` (`com_testid`) ou nenhum (`sem_nada`, só roles, labels e textos). As telas do admin ficam fora: todas têm `data-testid`.",
+        "description": "A política de localizadores do site e do app Android (`plataforma`): cada tela tem `data-testid` (`com_testid`) ou nenhum (`sem_nada`, só roles, labels e textos). As telas do admin ficam fora: todas têm `data-testid`.",
         "operationId": "AdminMetaController_screens",
         "parameters": [],
         "responses": {
@@ -2013,10 +2075,12 @@
                   "telas": [
                     {
                       "classificacao": "com_testid",
+                      "plataforma": "web",
                       "rota": "/login"
                     },
                     {
                       "classificacao": "sem_nada",
+                      "plataforma": "web",
                       "rota": "/checkout"
                     }
                   ]
@@ -2118,6 +2182,7 @@
                       "id": "6f1c2a9e-3b7d-4e21-9a55-0c8d1e2f3a4b",
                       "inicio": "2026-03-10T12:00:00.000Z",
                       "motivo": "inatividade",
+                      "plataforma": "web",
                       "seed": "cat-0005",
                       "status": "encerrada",
                       "ultimo_acesso": "2026-03-10T12:20:00.000Z",
@@ -2225,6 +2290,7 @@
                       "codigo": "CAT_TOTAL_ERRADO",
                       "descricao": "O campo total da listagem vem com 1 a menos (mínimo 0), e total_paginas é calculado do total errado.",
                       "frontend": false,
+                      "plataforma": "ambos",
                       "severidade": "media",
                       "sintoma": "Catálogo: total de jogos da listagem incorreto",
                       "tipo": "api"
@@ -2255,6 +2321,7 @@
                   ],
                   "inicio": "2026-03-10T12:00:00.000Z",
                   "motivo": "inatividade",
+                  "plataforma": "web",
                   "reproduzir": "Entre como `chaos_user` com a seed `cat-0005`.",
                   "seed": "cat-0005",
                   "status": "encerrada",

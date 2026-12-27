@@ -66,6 +66,21 @@ web:test:
         - apps/api/src/bugs/**/*
         - pnpm-lock.yaml
 
+mobile:test:
+  stage: test
+  script:
+    - pnpm --filter @gamebug/shared build
+    - pnpm --filter mobile test
+    # O app também não pode conter códigos nem sintomas de bug.
+    - pnpm --filter mobile check:bundle
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - changes:
+        - apps/mobile/**/*
+        - packages/shared/**/*
+        - apps/api/src/bugs/**/*
+        - pnpm-lock.yaml
+
 build:
   stage: build
   image: docker:27
@@ -84,4 +99,26 @@ build:
         - apps/**/*
         - packages/**/*
         - docs/produto/**/*
+        - pnpm-lock.yaml
+
+mobile:apk:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script: []
+  cache: []
+  script:
+    - docker build -f apps/mobile/Dockerfile --target apk --output apps/mobile/dist .
+  artifacts:
+    paths:
+      - apps/mobile/dist/gamebug.apk
+    expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - changes:
+        - apps/mobile/**/*
+        - packages/shared/**/*
         - pnpm-lock.yaml

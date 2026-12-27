@@ -71,6 +71,15 @@ Esta página define como criar uma conta, confirmar o e-mail e recuperar a senha
 
 - Os prazos dos códigos (24 horas para confirmação, 15 minutos para recuperação) seguem o **relógio da conta**. Ele pode ser avançado para testar a expiração sem esperar: veja o [Guia de teste](/docs/90-guia-de-teste).
 
+## No app
+
+As regras e as mensagens são as mesmas. Muda o seguinte:
+
+- Depois do cadastro, o app abre a confirmação com o e-mail já preenchido.
+- O link de confirmação ou de redefinição, aberto pela [Caixa de e-mail](/docs/03-caixa-de-email) do app, abre a tela correspondente dentro do próprio app. O link de confirmação confirma a conta sozinho.
+- Confirmar leva ao login com **"Conta confirmada. Entre com seu e-mail e senha."**. Se já houver alguém logado no app, a mensagem aparece na própria tela de confirmação.
+- O campo do código abre o teclado numérico.
+
 ## Critérios de aceite
 
 - **Dado** um cadastro válido, **quando** ele é enviado, **então** a conta fica pendente e o e-mail de confirmação chega com código e link.
@@ -81,3 +90,5 @@ Esta página define como criar uma conta, confirmar o e-mail e recuperar a senha
 - **Dado** um pedido de recuperação, **quando** o código é usado em até 15 minutos com uma senha válida, **então** a senha muda e as sessões antigas são encerradas.
 - **Dado** um código de recuperação com mais de 15 minutos, **quando** ele é usado, **então** a resposta é 422.
 - **Dado** um e-mail sem conta, **quando** a recuperação é pedida, **então** a resposta é 202 com a mesma mensagem e nenhum e-mail é enviado.
+- **Dado** um cadastro feito no app, **quando** ele termina, **então** a confirmação abre com o e-mail preenchido.
+- **Dado** o link de confirmação na caixa de e-mail do app, **quando** ele é tocado, **então** a conta é confirmada dentro do app.

@@ -39,6 +39,31 @@ Todos os usuários de teste usam a senha `gamebug123`. O `qa_user` é a referên
 | Área do usuário                                         | http://localhost:8180/perfil (regras em [Área do usuário](docs/produto/08-area-do-usuario.md))       |
 | Catálogo de jogos                                       | http://localhost:8180/jogos (regras em [Catálogo](docs/produto/04-catalogo.md))                      |
 
+## App Android
+
+O GameBug também tem um app Android, em `apps/mobile`, que usa a mesma API: é o alvo para treinar automação mobile. Como usar nos testes: [Guia de teste](docs/produto/90-guia-de-teste.md).
+
+| O quê                                                                              | Para quê                                                                  | Necessário para     |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------- |
+| Docker                                                                             | Gerar o `.apk` dentro de um container (sem instalar Java nem Android SDK) | Gerar o `.apk`      |
+| Node 22.13+ com Corepack                                                           | Rodar o workspace e o Expo                                                | Desenvolver o app   |
+| [Android Studio](https://developer.android.com/studio) (com SDK, `adb` e Emulator) | Rodar o emulador e instalar o `.apk`                                      | Usar e testar o app |
+| Virtualização ativada na BIOS (Intel VT-x ou AMD-V)                                | Emulador com velocidade aceitável                                         | Usar o emulador     |
+
+Para preparar o emulador:
+
+1. Instale o Android Studio com a opção **Standard**. Não é preciso criar um projeto.
+2. Em **More Actions > Virtual Device Manager**, crie um aparelho (ex.: Pixel 7) com Android 13 (API 33) ou mais, imagem `x86_64`.
+3. Ligue o aparelho e confira com `adb devices`. No Windows, o `adb` fica em `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
+
+Para gerar e instalar o app:
+
+1. Com o Docker aberto, rode `corepack pnpm mobile:apk`. A primeira vez baixa o Android SDK para dentro da imagem e demora; as seguintes usam o cache.
+2. Com o emulador ligado, rode `adb install -r apps/mobile/dist/gamebug.apk` (ou arraste o arquivo para a janela do emulador).
+3. Suba o GameBug (`docker compose up -d`), abra o app e mantenha o endereço `http://10.0.2.2:8180`, que é o seu computador visto de dentro do emulador.
+
+O `.apk` é assinado com a chave pública de debug do Expo: serve para treino, não para publicar em loja.
+
 ## Painel admin
 
 O painel do dono do site, fora do treino: mostra o gabarito de cada sessão. Não use durante um treino.

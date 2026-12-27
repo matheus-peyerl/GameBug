@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import { seedSchema } from "@gamebug/shared";
+import { seedSchema, type SessionPlatform } from "@gamebug/shared";
 import type { Account, Prisma, SessionEvent, TestSession } from "@prisma/client";
 import { BUG_CATALOG, BUG_PACKS, type BugPacks } from "../bugs/bugs.module";
 import { BugCatalog } from "../bugs/catalog";
@@ -48,7 +48,7 @@ export class SessionsService {
    * A seed só vale para o chaos e o incident (nos outros perfis é ignorada); nesses dois ela também
    * sorteia a agenda de incidentes de surpresa, gravada junto com a sessão.
    */
-  async create(username: string, seed?: string): Promise<TestSession> {
+  async create(username: string, seed?: string, platform: SessionPlatform = "web"): Promise<TestSession> {
     // Object.hasOwn: "constructor", "__proto__" etc. não podem passar por perfil.
     if (!Object.hasOwn(PROFILES, username)) throw new UnknownProfileError(username);
     const profile = PROFILES[username]!;
@@ -81,6 +81,7 @@ export class SessionsService {
         username,
         seed: sessionSeed,
         activeBugs,
+        platform,
         nonce: randomBytes(8).toString("hex"),
         lastSeenAt: new Date(),
         events: { create: loginAreaEvent() },
@@ -95,7 +96,7 @@ export class SessionsService {
    * Sessão de uma conta do cadastro. Contas sem bugs ficam sem bugs; contas do domínio de bugs
    * (gabarito da conta não vazio) recebem também o pacote auth nas sessões.
    */
-  createForAccount(account: Account): Promise<TestSession> {
+  createForAccount(account: Account, platform: SessionPlatform = "web"): Promise<TestSession> {
     const activeBugs =
       this.env.BUGS_ENABLED && account.activeBugs.length > 0 ? [...this.packs.auth].sort() : [];
     return this.prisma.testSession.create({
@@ -104,6 +105,7 @@ export class SessionsService {
         accountId: account.id,
         seed: null,
         activeBugs,
+        platform,
         nonce: randomBytes(8).toString("hex"),
         lastSeenAt: new Date(),
         events: { create: loginAreaEvent() },
@@ -115,13 +117,18 @@ export class SessionsService {
    * Sessão de um usuário de teste próprio (criado no admin): os bugs atuais do pacote dele, sem seed (a seed
    * informada no login é ignorada, como nos usuários de pacote fixo) e sem incidentes de surpresa.
    */
-  createForCustomUser(username: string, bugs: readonly string[]): Promise<TestSession> {
+  createForCustomUser(
+    username: string,
+    bugs: readonly string[],
+    platform: SessionPlatform = "web",
+  ): Promise<TestSession> {
     const activeBugs = this.env.BUGS_ENABLED ? [...bugs].sort() : [];
     return this.prisma.testSession.create({
       data: {
         username,
         seed: null,
         activeBugs,
+        platform,
         nonce: randomBytes(8).toString("hex"),
         lastSeenAt: new Date(),
         events: { create: loginAreaEvent() },
