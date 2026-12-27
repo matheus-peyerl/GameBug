@@ -1,4 +1,5 @@
 import type { ExpoConfig } from "expo/config";
+import { AndroidConfig, withAndroidManifest } from "expo/config-plugins";
 
 const config: ExpoConfig = {
   name: "GameBug",
@@ -30,4 +31,10 @@ const config: ExpoConfig = {
   ],
 };
 
-export default config;
+// O Android liga o GWP-ASan (um verificador de memória) em cerca de 1% das aberturas. Ao percorrer a pilha do
+// Hermes, ele derruba o app: seria uma falha ao acaso, fora do catálogo de bugs.
+export default withAndroidManifest(config, (c) => {
+  const app = AndroidConfig.Manifest.getMainApplicationOrThrow(c.modResults);
+  Object.assign(app.$, { "android:gwpAsanMode": "never" });
+  return c;
+});
