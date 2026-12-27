@@ -41,6 +41,7 @@ describe("DocsPage", () => {
       "Missão 4, o que deve acontecer",
       "Não funcionou?",
       "O que comparar",
+      "Deu 409 ou 422?",
       "Missão 5, o que deve acontecer",
       "O que deve acontecer em cada um",
     ]);
@@ -67,7 +68,7 @@ describe("DocsPage", () => {
       paths: Record<string, Record<string, { summary: string }>>;
     };
     const citados = [...TUTORIAL.markdown.matchAll(/\*\*([^*]+)\*\* \(`([A-Z]+) (\/api\/[^`]+)`\)/g)];
-    expect(citados).toHaveLength(6);
+    expect(citados).toHaveLength(7);
     for (const [, nome, metodo, rota] of citados)
       expect(paths[rota!]?.[metodo!.toLowerCase()]?.summary, rota).toBe(nome);
   });

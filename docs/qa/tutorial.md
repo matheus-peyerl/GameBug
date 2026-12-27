@@ -22,7 +22,7 @@ O treino é sempre o mesmo:
 | Usuários com `bug` no nome | A loja com bugs numa área. O `checkout_bug_user`, por exemplo, na compra | Depois         |
 | `chaos_user` e seed        | Bugs sorteados. A seed é o número que repete o mesmo sorteio             | Depois         |
 | Relógio de teste           | Adianta os dias, para um aluguel vencer na hora                          | Na parte 4     |
-| Incidentes                 | Simulam queda, lentidão e manutenção                                     | Na parte 5     |
+| Incidentes                 | Simulam queda, lentidão e manutenção                                     | Na parte 6     |
 
 Pode mexer à vontade: jogos, pagamentos e dados são fictícios. Cada login começa do zero, com o carrinho vazio, então nada do que você fizer estraga o próximo teste.
 
@@ -211,7 +211,7 @@ O [Swagger](/api/docs) é uma página com a lista de todos os pedidos que o serv
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Achou um bug na tela                     | Envia o mesmo pedido e descobre se o erro é da tela ou do servidor. O reporte já sai com essa informação |
 | A tela ainda não ficou pronta            | Testa a API antes, sem esperar por ela                                                                   |
-| Precisa de dados para testar             | Cria tudo em segundos, sem clicar tela por tela                                                          |
+| Precisa de dados para testar             | Cria tudo em segundos, sem clicar tela por tela. Você vai fazer isso na parte 5                          |
 | A tela não deixa digitar um valor errado | Manda o valor errado direto e vê se o servidor também recusa                                             |
 | Vai automatizar                          | Consulta ali quais pedidos existem, o que enviar e o que esperar                                         |
 
@@ -299,9 +299,16 @@ O aluguel vence à meia-noite do dia que aparece em "Vence em". Por isso, vale t
 
 </details>
 
+## 5. Testes de API
+
+Testar a API é conversar direto com o servidor, sem passar pela tela. Para quem testa, isso ajuda de dois jeitos:
+
+- **Achar bugs:** conferir se a resposta do servidor está certa, e se a tela mostra o mesmo.
+- **Ganhar tempo:** deixar tudo pronto pela API, e usar a tela só para o que você quer testar.
+
 ### Compare a tela com a API
 
-Você já preparou um teste com o Swagger. Agora, teste a API com ele:
+Você já preparou um teste com o Swagger, na missão 4. Agora, confira a resposta da API:
 
 1. No Swagger, procure a parte **Aluguel** e clique em **Listar os aluguéis** (`GET /api/rentals`).
 2. Clique em **Try it out** e em **Execute**.
@@ -314,11 +321,45 @@ O `status` diz `expirado`, como na tela, e `dias_restantes` é 0. O `vence_em` p
 
 </details>
 
+### Ganhe tempo: prepare pela API, teste pela tela
+
+Teste de tela demora: entrar, procurar o jogo, abrir a página, comprar, ir ao carrinho... e só então testar o que você queria. Imagine **20 testes** do carrinho:
+
+| Como você prepara                        | Cada teste  | Os 20 testes           |
+| ---------------------------------------- | ----------- | ---------------------- |
+| Tudo pela tela                           | 1 minuto    | **20 minutos**         |
+| O preparo pela API, só o teste pela tela | 20 segundos | **menos de 7 minutos** |
+
+_Os tempos são um exemplo, mas a diferença é real, e cresce a cada teste novo._
+
+A ideia é separar o que você **está testando** do que é só **caminho até lá**. Se o teste é do cupom, colocar o jogo no carrinho é só caminho: um pedido à API resolve, e a tela já abre no ponto certo.
+
+Experimente, com o `qa_user`. O teste é: **o cupom BEMVINDO10 dá 10% de desconto?**
+
+1. No Swagger, procure a parte **Carrinho e Checkout**, clique em **Adicionar um jogo (compra ou aluguel)** (`POST /api/cart/items`) e em **Try it out**.
+2. Na caixa de texto, escreva `{ "jogo_id": 3 }` e clique em **Execute**. O status é **201**.
+3. Abra o [carrinho](/carrinho): o Vale dos Ecos já está lá, sem você ter passado pela loja.
+4. Agora sim, o teste: aplique o cupom e confira a conta.
+
+<details>
+<summary>Deu 409 ou 422?</summary>
+
+- **409:** o jogo já está no seu carrinho, ou já é seu. Se está no carrinho, siga para o passo 3.
+- **422:** o texto da caixa não ficou igual ao do passo 2. Apague tudo e escreva só aquilo.
+
+</details>
+
+Além de rápido, o teste fica mais **confiável**: se a busca de jogos quebrar, o teste do cupom continua funcionando, e só falha quando o problema é mesmo no cupom.
+
+> **Não pule a tela sempre.** Comprar pela tela também precisa ser testado, só que em testes próprios, e não repetido em cada um dos 20. O que você está testando, faça pela tela; o resto, pela API.
+
+Quando você automatizar, a ideia é a mesma: o teste faz o login e prepara os dados pela API, e abre a tela só na hora de conferir.
+
 ### Use o que aprendeu
 
 Entre com o `rental_bug_user`, que tem bugs de aluguel, e repita a missão 4. Compare as datas e o status com o que você viu no `qa_user`, na tela **e** no Swagger: às vezes o bug só aparece em um dos dois. Desta vez não há resposta aqui: a regra está na página [Aluguel](/docs/06-aluguel), e o que você achar vira um reporte.
 
-## 5. Derrube o site: os incidentes
+## 6. Derrube o site: os incidentes
 
 Todo site cai um dia. O que separa um site bom de um ruim é **o que ele faz quando isso acontece**: avisa a pessoa? Perde o carrinho? Volta sozinho?
 
