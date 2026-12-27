@@ -243,19 +243,21 @@ O tipo diz se o pedido só olha ou se muda alguma coisa:
 
 E toda resposta traz um número de três dígitos, o **status**. Não precisa decorar: olhe o **primeiro dígito**, que diz a família.
 
-| Família                         | Quer dizer                                                                      | De quem é o problema                                 |
-| ------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| **200** (200, 201, 204...)      | Deu certo                                                                       | De ninguém                                           |
-| **400** (400, 401, 404, 422...) | O servidor funcionou, mas **recusou** o pedido, porque algo nele não está certo | De quem enviou: dá para corrigir e tentar de novo    |
-| **500** (500, 503...)           | O servidor **falhou** ao atender                                                | Do servidor: quem está usando não tem o que corrigir |
+| Família                         | Quer dizer                                                                            | De quem é o problema                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **200** (200, 201, 204...)      | O pedido seguiu o **caminho esperado**: o `GET` trouxe o registro, o `POST` cadastrou | De ninguém                                           |
+| **400** (400, 401, 404, 422...) | O servidor funcionou, mas **recusou** o pedido, porque algo nele não está certo       | De quem enviou: dá para corrigir e tentar de novo    |
+| **500** (500, 503...)           | O servidor **falhou** ao atender                                                      | Do servidor: quem está usando não tem o que corrigir |
 
 Os outros dois dígitos dão o detalhe:
 
-- **200:** deu certo. **201:** deu certo e criou algo novo, como um pedido.
+- **200:** o servidor fez o que foi pedido, como trazer os seus aluguéis. **201:** cadastrou algo novo, como um pedido. **204:** fez, e não tem nada para mostrar, como ao encerrar um incidente.
 - **400:** o pedido foi escrito errado. **401:** você não está logado. **404:** não existe. **422:** um valor não é aceito, como uma data no passado.
 - **500:** erro inesperado. **503:** fora do ar por um tempo, como numa manutenção.
 
-**Qual número é o certo?** O que está no **contrato**, a lista de respostas que o próprio Swagger mostra em cada pedido. Se o contrato diz 201 e veio 200, é bug, mesmo que tenha dado certo.
+**Qual número é o certo?** O que está no **contrato**, a lista de respostas que o próprio Swagger mostra em cada pedido. Se o contrato diz 201 e veio 200, é bug, mesmo que o cadastro tenha sido feito.
+
+> **Um 200 não garante que está tudo certo.** Ele diz que o pedido seguiu o caminho esperado, mas os dados podem vir errados: o `GET` traz o registro com o preço trocado, por exemplo. Confira sempre o status **e** o conteúdo.
 
 > Um 400 nem sempre é bug. Se você tenta pagar com um cartão vencido, o certo é o servidor recusar. O bug seria ele aceitar.
 
