@@ -333,7 +333,7 @@ De novo com o `qa_user`, para ver o jeito certo.
 1. Compre o jogo [Vale dos Ecos](/jogos/vale-dos-ecos) e abra o carrinho.
 2. Em outra aba da mesma janela, abra o [Swagger](/api/docs). Em **Ferramentas de teste**, clique em **Dispara um incidente agora** (`POST /api/test/incident`) e em **Try it out**.
 3. Na caixa de texto, escreva `{ "tipo": "fora_do_ar", "segundos": 60 }` e clique em **Execute**. O status é **201**: o incidente foi criado, e você tem um minuto.
-4. Volte à aba do carrinho e clique em **Jogos**, no topo. **Não recarregue** a página.
+4. Volte à aba do carrinho e clique em **Jogos**, no topo.
 5. Observe até o site voltar, sem clicar em nada.
 6. Quando voltar, abra o carrinho.
 

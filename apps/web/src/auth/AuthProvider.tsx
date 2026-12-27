@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ApiError, apiFetch, apiPost, SESSION_EXPIRED_EVENT } from "@/api/client";
+import { ApiError, apiFetch, apiPost, SESSION_EXPIRED_EVENT, siteIndisponivel } from "@/api/client";
 import {
   clearFlags,
   expiryNotified,
@@ -77,6 +77,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       // Quem já estava logado só sai com um 401: sem resposta ou com 5xx, a sessão pode estar viva.
       if (statusRef.current === "logado" && !(e instanceof ApiError && e.status === 401)) return;
+      // Página aberta durante a queda: ainda não se sabe se há sessão. Fica carregando, e o aviso de fora do
+      // ar chama `recarregar` quando o servidor volta.
+      if (statusRef.current === "carregando" && siteIndisponivel(e)) return;
       setMe(null);
       setStatus("anonimo");
     }

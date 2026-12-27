@@ -151,6 +151,7 @@ Incidente na resposta: `id`, `tipo`, `origem` (`comando` ou `surpresa`), `aviso_
 - A página de baixo **não é desmontada**: formulário preenchido, carrinho e posição continuam.
 - A tela tenta de novo sozinha (`GET /api/auth/me`), no tempo do `Retry-After` (mínimo 2 s e máximo 10 s), até voltar.
 - Ao voltar, o aviso some, a tela recarrega os dados da página e aparece o toast "Conexão restabelecida.".
+- **Recarregar a página durante a queda** mostra o mesmo aviso, sem passar pelo login. Ao voltar, a pessoa continua logada, na mesma página.
 - Durante o aviso, o resto da tela fica inerte (`inert`), e o foco vai para o botão "Tentar de novo".
 
 ### Pagamento fora

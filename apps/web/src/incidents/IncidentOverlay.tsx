@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { retryAfterSeconds, UNAVAILABLE_EVENT, type UnavailableDetail } from "@/api/client";
+import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/pt-BR";
 import { RETRY_MANUAL, VIEW_DROP } from "@/presentation/ids";
@@ -32,6 +33,7 @@ interface IncidentOverlayProps {
 export function IncidentOverlay({ children, onBloqueio }: IncidentOverlayProps) {
   const client = useQueryClient();
   const { toast } = useToasts();
+  const { status, recarregar } = useAuth();
   const telaVazia = useVariant(VIEW_DROP);
   const manual = useVariant(RETRY_MANUAL);
   const [aviso, setAviso] = useState<Aviso | null>(null);
@@ -86,13 +88,15 @@ export function IncidentOverlay({ children, onBloqueio }: IncidentOverlayProps) 
     if (resposta && (resposta.status === 200 || resposta.status === 401)) {
       setAviso(null);
       setPrazo(null);
+      // Página aberta durante a queda: a sessão ainda não foi conferida.
+      if (status === "carregando") void recarregar?.();
       void client.invalidateQueries();
       toast({ titulo: t.incidentes.voltou });
       return;
     }
     // Ainda fora (503) ou sem resposta: recomeça a contagem, pelo novo Retry-After se houver.
     setPrazo(Date.now() + espera(resposta ? retryAfterSeconds(resposta) : 0));
-  }, [client, toast]);
+  }, [client, toast, status, recarregar]);
 
   const aberto = aviso !== null && !vazia;
 

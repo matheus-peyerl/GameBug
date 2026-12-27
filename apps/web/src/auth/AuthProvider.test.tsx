@@ -4,6 +4,9 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { SESSION_EXPIRED_EVENT } from "@/api/client";
 import { loadFlags, saveFlags } from "@/presentation/flags";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { IncidentOverlay } from "@/incidents/IncidentOverlay";
+import { ToastProvider } from "@/realtime/Toaster";
 import { mockApi } from "@/test/api";
 import { AuthProvider, useAuth } from "./AuthProvider";
 import { RequireAuth } from "./RequireAuth";
@@ -317,6 +320,70 @@ describe("AuthProvider", () => {
     await screen.findByRole("button", { name: "Sair" });
     await vi.waitFor(() => expect(loadFlags()).toEqual({ nonce: "n9", tokens: ["bbbbbbbbbbbbbbbb"] }));
     localStorage.clear();
+  });
+
+  describe.each(["fora_do_ar", "manutencao"])("abrir uma página protegida durante %s", (motivo) => {
+    const queda = {
+      status: 503,
+      body: { type: "about:blank", title: "Serviço indisponível", status: 503, detail: "Fora.", motivo },
+    };
+
+    function abrir() {
+      saveFlags({ nonce: "n", tokens: [] });
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={["/carrinho"]}>
+            <AuthProvider>
+              <ToastProvider>
+                <Onde />
+                <IncidentOverlay>
+                  <Routes>
+                    <Route
+                      path="/carrinho"
+                      element={
+                        <RequireAuth>
+                          <p>Meu carrinho</p>
+                        </RequireAuth>
+                      }
+                    />
+                    <Route path="/login" element={<p>Tela de login</p>} />
+                  </Routes>
+                </IncidentOverlay>
+              </ToastProvider>
+            </AuthProvider>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+    }
+
+    afterEach(() => localStorage.clear());
+
+    test("mostra o aviso sem ir ao login e, na volta, a pessoa segue logada na mesma página", async () => {
+      let fora = true;
+      mockApi({ "GET /auth/me": () => (fora ? queda : { status: 200, body: ME }) });
+      abrir();
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      expect(screen.queryByText("Tela de login")).not.toBeInTheDocument();
+      fora = false;
+      await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+      expect(await screen.findByText("Meu carrinho")).toBeInTheDocument();
+      expect(screen.getByTestId("onde")).toHaveTextContent(/^\/carrinho$/);
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    test("se a sessão venceu durante a queda, a volta leva ao login com o aviso de expirada", async () => {
+      let fora = true;
+      mockApi({
+        "GET /auth/me": () => (fora ? queda : { status: 401, body: {} }),
+        "POST /auth/refresh": { status: 401, body: {} },
+      });
+      abrir();
+      await screen.findByRole("alert");
+      fora = false;
+      await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+      expect(await screen.findByText("Tela de login")).toBeInTheDocument();
+      expect(screen.getByTestId("onde")).toHaveTextContent("/login?expirou=1&volta=%2Fcarrinho");
+    });
   });
 
   test("recarregar com erro de rede ou 5xx mantém a pessoa logada", async () => {
