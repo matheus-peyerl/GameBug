@@ -321,39 +321,73 @@ O `status` diz `expirado`, como na tela, e `dias_restantes` é 0. O `vence_em` p
 
 </details>
 
-### Ganhe tempo: prepare pela API, teste pela tela
+### Missão 5: o mesmo teste, em menos tempo
 
-Teste de tela demora: entrar, procurar o jogo, abrir a página, comprar, ir ao carrinho... e só então testar o que você queria. Imagine **20 testes** do carrinho:
+Teste de tela demora: entrar, procurar o jogo, abrir a página, comprar, ir ao carrinho... e só então testar o que você queria. Nesta missão, você faz o mesmo teste de dois jeitos e compara. Separe um cronômetro.
+
+O teste é: **o cupom BEMVINDO10 dá 10% de desconto?**
+
+**1ª rodada: tudo pela tela**
+
+1. Saia da conta e ligue o cronômetro.
+2. Entre com o `qa_user`, abra **Jogos**, procure o Vale dos Ecos, abra a página dele e clique em **Comprar**.
+3. Abra o carrinho, aplique o cupom e confira a conta.
+4. Pare o cronômetro e anote.
+
+Repare: só o passo 3 era o teste. O resto foi **caminho até lá**.
+
+**2ª rodada: o caminho pela API**
+
+1. Saia e entre de novo com o `qa_user`, para começar com o carrinho vazio.
+2. No Swagger, procure a parte **Carrinho e Checkout**, clique em **Adicionar um jogo (compra ou aluguel)** (`POST /api/cart/items`) e em **Try it out**.
+3. Na caixa de texto, deixe `{ "jogo_id": 3 }`, que é o Vale dos Ecos, e clique em **Execute**. O status é **201**.
+4. Ligue o cronômetro e abra o [carrinho](/carrinho): o jogo **já está lá**.
+5. Aplique o cupom, confira a conta e pare o cronômetro.
+
+Aqui você digitou o pedido à mão, e isso também leva tempo. Num teste automatizado, quem envia é o programa, em menos de um segundo. Por isso o cronômetro só começa no passo 4.
+
+**3ª rodada: mais testes, sem repetir o caminho**
+
+Continue no mesmo carrinho. Antes de cada teste, clique em **Remover** ao lado do cupom anterior, se houver um.
+
+| Teste                            | Prepare pela API                                                | Na tela, aplique | O que você espera? |
+| -------------------------------- | --------------------------------------------------------------- | ---------------- | ------------------ |
+| Compra abaixo do mínimo do cupom | Nada, o carrinho já serve                                       | `MENOS20`        | ?                  |
+| Compra acima do mínimo do cupom  | Mais um jogo: `{ "jogo_id": 5 }`. Depois, recarregue o carrinho | `MENOS20`        | ?                  |
+
+Decida o que espera **antes** de aplicar. A regra está em [Carrinho e compra](/docs/05-carrinho-e-compra).
+
+<details>
+<summary>Missão 5, o que deve acontecer</summary>
+
+- **BEMVINDO10, nas duas rodadas:** R$ 79,90 menos R$ 7,99, total de **R$ 71,91**. O resultado é o mesmo; só o caminho mudou.
+- **MENOS20 abaixo do mínimo:** recusado, porque R$ 79,90 é menos que R$ 100,00.
+- **MENOS20 acima do mínimo:** com a Cidadela Sombria, o subtotal é R$ 209,80. Com R$ 20,00 de desconto, o total é **R$ 189,80**.
+
+</details>
+
+<details>
+<summary>Deu 409 ou 422 no Swagger?</summary>
+
+- **409:** o jogo já está no carrinho. Pode seguir para o próximo passo.
+- **422:** o texto da caixa não ficou igual ao do passo. Apague tudo e escreva só aquilo.
+
+</details>
+
+### O que isso muda no seu dia
+
+Imagine **20 testes** parecidos com esses:
 
 | Como você prepara                        | Cada teste  | Os 20 testes           |
 | ---------------------------------------- | ----------- | ---------------------- |
 | Tudo pela tela                           | 1 minuto    | **20 minutos**         |
-| O preparo pela API, só o teste pela tela | 20 segundos | **menos de 7 minutos** |
+| O caminho pela API, só o teste pela tela | 20 segundos | **menos de 7 minutos** |
 
-_Os tempos são um exemplo, mas a diferença é real, e cresce a cada teste novo._
+_Os tempos são um exemplo: troque pelos que você anotou._
 
-A ideia é separar o que você **está testando** do que é só **caminho até lá**. Se o teste é do cupom, colocar o jogo no carrinho é só caminho: um pedido à API resolve, e a tela já abre no ponto certo.
-
-Experimente, com o `qa_user`. O teste é: **o cupom BEMVINDO10 dá 10% de desconto?**
-
-1. No Swagger, procure a parte **Carrinho e Checkout**, clique em **Adicionar um jogo (compra ou aluguel)** (`POST /api/cart/items`) e em **Try it out**.
-2. Na caixa de texto, escreva `{ "jogo_id": 3 }` e clique em **Execute**. O status é **201**.
-3. Abra o [carrinho](/carrinho): o Vale dos Ecos já está lá, sem você ter passado pela loja.
-4. Agora sim, o teste: aplique o cupom e confira a conta.
-
-<details>
-<summary>Deu 409 ou 422?</summary>
-
-- **409:** o jogo já está no seu carrinho, ou já é seu. Se está no carrinho, siga para o passo 3.
-- **422:** o texto da caixa não ficou igual ao do passo 2. Apague tudo e escreva só aquilo.
-
-</details>
-
-Além de rápido, o teste fica mais **confiável**: se a busca de jogos quebrar, o teste do cupom continua funcionando, e só falha quando o problema é mesmo no cupom.
+E isso é só uma parte do sistema. Além de rápido, o teste fica mais **confiável**: se a busca de jogos quebrar, o teste do cupom continua funcionando, e só falha quando o problema é mesmo no cupom.
 
 > **Não pule a tela sempre.** Comprar pela tela também precisa ser testado, só que em testes próprios, e não repetido em cada um dos 20. O que você está testando, faça pela tela; o resto, pela API.
-
-Quando você automatizar, a ideia é a mesma: o teste faz o login e prepara os dados pela API, e abre a tela só na hora de conferir.
 
 ### Use o que aprendeu
 
@@ -367,7 +401,7 @@ Para testar isso, você precisaria esperar o servidor cair. No GameBug, você de
 
 > A queda em si não é bug: foi você que pediu. O bug seria o site **reagir mal** a ela.
 
-### Missão 5: tire o site do ar
+### Missão 6: tire o site do ar
 
 De novo com o `qa_user`, para ver o jeito certo.
 
@@ -381,7 +415,7 @@ De novo com o `qa_user`, para ver o jeito certo.
 Enquanto espera, responda: a mensagem explica o que houve? Diz o que vai acontecer? E o seu carrinho, será que sobreviveu?
 
 <details>
-<summary>Missão 5, o que deve acontecer</summary>
+<summary>Missão 6, o que deve acontecer</summary>
 
 - Um aviso cobre a página: "O GameBug está fora do ar", com uma contagem para tentar de novo.
 - O site **volta sozinho**, com a mensagem "Conexão restabelecida.".
@@ -410,7 +444,7 @@ Um de cada vez, sempre com o carrinho aberto. Se aparecer **409**, ainda há um 
 
 ### Agora com bugs
 
-Entre com o `resilience_bug_user`, que tem bugs nessa área, e repita a missão 5 e os outros incidentes. Compare com o que você viu no `qa_user`: o aviso, a volta e o carrinho. De novo, sem resposta aqui. A regra está em [Notificações e incidentes](/docs/09-notificacoes-e-incidentes).
+Entre com o `resilience_bug_user`, que tem bugs nessa área, e repita a missão 6 e os outros incidentes. Compare com o que você viu no `qa_user`: o aviso, a volta e o carrinho. De novo, sem resposta aqui. A regra está em [Notificações e incidentes](/docs/09-notificacoes-e-incidentes).
 
 ## Agora é com você
 

@@ -41,8 +41,9 @@ describe("DocsPage", () => {
       "Missão 4, o que deve acontecer",
       "Não funcionou?",
       "O que comparar",
-      "Deu 409 ou 422?",
       "Missão 5, o que deve acontecer",
+      "Deu 409 ou 422 no Swagger?",
+      "Missão 6, o que deve acontecer",
       "O que deve acontecer em cada um",
     ]);
     for (const d of fechados) expect(d).not.toHaveAttribute("open");
