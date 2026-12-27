@@ -22,7 +22,7 @@ O treino é sempre o mesmo:
 | Usuários com `bug` no nome | A loja com bugs numa área. O `checkout_bug_user`, por exemplo, na compra | Depois         |
 | `chaos_user` e seed        | Bugs sorteados. A seed é o número que repete o mesmo sorteio             | Depois         |
 | Relógio de teste           | Adianta os dias, para um aluguel vencer na hora                          | Na parte 4     |
-| Incidentes                 | Simulam queda, lentidão e manutenção                                     | Depois         |
+| Incidentes                 | Simulam queda, lentidão e manutenção                                     | Na parte 5     |
 
 Pode mexer à vontade: jogos, pagamentos e dados são fictícios. Cada login começa do zero, com o carrinho vazio, então nada do que você fizer estraga o próximo teste.
 
@@ -297,6 +297,59 @@ O `status` diz `expirado`, como na tela, e `dias_restantes` é 0. O `vence_em` p
 ### Use o que aprendeu
 
 Entre com o `rental_bug_user`, que tem bugs de aluguel, e repita a missão 4. Compare as datas e o status com o que você viu no `qa_user`, na tela **e** no Swagger: às vezes o bug só aparece em um dos dois. Desta vez não há resposta aqui: a regra está na página [Aluguel](/docs/06-aluguel), e o que você achar vira um reporte.
+
+## 5. Derrube o site: os incidentes
+
+Todo site cai um dia. O que separa um site bom de um ruim é **o que ele faz quando isso acontece**: avisa a pessoa? Perde o carrinho? Volta sozinho?
+
+Para testar isso, você precisaria esperar o servidor cair. No GameBug, você derruba quando quiser, pelo Swagger. É um **incidente**, e só atinge o seu login.
+
+> A queda em si não é bug: foi você que pediu. O bug seria o site **reagir mal** a ela.
+
+### Missão 5: tire o site do ar
+
+De novo com o `qa_user`, para ver o jeito certo.
+
+1. Compre o jogo [Vale dos Ecos](/jogos/vale-dos-ecos) e abra o carrinho.
+2. Em outra aba da mesma janela, abra o [Swagger](/api/docs). Em **Ferramentas de teste**, clique em `POST /api/test/incident` e em **Try it out**.
+3. Na caixa de texto, escreva `{ "tipo": "fora_do_ar", "segundos": 60 }` e clique em **Execute**. O status é **201**: o incidente foi criado, e você tem um minuto.
+4. Volte à aba do carrinho e clique em **Jogos**, no topo. **Não recarregue** a página.
+5. Observe até o site voltar, sem clicar em nada.
+6. Quando voltar, abra o carrinho.
+
+Enquanto espera, responda: a mensagem explica o que houve? Diz o que vai acontecer? E o seu carrinho, será que sobreviveu?
+
+<details>
+<summary>Missão 5, o que deve acontecer</summary>
+
+- Um aviso cobre a página: "O GameBug está fora do ar", com uma contagem para tentar de novo.
+- O site **volta sozinho**, com a mensagem "Conexão restabelecida.".
+- O carrinho **continua com o Vale dos Ecos**.
+
+Se você usar o Swagger durante a queda, em `GET /api/cart`, a resposta é **503**: a família 500, um problema do servidor que quem está usando não tem como resolver.
+
+</details>
+
+### Teste os outros incidentes
+
+Um de cada vez, sempre com o carrinho aberto. Se aparecer **409**, ainda há um incidente em andamento: espere acabar, ou encerre com `DELETE /api/test/incident`.
+
+| O que escrever na caixa                                          | O que fazer no site                             | O que observar                                                        |
+| ---------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------- |
+| `{ "tipo": "lentidao", "atraso_ms": 7000, "segundos": 60 }`      | Aplicar o cupom `BEMVINDO10`                    | O botão mostra que está trabalhando? O site avisa que está demorando? |
+| `{ "tipo": "manutencao", "aviso_segundos": 30, "segundos": 20 }` | Esperar a contagem acabar e clicar em **Jogos** | O site avisa **antes** de parar? E depois, volta sozinho?             |
+
+<details>
+<summary>O que deve acontecer em cada um</summary>
+
+- **Lentidão:** o botão muda para "Aplicando...". Depois de 5 segundos aparece "Isso está demorando mais que o normal.", e no fim o cupom entra.
+- **Manutenção:** uma faixa no topo conta os segundos até começar, e chega um aviso no sino. Quando você clica em **Jogos** durante a manutenção, um aviso cobre a página; no fim, ele some sozinho.
+
+</details>
+
+### Agora com bugs
+
+Entre com o `resilience_bug_user`, que tem bugs nessa área, e repita a missão 5 e os outros incidentes. Compare com o que você viu no `qa_user`: o aviso, a volta e o carrinho. De novo, sem resposta aqui. A regra está em [Notificações e incidentes](/docs/09-notificacoes-e-incidentes).
 
 ## Agora é com você
 
