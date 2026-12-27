@@ -1,6 +1,7 @@
 // Preparação dos testes internos do app (os testes do produto ficam fora deste repositório).
 import type * as Crypto from "node:crypto";
 import type * as React from "react";
+import "react-native-gesture-handler/jestSetup";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual<object>("@react-native-async-storage/async-storage/jest/async-storage-mock"),

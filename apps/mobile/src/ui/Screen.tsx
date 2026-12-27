@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, Text } fr
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAction } from "@/lib/useAction";
 import { cores, espaco } from "./theme";
+import type { ScrollControl } from "./useScrollControl";
 
 interface Props {
   readonly titulo: string;
@@ -11,11 +12,20 @@ interface Props {
   readonly evitarTeclado?: boolean;
   /** Puxar a tela para baixo relê os dados; o indicador some quando a promessa termina. */
   readonly aoAtualizar?: () => Promise<unknown>;
+  /** Para um conteúdo que precisa rolar a tela. */
+  readonly rolagem?: ScrollControl;
   readonly children: ReactNode;
 }
 
 /** Tela com título, rolagem e espaço para o teclado (o conteúdo continua alcançável com ele aberto). */
-export function Screen({ titulo, tituloTestID, evitarTeclado = true, aoAtualizar, children }: Props) {
+export function Screen({
+  titulo,
+  tituloTestID,
+  evitarTeclado = true,
+  aoAtualizar,
+  rolagem,
+  children,
+}: Props) {
   const atualizacao = useAction(async () => {
     await aoAtualizar?.();
   });
@@ -25,6 +35,7 @@ export function Screen({ titulo, tituloTestID, evitarTeclado = true, aoAtualizar
         <ScrollView
           contentContainerStyle={estilos.conteudo}
           keyboardShouldPersistTaps="handled"
+          {...rolagem?.props}
           {...(aoAtualizar === undefined
             ? {}
             : {

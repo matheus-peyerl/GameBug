@@ -43,6 +43,12 @@ export default function Conta() {
         />
         <Button
           tipo="link"
+          rotulo={t.desejos.titulo}
+          testID="conta-desejos"
+          onPress={() => router.push("/lista-de-desejos")}
+        />
+        <Button
+          tipo="link"
           rotulo={t.pedidos.titulo}
           testID="conta-pedidos"
           onPress={() => router.navigate("/pedidos")}

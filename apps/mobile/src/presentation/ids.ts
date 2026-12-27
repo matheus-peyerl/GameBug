@@ -10,4 +10,8 @@ export const VARIANTES = {
   data: "7b1e94c0a5d2f836",
   dialogo: "c94d07e2b86f1a35",
   giroJogo: "2fa8635bd17ec409",
+  carrinhoVolta: "e19c40b7a25d83f6",
+  semRede: "83d6f1a94ce7205b",
+  permissao: "46b8e07d13fa9c52",
+  soltar: "d05f72c86b1ae394",
 } as const;

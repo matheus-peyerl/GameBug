@@ -4,6 +4,7 @@ import { mockApi } from "../../test/api";
 import { PEDIDO, UM } from "../../test/compra";
 import { ACESSO, assinatura, SEM_ASSINATURA } from "../../test/biblioteca";
 import { CATALOGO, DETALHE } from "../../test/jogos";
+import { desejos } from "../../test/desejos";
 import { PERFIL } from "../../test/perfil";
 import { abrir, EMAIL, limpar, LOGIN, ok } from "../../test/app";
 
@@ -53,6 +54,7 @@ describe("identificadores das telas do app", () => {
         ...CATALOGO,
         ...ACESSO,
         ...PERFIL,
+        "GET /wishlist": ok(desejos(1, 2)),
         "POST /library/3/play": ok({ jogo: DETALHE.slug, iniciado_em: "2026-01-10T12:05:00.000Z" }),
         ...SEM_ASSINATURA,
         "GET /subscription": ok(assinatura()),

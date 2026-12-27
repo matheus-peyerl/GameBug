@@ -20,6 +20,7 @@ import { Price } from "@/ui/Price";
 import { Screen } from "@/ui/Screen";
 import { Stars } from "@/ui/Stars";
 import { Dado, Texto } from "@/ui/Texto";
+import { WishlistButton } from "@/wishlist/WishlistButton";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -73,6 +74,7 @@ export default function Jogo() {
       {dias > 0 && <Texto fraco>{t.detalhe.terminaEm(dias)}</Texto>}
       {data.incluso_na_assinatura && <Texto>{t.detalhe.inclusoNaAssinatura}</Texto>}
       <BuyActions jogo={data} />
+      <WishlistButton jogo={data} />
       <Texto>{data.descricao}</Texto>
       <Dado rotulo={t.detalhe.generos} valor={data.generos.map((g) => g.nome).join(", ")} />
       <Dado rotulo={t.detalhe.plataformas} valor={data.plataformas.map((p) => p.nome).join(", ")} />

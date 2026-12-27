@@ -74,6 +74,14 @@ export const t = {
     naoSalvo: "Não foi possível salvar.",
     contador: (n: number) => `${n}/160`,
   },
+  desejos: {
+    ...TEXTOS_COMUNS.desejos,
+    moverCima: "Mover para cima",
+    moverBaixo: "Mover para baixo",
+    jogoAoCarrinho: (nome: string) => `Adicionar ${nome} ao carrinho`,
+    jogoNoCarrinho: (nome: string) => `${nome}: No carrinho`,
+    removerJogo: (nome: string) => `Remover ${nome} da lista de desejos`,
+  },
   tentarDeNovo: "Tentar de novo",
   voltar: "Voltar",
 } as const;
