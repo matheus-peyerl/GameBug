@@ -35,7 +35,7 @@ Quem constrói atua como **desenvolvedor sênior**, com as melhores práticas e 
 | Monorepo | pnpm workspaces (`apps/web`, `apps/api`, `apps/mobile`, `packages/shared`)                                                     |
 | Banco    | PostgreSQL 16                                                                                                                  |
 | Infra    | Docker + Docker Compose, `.env` por ambiente, Lefthook (pre-commit)                                                            |
-| CI       | GitLab CI                                                                                                                      |
+| CI       | GitHub Actions                                                                                                                 |
 
 Convenções: TypeScript `strict`; nada de `any` sem justificativa em comentário; erros da API em Problem Details (RFC 9457) com `detail` em pt-BR, validação inválida → 422; datas de regra de negócio vêm sempre do relógio da sessão (`now(session)`); nenhum código de bug sai em rota não-admin; commits pequenos em Conventional Commits.
 

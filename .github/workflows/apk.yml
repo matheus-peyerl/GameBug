@@ -1,0 +1,40 @@
+# Gera o .apk do app e o guarda por 30 dias, para baixar na página da rodada.
+name: APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/mobile/**
+      - packages/shared/**
+      - pnpm-lock.yaml
+      - .github/workflows/apk.yml
+  # Num pull request, só quando muda a receita do .apk: a geração demora.
+  pull_request:
+    paths:
+      - apps/mobile/Dockerfile
+      - apps/mobile/app.config.ts
+      - .github/workflows/apk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Gerar o .apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f apps/mobile/Dockerfile --target apk --output apps/mobile/dist .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gamebug-apk
+          path: apps/mobile/dist/gamebug.apk
+          retention-days: 30
+          if-no-files-found: error

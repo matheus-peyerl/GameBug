@@ -1,5 +1,7 @@
 # GameBug
 
+[![CI](https://github.com/matheus-peyerl/GameBug/actions/workflows/ci.yml/badge.svg)](https://github.com/matheus-peyerl/GameBug/actions/workflows/ci.yml)
+
 > **Ambiente de treino para QA.** O GameBug é um site de jogos **fictício**, feito para praticar testes manuais, automação de interface e testes de API, com a ferramenta de testes de sua preferência. Jogos, pagamentos e dados são fictícios: **não use dados reais**.
 
 ## Pré-requisitos
@@ -55,6 +57,8 @@ Para preparar o emulador:
 1. Instale o Android Studio com a opção **Standard**. Não é preciso criar um projeto.
 2. Em **More Actions > Virtual Device Manager**, crie um aparelho (ex.: Pixel 7) com Android 13 (API 33) ou mais, imagem `x86_64`.
 3. Ligue o aparelho e confira com `adb devices`. No Windows, o `adb` fica em `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
+
+O `.apk` pronto também fica no GitHub, por 30 dias: em [Actions, APK](https://github.com/matheus-peyerl/GameBug/actions/workflows/apk.yml), abra a rodada mais recente e baixe `gamebug-apk` (precisa estar logado no GitHub).
 
 Para gerar e instalar o app:
 

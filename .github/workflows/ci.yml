@@ -1,0 +1,89 @@
+# Testes internos do GameBug, em todo pull request e na main. O .apk sai em apk.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Um envio novo no mesmo pull request cancela a rodada antiga.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  qualidade:
+    name: Lint, formatação e tipos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/preparar
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm --filter api openapi:check
+
+  api:
+    name: API (${{ matrix.parte }}/4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    # Cada parte tem o próprio banco: os testes da API não podem dividir um.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: gamebug
+          POSTGRES_PASSWORD: gamebug
+          POSTGRES_DB: gamebug_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U gamebug -d gamebug_test"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/preparar
+      - run: pnpm --filter api exec vitest run --shard=${{ matrix.parte }}/4 --testTimeout=20000
+
+  web:
+    name: Site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/preparar
+      - run: pnpm --filter web test
+      - run: pnpm --filter web build
+      # O build do site não pode conter códigos nem sintomas de bug.
+      - run: pnpm --filter web check:bundle
+
+  mobile:
+    name: App Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/preparar
+      - run: pnpm --filter mobile test
+      # O app também não.
+      - run: pnpm --filter mobile check:bundle
+
+  subida:
+    name: Subir do zero com Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose up --build -d --wait
+      - run: bash scripts/smoke.sh
+      - name: Logs, se falhou
+        if: failure()
+        run: docker compose logs --tail 200
