@@ -60,8 +60,11 @@ export function HomePage() {
           <h1 className="text-4xl font-extrabold tracking-tight text-white">{t.app.nome}</h1>
           <p className="text-slate-300">{t.app.slogan}</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {linkTodos}
+          <Button asChild variant="outline">
+            <Link to="/docs/tutorial">{t.home.comeceAqui}</Link>
+          </Button>
           <Button asChild variant="outline">
             <Link to="/docs">{t.home.verDocumentacao}</Link>
           </Button>

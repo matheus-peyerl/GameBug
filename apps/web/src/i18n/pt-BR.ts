@@ -25,6 +25,7 @@ export const t = {
     menuConta: "Menu da conta",
   },
   home: {
+    comeceAqui: "Comece aqui",
     verDocumentacao: "Ver a documentação",
     verTodos: "Ver todos os jogos",
     emPromocao: "Em promoção",

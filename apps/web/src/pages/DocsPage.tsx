@@ -1,13 +1,14 @@
+import { Fragment } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Navigate, NavLink, useParams } from "react-router-dom";
-import { COMECE_AQUI, DOC_PAGES, type DocPage } from "@/docs/content";
+import { CARTA, DOC_PAGES, type DocPage, trechos, TUTORIAL } from "@/docs/content";
 import { t } from "@/i18n/pt-BR";
 import { cn } from "@/lib/utils";
 import { NotFoundPage } from "./NotFoundPage";
 
-/** Ordem do índice: "Comece aqui" no topo, depois as páginas do produto. */
-const INDICE: readonly DocPage[] = [COMECE_AQUI, ...DOC_PAGES];
+/** Ordem do índice: o tutorial e a carta no topo, depois as páginas do produto. */
+const INDICE: readonly DocPage[] = [TUTORIAL, CARTA, ...DOC_PAGES];
 
 export function DocsPage() {
   const { slug } = useParams();
@@ -44,7 +45,18 @@ export function DocsPage() {
         </nav>
       </aside>
       <article className="docs-content min-w-0">
-        <Markdown remarkPlugins={[remarkGfm]}>{page.markdown}</Markdown>
+        {trechos(page.markdown).map(({ resumo, markdown }, i) => {
+          const texto = <Markdown remarkPlugins={[remarkGfm]}>{markdown}</Markdown>;
+          // A página entra na chave: uma dica aberta não passa aberta para outra página.
+          const chave = `${page.slug}-${i}`;
+          if (resumo === null) return <Fragment key={chave}>{texto}</Fragment>;
+          return (
+            <details key={chave}>
+              <summary>{resumo}</summary>
+              {texto}
+            </details>
+          );
+        })}
       </article>
     </div>
   );

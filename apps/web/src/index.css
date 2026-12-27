@@ -62,3 +62,15 @@ body {
 .docs-content blockquote p {
   @apply mb-0;
 }
+.docs-content pre {
+  @apply mb-4 overflow-x-auto rounded-md bg-slate-800 p-4;
+}
+.docs-content pre code {
+  @apply p-0;
+}
+.docs-content details {
+  @apply mb-3 rounded-md border border-slate-700 px-4;
+}
+.docs-content summary {
+  @apply cursor-pointer py-3 font-semibold text-violet-300;
+}

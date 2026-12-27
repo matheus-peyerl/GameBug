@@ -156,7 +156,7 @@ export function LoginPage() {
           {t.login.senhaComum} <code className="font-mono text-violet-300">{SENHA_COMUM}</code>
         </p>
         <div className="mt-2 flex flex-col gap-1">
-          <Link to="/docs/comece-aqui" className="text-violet-300 hover:underline">
+          <Link to="/docs/tutorial" className="text-violet-300 hover:underline">
             {t.login.comeceAqui}
           </Link>
           <Link to="/docs/90-guia-de-teste" className="text-violet-300 hover:underline">

@@ -24,7 +24,7 @@ export const TEXTOS_COMUNS = {
     criarConta: "Criar conta",
     usuariosTeste: "Usuários de teste",
     senhaComum: "Senha de todos:",
-    comeceAqui: "Novo por aqui? Comece pela carta da Bugs S.A.",
+    comeceAqui: "Novo por aqui? Ache seu primeiro bug em 15 minutos",
     verGuia: "Ver o guia de teste",
     informeUsuario: "Informe o usuário ou e-mail.",
     informeSenha: "Informe a senha.",

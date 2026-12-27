@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, test } from "vitest";
-import { DOC_PAGES } from "@/docs/content";
+import { DOC_PAGES, TUTORIAL } from "@/docs/content";
 import { DocsPage } from "./DocsPage";
 
 function Onde() {
@@ -22,11 +22,43 @@ function renderDocs(path = "/docs") {
 }
 
 describe("DocsPage", () => {
-  test("Comece aqui: a carta da Bugs S.A. fica no topo do índice e liga as páginas citadas", () => {
+  test("o tutorial abre o índice, com as dicas e as respostas fechadas", () => {
+    renderDocs("/docs/tutorial");
+    const links = within(screen.getByRole("navigation")).getAllByRole("link");
+    expect(links[0]).toHaveTextContent("Comece aqui: sua primeira caça");
+    expect(links[0]).toHaveAttribute("aria-current", "page");
+    const fechados = [...screen.getByRole("article").querySelectorAll("details")];
+    expect(fechados.map((d) => d.querySelector("summary")!.textContent)).toEqual([
+      "Dica 1: quando olhar",
+      "Dica 2: onde olhar",
+      "Resposta (abra só depois de tentar)",
+      "O que a regra diz",
+      "Exemplo preenchido (abra só depois de escrever o seu)",
+    ]);
+    for (const d of fechados) expect(d).not.toHaveAttribute("open");
+    // A resposta só existe dentro do trecho fechado, e nenhuma marcação sobra na tela.
+    expect(fechados[2]).toContainElement(screen.getByText(/número no ícone do carrinho continua/));
+    expect(screen.getByRole("article")).not.toHaveTextContent("<");
+  });
+
+  test("os links do tutorial levam a páginas que existem", () => {
+    const slugs = ["tutorial", "comece-aqui", ...DOC_PAGES.map((p) => p.slug)];
+    const citados = [...TUTORIAL.markdown.matchAll(/\]\(\/docs\/([^)]+)\)/g)].map((m) => m[1]!);
+    expect(citados.length).toBeGreaterThan(0);
+    for (const c of citados) expect(slugs).toContain(c);
+  });
+
+  test("o tutorial cita a regra do contador como está na documentação", () => {
+    const regra = "Ela atualiza na hora ao adicionar ou remover.";
+    expect(TUTORIAL.markdown).toContain(regra);
+    expect(DOC_PAGES.find((p) => p.slug === "05-carrinho-e-compra")!.markdown).toContain(regra);
+  });
+
+  test("a carta da Bugs S.A. vem depois do tutorial e liga as páginas citadas", () => {
     renderDocs("/docs/comece-aqui");
     const links = within(screen.getByRole("navigation")).getAllByRole("link");
-    expect(links[0]).toHaveTextContent("Comece aqui: carta da Bugs S.A.");
-    expect(links[0]).toHaveAttribute("aria-current", "page");
+    expect(links[1]).toHaveTextContent("Carta da Bugs S.A.");
+    expect(links[1]).toHaveAttribute("aria-current", "page");
     const artigo = screen.getByRole("article");
     expect(
       within(artigo).getByRole("heading", { level: 1, name: /Bugs S\.A\. — Contratação de QA/ }),
