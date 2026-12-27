@@ -2,7 +2,7 @@ import { subscriptionCardSchema, type ProblemDetails, type SubscriptionCard } fr
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
-import { maskCard, maskCvv, maskExpiry } from "@/commerce/masks";
+import { maskCard, maskCvv, maskExpiry } from "@gamebug/shared";
 import { Field } from "@/components/Field";
 import { Button } from "@/components/ui/button";
 import { SlowHint } from "@/incidents/SlowHint";

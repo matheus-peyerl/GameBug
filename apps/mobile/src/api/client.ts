@@ -1,5 +1,6 @@
 import { CLIENT_HEADER, type LoginResponse, type ProblemDetails } from "@gamebug/shared";
 import { sessionStore } from "@/auth/session-store";
+import { conferirIndisponivel } from "@/incidents/unavailable";
 import { withDeadline } from "@/lib/deadline";
 import { finalOrigin } from "@/server/url";
 
@@ -38,7 +39,16 @@ const PRAZO_MS = 30_000;
 
 export interface Api {
   get<T>(path: string): Promise<T>;
-  post<T = void>(path: string, body?: unknown): Promise<T>;
+  post<T = void>(path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
+  patch<T = void>(path: string, body: unknown): Promise<T>;
+  put<T = void>(path: string, body: unknown): Promise<T>;
+  delete<T = void>(path: string): Promise<T>;
+  /** Envia um formulário com arquivo (multipart). */
+  upload<T>(path: string, form: FormData): Promise<T>;
+  /** Lê uma imagem protegida pela sessão, como `data:` pronta para mostrar. */
+  image(path: string): Promise<string>;
+  /** Abre um canal `text/event-stream`; `ultimo` é o id do último evento já recebido. */
+  stream(path: string, ultimo: string, signal: AbortSignal): Promise<ReadableStream<Uint8Array>>;
 }
 
 /** Rotas em que um 401 é a resposta final: não faz sentido renovar o token. */
@@ -47,6 +57,17 @@ const SEM_RENOVACAO = ["/auth/login", "/auth/logout", "/auth/register", "/auth/c
 interface Resposta {
   readonly status: number;
   readonly corpo: unknown;
+}
+
+/** A resposta como `data:<tipo>;base64,...`. */
+async function dataUri(r: Response): Promise<string> {
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  let binario = "";
+  // Em blocos: a imagem inteira não cabe nos argumentos de uma chamada.
+  for (let i = 0; i < bytes.length; i += 8192) {
+    binario += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return `data:${r.headers.get("Content-Type") ?? "image/png"};base64,${btoa(binario)}`;
 }
 
 function erro({ status, corpo }: Resposta): ApiError {
@@ -62,9 +83,17 @@ function erro({ status, corpo }: Resposta): ApiError {
  * Só um 401 da renovação encerra a sessão (`aoExpirar`): sem rede ou com 5xx, ela pode estar viva.
  */
 export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar: () => void }): Api {
-  async function enviar(method: string, path: string, body: unknown, token?: string): Promise<Resposta> {
+  async function enviar(
+    method: string,
+    path: string,
+    body: unknown,
+    token?: string,
+    extras?: Record<string, string>,
+    imagem = false,
+  ): Promise<Resposta> {
     let r: Response;
     let texto: string;
+    const arquivo = body instanceof FormData;
     try {
       [r, texto] = await withDeadline(PRAZO_MS, async (signal) => {
         const resposta = await fetch(`${servidor}/api${path}`, {
@@ -72,14 +101,15 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
           signal,
           credentials: "omit",
           headers: {
+            ...extras,
             Accept: "application/json",
             [CLIENT_HEADER]: "mobile",
-            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+            ...(body === undefined || arquivo ? {} : { "Content-Type": "application/json" }),
             ...(token === undefined ? {} : { Authorization: `Bearer ${token}` }),
           },
-          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          ...(body === undefined ? {} : { body: arquivo ? body : JSON.stringify(body) }),
         });
-        return [resposta, await resposta.text()] as const;
+        return [resposta, await (imagem && resposta.ok ? dataUri(resposta) : resposta.text())] as const;
       });
     } catch {
       throw new NetworkError();
@@ -87,12 +117,14 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     const origem = finalOrigin(r, servidor);
     if (origem !== servidor) throw new ServerMovedError(origem);
     if (r.status === 502) throw new NetworkError();
+    if (imagem && r.ok) return { status: r.status, corpo: texto };
     let corpo: unknown;
     try {
       corpo = texto ? JSON.parse(texto) : undefined;
     } catch {
       corpo = undefined;
     }
+    conferirIndisponivel(r.status, corpo, r.headers.get("Retry-After"));
     return { status: r.status, corpo };
   }
 
@@ -101,6 +133,15 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     if ((await sessionStore.ler(servidor))?.access !== access) return;
     await sessionStore.apagar();
     aoExpirar();
+  }
+
+  /** Token de acesso → o que a renovação pôs no lugar dele. */
+  const sucessor = new Map<string, string>();
+  /** Se `novo` é da mesma sessão de `antigo`, e não de outro login. */
+  function mesmaSessao(antigo: string, novo: string): boolean {
+    let t: string | undefined = antigo;
+    while (t !== undefined && t !== novo) t = sucessor.get(t);
+    return t === novo;
   }
 
   let renovando: Promise<string | null> | null = null;
@@ -124,6 +165,7 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
         access: novo.access_token,
         refresh: novo.refresh_token ?? atual.refresh,
       });
+      sucessor.set(atual.access, novo.access_token);
       return novo.access_token;
     })().finally(() => {
       renovando = null;
@@ -131,15 +173,22 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     return renovando;
   }
 
-  async function chamar<T>(method: string, path: string, body?: unknown): Promise<T> {
+  async function chamar<T>(
+    method: string,
+    path: string,
+    body?: unknown,
+    extras?: Record<string, string>,
+    imagem = false,
+  ): Promise<T> {
     const token = (await sessionStore.ler(servidor))?.access;
-    let r = await enviar(method, path, body, token);
+    let r = await enviar(method, path, body, token, extras, imagem);
     if (r.status === 401 && token !== undefined && !SEM_RENOVACAO.some((p) => path.startsWith(p))) {
       // Outra chamada pode ter renovado enquanto esta esperava: aí basta repetir com o token atual.
       const atual = (await sessionStore.ler(servidor))?.access;
       const novo = atual !== undefined && atual !== token ? atual : await renovar();
-      if (novo !== null) {
-        r = await enviar(method, path, body, novo);
+      // Se outra pessoa entrou, a ação era da sessão anterior: não se repete na dela.
+      if (novo !== null && mesmaSessao(token, novo)) {
+        r = await enviar(method, path, body, novo, extras, imagem);
         if (r.status === 401) await encerrar(novo);
       }
     }
@@ -147,8 +196,38 @@ export function createApi({ servidor, aoExpirar }: { servidor: string; aoExpirar
     return r.corpo as T;
   }
 
+  /** Sem prazo e sem renovar o token: quem mantém o canal confere a sessão antes de reabrir. */
+  async function stream(path: string, ultimo: string, signal: AbortSignal) {
+    const token = (await sessionStore.ler(servidor))?.access;
+    // Saiu ou trocou de servidor enquanto o canal reabria.
+    if (token === undefined) throw new NetworkError();
+    let r: Response;
+    try {
+      r = await fetch(`${servidor}/api${path}`, {
+        signal,
+        credentials: "omit",
+        headers: {
+          Accept: "text/event-stream",
+          [CLIENT_HEADER]: "mobile",
+          Authorization: `Bearer ${token}`,
+          ...(ultimo === "" ? {} : { "Last-Event-ID": ultimo }),
+        },
+      });
+    } catch {
+      throw new NetworkError();
+    }
+    if (r.status !== 200 || !r.body) throw new NetworkError();
+    return r.body;
+  }
+
   return {
+    stream,
     get: (path) => chamar("GET", path),
-    post: (path, body) => chamar("POST", path, body),
+    post: (path, body, headers) => chamar("POST", path, body, headers),
+    patch: (path, body) => chamar("PATCH", path, body),
+    put: (path, body) => chamar("PUT", path, body),
+    delete: (path) => chamar("DELETE", path),
+    upload: (path, form) => chamar("POST", path, form),
+    image: (path) => chamar("GET", path, undefined, undefined, true),
   };
 }

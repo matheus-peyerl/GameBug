@@ -160,7 +160,8 @@ export class NotificationsController implements OnModuleDestroy {
     description:
       "Exige login. Resposta `text/event-stream` que fica aberta. Eventos: `notificacao` (os dados de uma " +
       "notificação; o campo `id:` do evento é a sequência dela na sessão) e `incidente` (`{ tipo, aviso_em, " +
-      "inicio, fim, status }`, no aviso da manutenção, no começo e no fim de cada incidente). Um comentário " +
+      "inicio, fim, status }`, no aviso da manutenção, no começo e no fim de cada incidente; com a manutenção já " +
+      "avisada, o aviso vem de novo ao abrir o canal). Um comentário " +
       "`: ping` sai a cada 15 s. Com o cabeçalho `Last-Event-ID` (ou `?ultimo=`), reenvia primeiro as " +
       "notificações criadas depois dessa sequência. A cada 5 s o canal calcula os avisos e confere a sessão " +
       "(sem contar como atividade): fecha quando ela acaba, e quando o site sai do ar ou entra em manutenção " +
@@ -244,17 +245,23 @@ export class NotificationsController implements OnModuleDestroy {
     this.abertos.add(fechar);
     res.on("close", fechar);
 
-    if (ultimoId !== null) {
-      try {
+    try {
+      // A manutenção já avisada: quem abre o canal agora (página recarregada, app de volta) não viu o evento.
+      const agora = this.realNow();
+      const atual = await this.incidents.current(session.id, agora);
+      if (atual && this.incidents.status(atual, agora) === "avisado") {
+        escrever({ tipo: "incidente", dados: incidentEvent(this.incidents.toDto(atual, agora)) });
+      }
+      if (ultimoId !== null) {
         for (const { seq, ...dados } of await this.notifications.since(session, ultimoId)) {
           escrever({ tipo: "notificacao", seq, dados });
         }
-      } catch (e) {
-        // Os cabeçalhos já saíram: o erro não vira resposta; o canal fecha e o cliente reconecta.
-        this.logger.warn(`Reenvio do canal falhou: ${e instanceof Error ? e.message : String(e)}`);
-        fechar();
-        return;
       }
+    } catch (e) {
+      // Os cabeçalhos já saíram: o erro não vira resposta; o canal fecha e o cliente reconecta.
+      this.logger.warn(`Reenvio do canal falhou: ${e instanceof Error ? e.message : String(e)}`);
+      fechar();
+      return;
     }
     for (const e of fila) escrever(e);
     fila = null;

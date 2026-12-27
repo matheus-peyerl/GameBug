@@ -6,12 +6,14 @@ import {
   msgAdminBugInvalido,
   msgAdminBugRepetido,
   msgAdminPacoteEmUso,
+  type SessionPlatform,
 } from "@gamebug/shared";
 import { Prisma, type CustomPack } from "@prisma/client";
 import { ProblemException } from "../common/problem-details.filter";
 import { PrismaService } from "../prisma/prisma.service";
 import { BUG_CATALOG, BUG_PACKS, type BugPacks } from "./tokens";
 import { BugCatalog } from "./catalog";
+import { packFor } from "./packs";
 
 /**
  * Pacotes de bugs próprios, criados no admin (sem bugs: é a referência do dono do site). Os bugs ficam
@@ -78,9 +80,9 @@ export class CustomPacksService {
     });
   }
 
-  /** Bugs atuais do pacote: fixo → os do pacote fixo (ordenados); próprio → os gravados; senão null. */
-  async bugsOf(nome: string): Promise<string[] | null> {
-    if (this.isFixed(nome)) return [...this.packs[nome as keyof BugPacks]].sort();
+  /** Bugs atuais do pacote: fixo → os do pacote fixo na plataforma (ordenados); próprio → os gravados; senão null. */
+  async bugsOf(nome: string, platform: SessionPlatform = "web"): Promise<string[] | null> {
+    if (this.isFixed(nome)) return packFor(this.packs, nome as keyof BugPacks, platform);
     const pack = await this.prisma.customPack.findUnique({ where: { name: nome } });
     return pack ? pack.bugs : null;
   }

@@ -1,9 +1,10 @@
+import { formatBRL } from "@gamebug/shared";
+
 import { cn } from "@/lib/utils";
 import { PRICE_TIGHT } from "@/presentation/ids";
 import { useVariant } from "@/presentation/useVariant";
 
-export const formatBRL = (valor: number) =>
-  valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export { formatBRL };
 
 /** Preço vigente; em promoção, o original riscado ao lado. */
 export function Price({

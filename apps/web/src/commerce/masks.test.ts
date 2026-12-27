@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { maskCard, maskCpf, maskCvv, maskExpiry } from "./masks";
+import { maskCard, maskCpf, maskCvv, maskExpiry } from "@gamebug/shared";
 
 describe("máscaras", () => {
   test("CPF", () => {

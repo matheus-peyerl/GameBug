@@ -4,6 +4,7 @@ import {
   MSG_ADMIN_USUARIO_NAO_ENCONTRADO,
   MSG_ADMIN_USUARIO_REPETIDO,
   msgAdminPacoteDoUsuario,
+  type SessionPlatform,
 } from "@gamebug/shared";
 import { Prisma, type CustomUser } from "@prisma/client";
 import { CustomPacksService } from "../bugs/custom-packs.service";
@@ -80,10 +81,10 @@ export class CustomUsersService {
   }
 
   /** Bugs do login de um usuário próprio: null se ele não existe; senão os bugs atuais do pacote dele. */
-  async loginBugs(usuario: string): Promise<string[] | null> {
+  async loginBugs(usuario: string, platform: SessionPlatform = "web"): Promise<string[] | null> {
     const user = await this.prisma.customUser.findUnique({ where: { username: usuario } });
     if (!user) return null;
     // O pacote não some enquanto houver usuário nele (a exclusão recusa); sem ele, entra sem bugs.
-    return (await this.packs.bugsOf(user.pack)) ?? [];
+    return (await this.packs.bugsOf(user.pack, platform)) ?? [];
   }
 }

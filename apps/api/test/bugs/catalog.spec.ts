@@ -89,9 +89,12 @@ describe("plataforma do bug", () => {
     expect(() => c.register(bug({ platform: "mobile" }))).toThrow(/platform/);
     expect(() => c.register(bug({ platform: "ambos" }))).not.toThrow();
   });
-  it("os bugs de interface atuais são do site e o sorteio não mudou", () => {
-    for (const b of CATALOG.all()) expect(platformOf(b), b.code).toBe(b.frontend ? "web" : "ambos");
-    expect(draw("suite-01", CATALOG.drawableCodes(), 5)).toEqual([
+  it("só os bugs MOB_ são do app, e o sorteio do site não mudou", () => {
+    for (const b of CATALOG.all()) {
+      const interfaceDe = b.code.startsWith("MOB_") ? "mobile" : "web";
+      expect(platformOf(b), b.code).toBe(b.frontend ? interfaceDe : "ambos");
+    }
+    expect(draw("suite-01", CATALOG.drawableCodes("web"), 5)).toEqual([
       "CAT_AVALIACAO_DUPLICADA",
       "CAT_CAPA_TROCADA",
       "NTF_TOAST_REPETIDO",

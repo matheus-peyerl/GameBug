@@ -189,6 +189,17 @@ Tag "Aluguel" no Swagger. "Carrinho e Checkout" e "Biblioteca" ganham campos.
 
 As mensagens do carrinho, do cupom e do Pix da Etapa 3 continuam valendo.
 
+## No app
+
+As regras são as desta página. Muda a forma de escolher a data:
+
+- **"Alugar"**, no detalhe do jogo, abre o painel na própria tela, com os mesmos estados e dicas do site.
+- **Início:** o campo mostra a data escolhida, começando em hoje. Tocar nele abre o **calendário do Android**. Não dá para digitar. Os dias antes de hoje e depois de hoje + 30 ficam desativados. "OK" confirma o dia tocado; "Cancelar" ou Voltar mantém o anterior.
+- "Hoje" é o do relógio da sessão, no horário de Brasília. O fuso e a data do aparelho não mudam nada.
+- **No carrinho**, um aluguel tem o seletor **"Período"** e o campo **"Início"**. A renovação tem só o período. A troca vale na hora; se for recusada, o item continua como estava e a mensagem aparece nele.
+- **Renovar** abre pela Biblioteca ou pelo detalhe.
+- **Biblioteca:** é uma aba do app (veja [Área do usuário](08-area-do-usuario)).
+
 ## Critérios de aceite
 
 - **Dado** o `qa_user`, **quando** abro a aba "Alugados" da `/biblioteca`, **então** vejo Noite sem Lua `ativo` ("Faltam 2 dias") e Reino de Quartzo `expirado` ("Expirou em" a data de 2 dias antes de hoje).
@@ -232,3 +243,11 @@ As mensagens do carrinho, do cupom e do Pix da Etapa 3 continuam valendo.
 - **Dado** o `GET /api/games/{id}` com login e aluguel ativo, **quando** leio a resposta, **então** `aluguel_atual` traz `id`, `status` e `vence_em`; sem aluguel ativo ou agendado, é `null`.
 - **Dado** um pedido com aluguel pago, **quando** leio a caixa de e-mail do comprador, **então** o "Pedido GB-XXXX confirmado" lista o aluguel com período e datas.
 - **Dado** o reset dos dados de teste, **quando** abro `/biblioteca`, **então** os aluguéis iniciais voltam, com as datas calculadas pelo relógio da sessão.
+
+### No app
+
+- **Dado** o painel "Alugar" aberto, **quando** toco em "Início", escolho um dia no calendário e confirmo, **então** o campo mostra exatamente esse dia e "Vence em" acompanha.
+- **Dado** o calendário aberto, **quando** toco em "Cancelar", **então** a data continua a mesma.
+- **Dado** o aparelho num fuso diferente do de Brasília, **quando** escolho o dia 20, **então** o aluguel começa no dia 20.
+- **Dado** um aluguel no carrinho do app, **quando** troco o período, **então** o preço, as datas e o total mudam na hora.
+- **Dado** que a conexão caiu depois de eu tocar em "Adicionar ao carrinho", **quando** ela volta, **então** o aluguel está no carrinho uma vez só.

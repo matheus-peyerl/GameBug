@@ -7182,7 +7182,7 @@
     },
     "/api/notifications/stream": {
       "get": {
-        "description": "Exige login. Resposta `text/event-stream` que fica aberta. Eventos: `notificacao` (os dados de uma notificação; o campo `id:` do evento é a sequência dela na sessão) e `incidente` (`{ tipo, aviso_em, inicio, fim, status }`, no aviso da manutenção, no começo e no fim de cada incidente). Um comentário `: ping` sai a cada 15 s. Com o cabeçalho `Last-Event-ID` (ou `?ultimo=`), reenvia primeiro as notificações criadas depois dessa sequência. A cada 5 s o canal calcula os avisos e confere a sessão (sem contar como atividade): fecha quando ela acaba, e quando o site sai do ar ou entra em manutenção (depois de mandar o evento `incidente`). Durante a queda, abrir o canal responde 503.",
+        "description": "Exige login. Resposta `text/event-stream` que fica aberta. Eventos: `notificacao` (os dados de uma notificação; o campo `id:` do evento é a sequência dela na sessão) e `incidente` (`{ tipo, aviso_em, inicio, fim, status }`, no aviso da manutenção, no começo e no fim de cada incidente; com a manutenção já avisada, o aviso vem de novo ao abrir o canal). Um comentário `: ping` sai a cada 15 s. Com o cabeçalho `Last-Event-ID` (ou `?ultimo=`), reenvia primeiro as notificações criadas depois dessa sequência. A cada 5 s o canal calcula os avisos e confere a sessão (sem contar como atividade): fecha quando ela acaba, e quando o site sai do ar ou entra em manutenção (depois de mandar o evento `incidente`). Durante a queda, abrir o canal responde 503.",
         "operationId": "NotificationsController_stream",
         "parameters": [
           {

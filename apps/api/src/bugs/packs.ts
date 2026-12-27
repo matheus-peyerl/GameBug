@@ -1,4 +1,5 @@
 // ⚠️ Os desvios deste módulo são PROPOSITAIS (gabarito do treino de QA): não corrija, não remova, não "limpe".
+import type { SessionPlatform } from "@gamebug/shared";
 import type { BugCatalog } from "./catalog";
 
 export type PackName =
@@ -86,6 +87,32 @@ export const PACKS: Readonly<Record<PackName, readonly string[]>> = {
   slow: ["CAT_BUSCA_LENTA", "CAT_AVALIACOES_LENTAS"],
   flaky: ["CAT_LISTA_FALHA_INTERMITENTE", "CAT_AVALIACAO_DUPLICADA"],
 };
+
+/** Bugs que os pacotes fixos ganham só nas sessões do app: no site, os pacotes continuam os mesmos. */
+export const MOBILE_PACK_EXTRAS: Readonly<Partial<Record<PackName, readonly string[]>>> = {
+  checkout: [
+    "MOB_TECLADO_COBRE_PAGAR",
+    "MOB_GIRAR_APAGA_CHECKOUT",
+    "MOB_VOLTAR_SAI_DO_APP",
+    "MOB_TOQUE_DUPLO_DOIS_PEDIDOS",
+    "MOB_DESLIZAR_REMOVE_OUTRO",
+    "MOB_SEGUNDO_PLANO_ESVAZIA_CARRINHO",
+  ],
+  rental: ["MOB_DATA_DIA_ANTERIOR"],
+  subscription: ["MOB_VOLTAR_CANCELA_ASSINATURA"],
+  profile: ["MOB_GIRAR_ZERA_JOGO", "MOB_ARRASTAR_SOLTA_AO_LADO"],
+  resilience: ["MOB_SEM_INTERNET_TELA_BRANCA", "MOB_PERMISSAO_TRAVA_NOTIFICACOES"],
+  flaky: ["MOB_ROLAGEM_PARA", "MOB_PUXAR_DUPLICA"],
+};
+
+/** Bugs de um pacote fixo numa plataforma, ordenados. */
+export function packFor(
+  packs: Readonly<Record<PackName, readonly string[]>>,
+  name: PackName,
+  platform: SessionPlatform,
+): string[] {
+  return [...packs[name], ...(platform === "mobile" ? (MOBILE_PACK_EXTRAS[name] ?? []) : [])].sort();
+}
 
 /** Lança Error se algum pacote citar um código que não existe no catálogo. */
 export function validatePacks(

@@ -1,4 +1,5 @@
 import type { ExpoConfig } from "expo/config";
+import { AndroidConfig, withAndroidManifest } from "expo/config-plugins";
 
 const config: ExpoConfig = {
   name: "GameBug",
@@ -21,9 +22,19 @@ const config: ExpoConfig = {
   plugins: [
     ["expo-router", { sitemap: false }],
     "expo-secure-store",
+    // Só avisos locais: nenhum serviço de push. O ícone da barra precisa ser branco com fundo transparente.
+    ["expo-notifications", { icon: "./assets/notification-icon.png", color: "#7c3aed" }],
+    // A câmera só tira fotos: sem pedir o microfone.
+    ["expo-image-picker", { microphonePermission: false }],
     // O GameBug local responde em http (http://10.0.2.2:8180), que o Android bloqueia por padrão.
     ["expo-build-properties", { android: { usesCleartextTraffic: true } }],
   ],
 };
 
-export default config;
+// O Android liga o GWP-ASan (um verificador de memória) em cerca de 1% das aberturas. Ao percorrer a pilha do
+// Hermes, ele derruba o app: seria uma falha ao acaso, fora do catálogo de bugs.
+export default withAndroidManifest(config, (c) => {
+  const app = AndroidConfig.Manifest.getMainApplicationOrThrow(c.modResults);
+  Object.assign(app.$, { "android:gwpAsanMode": "never" });
+  return c;
+});

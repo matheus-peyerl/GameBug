@@ -1,3 +1,4 @@
+import { CLIENT_HEADER } from "@gamebug/shared";
 import { decodeJwt } from "jose";
 import request from "supertest";
 import { expect } from "vitest";
@@ -24,10 +25,11 @@ export interface LoggedIn {
 export async function login(
   server: Server,
   usuario: string,
-  opts: { senha?: string; seed?: string } = {},
+  opts: { senha?: string; seed?: string; mobile?: boolean } = {},
 ): Promise<LoggedIn> {
   const r = await request(server)
     .post("/api/auth/login")
+    .set(opts.mobile ? { [CLIENT_HEADER]: "mobile" } : {})
     .send({ usuario, senha: opts.senha ?? SENHA_TESTE, ...(opts.seed ? { seed: opts.seed } : {}) });
   expect(r.status, `login de ${usuario}: ${r.text}`).toBe(200);
   const accessToken = r.body.access_token as string;

@@ -34,24 +34,33 @@ describe("tokens opacos", () => {
     expect(tokenFor("n1", "BUG_VISUAL")).not.toBe(tokenFor("n2", "BUG_VISUAL")));
 
   it("frontendTokens: sempre 32, contém o token do bug ativo, sem texto descritivo", () => {
-    const toks = frontendTokens({ nonce: "n1", activeBugs: ["BUG_VISUAL"] }, catalogoComBugFrontend);
+    const toks = frontendTokens(
+      { nonce: "n1", platform: "web", activeBugs: ["BUG_VISUAL"] },
+      catalogoComBugFrontend,
+    );
     expect(TOKEN_SLOTS).toBe(32);
     expect(toks).toHaveLength(32);
     expect(toks).toContain(tokenFor("n1", "0123456789abcdef"));
     expect(toks.join()).not.toMatch(/BUG/);
   });
   it("token deriva do presentationId, não do código", () => {
-    const toks = frontendTokens({ nonce: "n1", activeBugs: ["BUG_VISUAL"] }, catalogoComBugFrontend);
+    const toks = frontendTokens(
+      { nonce: "n1", platform: "web", activeBugs: ["BUG_VISUAL"] },
+      catalogoComBugFrontend,
+    );
     expect(toks).toContain(tokenFor("n1", "0123456789abcdef"));
     expect(toks).not.toContain(tokenFor("n1", "BUG_VISUAL"));
   });
   it("bug ativo sem frontend não gera token", () => {
-    const toks = frontendTokens({ nonce: "n1", activeBugs: ["BUG_BACKEND"] }, catalogoComBugFrontend);
+    const toks = frontendTokens(
+      { nonce: "n1", platform: "web", activeBugs: ["BUG_BACKEND"] },
+      catalogoComBugFrontend,
+    );
     expect(toks).toHaveLength(32);
     expect(toks).not.toContain(tokenFor("n1", "BUG_BACKEND"));
   });
   it("sem bugs ativos, 32 tokens no mesmo formato", () => {
-    const toks = frontendTokens({ nonce: "n1", activeBugs: [] }, catalogoComBugFrontend);
+    const toks = frontendTokens({ nonce: "n1", platform: "web", activeBugs: [] }, catalogoComBugFrontend);
     expect(toks).toHaveLength(32);
     for (const t of toks) expect(t).toMatch(/^[0-9a-f]{16}$/);
   });

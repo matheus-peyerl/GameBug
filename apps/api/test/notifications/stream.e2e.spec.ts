@@ -271,6 +271,28 @@ describe("canal de notificações em tempo real", () => {
     });
   });
 
+  it("canal aberto com a manutenção já avisada: o aviso vem de novo; cancelada, não vem", async () => {
+    const manutencao = { tipo: "manutencao", aviso_segundos: 60, segundos: 1 };
+    const primeiro = await abrir();
+    expect((await auth(request(server).post("/api/test/incident")).send(manutencao)).status).toBe(201);
+    await primeiro.ate(() => primeiro.eventos.some((e) => e.event === "incidente"), 2000, "o aviso");
+    primeiro.fechar();
+
+    const c = await abrir({ "Last-Event-ID": "1" });
+    await c.ate(() => c.eventos.length > 0, 2000, "o aviso no canal novo");
+    // Uma vez só, também depois das conferências do canal.
+    await c.ate(() => c.pings >= 2);
+    expect(c.eventos.map((e) => [e.event, e.data["tipo"], e.data["status"]])).toEqual([
+      ["incidente", "manutencao", "avisado"],
+    ]);
+    c.fechar();
+
+    expect((await auth(request(server).delete("/api/test/incident"))).status).toBe(204);
+    const depois = await abrir({ "Last-Event-ID": "1" });
+    await depois.ate(() => depois.pings >= 2);
+    expect(depois.eventos.filter((e) => e.data["status"] === "avisado")).toEqual([]);
+  });
+
   it("logout: o canal fecha no tick seguinte", async () => {
     const c = await abrir();
     expect(c.response.status).toBe(200);

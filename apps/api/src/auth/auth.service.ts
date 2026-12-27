@@ -74,7 +74,7 @@ export class AuthService {
         session = await this.sessions.create(usuario, seed, platform);
       } else {
         // Usuário próprio (criado no admin): os bugs atuais do pacote dele; a seed é ignorada.
-        const bugs = await this.customUsers.loginBugs(usuario);
+        const bugs = await this.customUsers.loginBugs(usuario, platform);
         if (!bugs || !senhaComum) throw invalido();
         session = await this.sessions.createForCustomUser(usuario, bugs, platform);
       }

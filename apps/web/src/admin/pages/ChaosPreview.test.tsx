@@ -60,6 +60,16 @@ describe("admin: prévia do chaos_user", () => {
     expect(resultado).not.toHaveTextContent("Com BUGS_ENABLED=false");
   });
 
+  test("a plataforma App vai no pedido", async () => {
+    const fetchMock = mockApi({ "GET /admin/chaos?seed=cat-0005&plataforma=mobile": chaos() });
+    render(<ChaosPreview />);
+    await userEvent.type(screen.getByLabelText("Seed"), "cat-0005");
+    await userEvent.selectOptions(screen.getByLabelText("Plataforma"), "App");
+    await userEvent.click(screen.getByRole("button", { name: "Ver sorteio" }));
+    await screen.findByTestId("admin-chaos-resultado");
+    expect(fetchMock.mock.calls).toHaveLength(1);
+  });
+
   test("a seed vai codificada", async () => {
     const fetchMock = mockApi({ "GET /admin/chaos?seed=a%26b": chaos() });
     await verSorteio("a&b");

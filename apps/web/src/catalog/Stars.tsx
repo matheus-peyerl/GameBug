@@ -1,9 +1,7 @@
+import { formatNota } from "@gamebug/shared";
 import { t } from "@/i18n/pt-BR";
 import { STARS_FLOOR } from "@/presentation/ids";
 import { useVariant } from "@/presentation/useVariant";
-
-export const formatNota = (nota: number) =>
-  nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** Estrelas da nota (cheia, meia a partir de ,5, vazia) e o número ao lado. */
 export function Stars({ nota }: { nota: number | null }) {

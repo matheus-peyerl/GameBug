@@ -65,7 +65,7 @@ const PACK_EXAMPLE: AdminCustomPack = {
 
 const BUGS_INVALIDOS = {
   description:
-    "Corpo inválido: nome fora do padrão (3 a 30 caracteres: uma letra minúscula e depois minúsculas, dígitos ou `_`), lista vazia ou com mais de 74 bugs, " +
+    "Corpo inválido: nome fora do padrão (3 a 30 caracteres: uma letra minúscula e depois minúsculas, dígitos ou `_`), lista vazia ou com mais de 81 bugs, " +
     "campos a mais, ou um bug repetido, inexistente ou fora do escopo de sessão (o primeiro, na ordem da lista).",
   type: ProblemDetailsDto,
   examples: {
@@ -143,7 +143,7 @@ export class AdminPacksController {
   @ApiOperation({
     summary: "Criar pacote próprio",
     description:
-      "Cria um pacote com 1 a 74 bugs de escopo sessão, sem repetição (gravados ordenados). O nome é único " +
+      "Cria um pacote com 1 a 81 bugs de escopo sessão, sem repetição (gravados ordenados). O nome é único " +
       "entre os fixos e os próprios.",
   })
   @ApiBody({

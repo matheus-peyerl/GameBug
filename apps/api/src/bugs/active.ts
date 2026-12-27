@@ -79,7 +79,8 @@ export type BugCode =
   | "INC_TELA_BRANCA"
   | "INC_SEM_RECUPERACAO"
   | "NTF_TOAST_REPETIDO"
-  | "NTF_SEM_ANUNCIO";
+  | "NTF_SEM_ANUNCIO"
+  | "MOB_TOQUE_DUPLO_DOIS_PEDIDOS";
 
 /** Contas do cadastro com este domínio recebem os bugs de autenticação (documentado no guia de teste). */
 export const AUTH_BUG_DOMAIN = "@auth-bug.test";

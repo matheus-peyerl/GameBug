@@ -1,10 +1,12 @@
-import { StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
+import type { Ref } from "react";
+import { StyleSheet, Text, TextInput, type TextInputProps, View, type TextInputInstance } from "react-native";
 import { cores } from "./theme";
 
 interface Props extends Omit<TextInputProps, "testID" | "accessibilityLabel" | "style"> {
   readonly rotulo: string;
   readonly erro?: string | undefined;
   readonly testID?: string;
+  readonly ref?: Ref<TextInputInstance>;
 }
 
 /** Campo com rótulo visível, o mesmo nome acessível e a mensagem de erro embaixo. */

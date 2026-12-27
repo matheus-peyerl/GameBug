@@ -19,7 +19,7 @@ import { errorMessage, fieldErrors, isRetryable } from "@/api/errors";
 import { formatBRL } from "@/catalog/Price";
 import { WISHLIST_KEY } from "@/wishlist/api";
 import { CART_KEY, checkout, LIBRARY_GAME_KEY, LIBRARY_KEY, ORDERS_KEY, RENTALS_KEY } from "@/commerce/api";
-import { maskCard, maskCpf, maskCvv, maskExpiry } from "@/commerce/masks";
+import { maskCard, maskCpf, maskCvv, maskExpiry } from "@gamebug/shared";
 import { useCart } from "@/commerce/useCart";
 import { Field, inputClass } from "@/components/Field";
 import { Button } from "@/components/ui/button";

@@ -154,6 +154,21 @@ Tags "Perfil" e "Lista de desejos" no Swagger. Toda rota daqui exige login (401 
 
 Nos 422, o `detail` é "Os dados enviados são inválidos." e a mensagem fixa da tabela vem em `errors[].mensagem`, com o `campo`. `jogo_id` não inteiro → 422 "jogo_id precisa ser um número inteiro". Sem login → 401.
 
+## No app
+
+Tudo desta página vale no app, com estas diferenças:
+
+- **Biblioteca** é uma aba da barra de baixo, com "Comprados", "Alugados" e "Do plano", a busca e a ordenação.
+- A biblioteca é relida ao abrir a aba e ao **puxar para baixo**. Depois de avançar o relógio pela API, é assim que um aluguel passa a "Expirado" na tela.
+- **Tela do jogo:** o minijogo faz parte da própria tela, sem iframe, com a capa, "Pontos: N" e o botão "Toque para pontuar". O resto é igual: 1 ponto por toque, "Pausar" e "Continuar", "Você venceu!" aos 10, "Pontuação: N" e o tempo de jogo.
+- **Girar o aparelho** mantém os pontos e o tempo.
+- Se a conexão falhar ao abrir o jogo, aparece "Tentar de novo".
+- **Perfil** e **Lista de desejos** abrem pela aba "Conta". Os dois são relidos ao abrir e ao puxar para baixo.
+- **Cartão do jogador:** é um quadro no topo do perfil, com os mesmos dados e o "Perfil público".
+- **Foto:** "Escolher da galeria" abre o seletor de fotos do Android, que não pede permissão. "Tirar foto" pede a permissão da câmera; negada, aparece "Sem permissão para usar a câmera. Você pode liberar nas configurações do Android." e nada muda. A foto vai como está, com os limites desta página: acima de 1 MB, aparece "A imagem deve ter no máximo 1 MB.". Fechar o seletor sem escolher não muda nada.
+- **Histórico:** cada linha é um quadro, com o seletor "Ordenar por" e a mesma paginação.
+- **Lista de desejos:** segure a alça "Arrastar <nome>" e mova. Com leitor de tela, a alça tem as ações "Mover para cima" e "Mover para baixo". Se a gravação falhar, a lista volta à ordem do servidor e mostra o erro.
+
 ## Critérios de aceite
 
 - **Dado** o `qa_user` (3 linhas no histórico), **quando** abro o perfil, **então** o histórico mostra 3 linhas em "Página 1 de 1".
@@ -186,3 +201,14 @@ Nos 422, o `detail` é "Os dados enviados são inválidos." e a mensagem fixa da
 - **Dado** um jogo sem acesso, **quando** abro `/jogar/{slug}`, **então** vejo a mensagem da API e "Voltar à biblioteca", sem iframe.
 - **Dado** uma tela de 390 px de largura, **quando** abro o histórico, **então** vejo cartões, sem rolagem horizontal.
 - **Dado** nome e bio editados, `esconder_18` ligada, foto enviada e 3 jogos na lista, **quando** faço o reset, **então** o perfil volta aos padrões, a foto some (404), `GET /api/games` volta ao total 40, a lista fica vazia e o histórico tem as 3 linhas iniciais.
+
+### No app
+
+- **Dado** o `qa_user` no app, **quando** abre a aba "Biblioteca", **então** vê Torres de Cristal e Arena de Gelo em "Comprados" e, em "Alugados", Noite sem Lua ativo e Reino de Quartzo expirado.
+- **Dado** a aba "Alugados" aberta, **quando** avanço o relógio 2 dias pela API e puxo a lista para baixo, **então** Noite sem Lua aparece como "Expirado" e o "Jogar" dele fica desativado.
+- **Dado** um jogo com acesso, **quando** toco 10 vezes em "Toque para pontuar", **então** vejo "Você venceu!" e "Pontuação: 10".
+- **Dado** 4 pontos no minijogo, **quando** giro o aparelho, **então** continuo com 4 pontos e o tempo não recomeça.
+- **Dado** um usuário que saiu do app, **quando** outro entra, **então** a biblioteca, a assinatura, o perfil, a foto e a lista de desejos do anterior não aparecem.
+- **Dado** o perfil aberto, **quando** toco em "Tirar foto" e nego a permissão, **então** vejo a mensagem da câmera e a foto continua a mesma.
+- **Dado** 3 jogos na lista de desejos, **quando** arrasto o primeiro para o fim e reabro a tela, **então** ele continua em terceiro.
+- **Dado** uma foto acima de 1 MB, **quando** a escolho, **então** vejo "A imagem deve ter no máximo 1 MB." e a foto anterior continua.

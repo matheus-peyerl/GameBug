@@ -1,8 +1,8 @@
 // ⚠️ Os desvios deste módulo são PROPOSITAIS (gabarito do treino de QA): não corrija, não remova, não "limpe".
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import type { BugCatalog } from "./catalog";
+import { type BugCatalog, platformOf } from "./catalog";
 
-/** Quantidade fixa de tokens entregues ao navegador, para o tamanho da lista não revelar nada. */
+/** Quantidade fixa de tokens entregues ao site ou ao app, para o tamanho da lista não revelar nada. */
 export const TOKEN_SLOTS = 32;
 
 /**
@@ -14,15 +14,16 @@ export function tokenFor(nonce: string, presentationId: string): string {
 }
 
 /**
- * Tokens dos bugs de frontend ativos, completados com tokens aleatórios até TOKEN_SLOTS e embaralhados.
+ * Tokens dos bugs de interface ativos na plataforma da sessão, completados com tokens aleatórios até TOKEN_SLOTS e embaralhados.
  * Sem o nonce e o catálogo, não dá para saber quais tokens são reais.
  */
 export function frontendTokens(
-  session: { readonly nonce: string; readonly activeBugs: readonly string[] },
+  session: { readonly nonce: string; readonly activeBugs: readonly string[]; readonly platform: string },
   catalog: BugCatalog,
 ): string[] {
   const reais = session.activeBugs
-    .map((code) => catalog.get(code)?.presentationId)
+    .map((code) => catalog.get(code))
+    .map((bug) => (bug && valeEm(bug, session.platform) ? bug.presentationId : undefined))
     .filter((id): id is string => id !== undefined)
     .map((id) => tokenFor(session.nonce, id));
   if (reais.length > TOKEN_SLOTS) {
@@ -35,4 +36,9 @@ export function frontendTokens(
     [tokens[i], tokens[j]] = [tokens[j]!, tokens[i]!];
   }
   return tokens;
+}
+
+function valeEm(bug: Parameters<typeof platformOf>[0], platform: string): boolean {
+  const onde = platformOf(bug);
+  return onde === "ambos" || onde === platform;
 }

@@ -131,8 +131,8 @@ O app Android usa a mesma API, os mesmos usuários e as mesmas regras desta pág
 - **Renovação:** acontece sozinha, como no site. Se não for possível, o app volta ao login com **"Sua sessão expirou. Entre novamente."**, anunciado para leitores de tela.
 - **Sair:** encerra a sessão no servidor e apaga o que estava guardado no aparelho, mesmo sem conexão.
 - **Trocar de servidor:** guardar um endereço diferente apaga do aparelho a sessão do servidor anterior e volta ao login.
-- **Telas depois do login:** as abas **"Início"** e **"Conta"**. A Conta mostra os dados da sessão, os atalhos para a caixa de e-mail, o servidor e **"Sobre"**, e o botão **"Sair"**.
-- **Botão Voltar do Android:** na aba Início, sai do app; na aba Conta, vai para o Início; nas outras telas, volta para a anterior. Depois de entrar, Voltar não retorna ao login.
+- **Telas depois do login:** as abas **"Início"**, **"Jogos"**, **"Carrinho"** e **"Conta"**. A Conta mostra os dados da sessão, os atalhos para **"Meus pedidos"**, a caixa de e-mail, o servidor e **"Sobre"**, e o botão **"Sair"**.
+- **Botão Voltar do Android:** na aba Início, sai do app; nas outras abas, vai para o Início; nas outras telas, volta para a anterior. Depois de entrar, Voltar não retorna ao login.
 
 ## Critérios de aceite
 

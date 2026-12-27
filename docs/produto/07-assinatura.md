@@ -219,6 +219,17 @@ Tag "Assinatura" no Swagger. "Biblioteca", "Catálogo" e "Carrinho e Checkout" g
 | "Jogar" jogo de plano sem assinatura                       | 403                                                                                                           | "Assine o plano Básico para jogar." / "Assine o plano Premium para jogar." |
 | Alugar jogo incluso na assinatura                          | 409                                                                                                           | "Este jogo está incluso na sua assinatura."                                |
 
+## No app
+
+As regras são as desta página. Muda o seguinte:
+
+- **"Assinatura"** abre pela aba "Conta", pela aba "Do plano" da Biblioteca e pelo "Incluso no plano..." do detalhe do jogo.
+- A tela tem as mesmas partes do site: "Minha assinatura", o histórico (em lista) e o comparativo dos planos. "Ver os jogos do plano" abre a aba "Jogos" já filtrada.
+- Número do cartão, validade e CVV abrem o teclado numérico. O app não guarda no aparelho nada do que foi digitado.
+- Tocar várias vezes em "Confirmar assinatura" envia **uma vez só**. Se a conexão cair, a tela relê a assinatura antes de você tentar de novo.
+- **Diálogo de cancelamento:** o Voltar do Android fecha o diálogo e a assinatura continua, como o botão "Voltar".
+- **Relógio:** a tela é relida ao abrir e ao **puxar para baixo**. Assim, uma cobrança processada pelo avanço do relógio aparece.
+
 ## Critérios de aceite
 
 - **Dado** um usuário de teste novo, **quando** abro `/assinatura`, **então** vejo o comparativo com Básico (R$ 29,90/mês) e Premium (R$ 49,90/mês), os dois botões "Começar teste grátis de 7 dias" e nenhum selo "Seu plano".
@@ -279,3 +290,11 @@ Tag "Assinatura" no Swagger. "Biblioteca", "Catálogo" e "Carrinho e Checkout" g
 - **Dado** `GET /api/plans`, **quando** envio com login, **então** a resposta traz `teste_gratis_disponivel` e `hoje`.
 - **Dado** o histórico de cobranças, **quando** abro a `/assinatura`, **então** as cobranças estão numeradas `AS-0001`, `AS-0002`..., da mais nova para a mais antiga, e vazio mostra "Nenhuma cobrança ainda.".
 - **Dado** o reset dos dados de teste, **quando** abro `/assinatura`, **então** não há assinatura e o teste grátis volta a estar disponível.
+
+### No app
+
+- **Dado** a tela "Assinatura" do app sem assinatura, **quando** começo o teste grátis do Premium com um cartão aprovado, **então** vejo "Em teste grátis" e a data da próxima cobrança.
+- **Dado** o formulário preenchido, **quando** toco duas vezes seguidas em "Confirmar assinatura", **então** é criada uma assinatura só, com no máximo uma cobrança.
+- **Dado** o diálogo "Cancelar assinatura?" aberto, **quando** uso o Voltar do Android, **então** ele fecha e a assinatura continua como estava.
+- **Dado** o teste grátis em curso, **quando** avanço o relógio 7 dias pela API e puxo a tela para baixo, **então** vejo "Ativa" e a cobrança no histórico.
+- **Dado** "Ver os jogos do plano" no Básico, **quando** toco nele, **então** a aba "Jogos" mostra "10 jogos encontrados".
