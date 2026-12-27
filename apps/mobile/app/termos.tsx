@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 import { WebView } from "react-native-webview";
 import { t } from "@/i18n/pt-BR";
@@ -15,6 +15,7 @@ import { cores } from "@/ui/theme";
 export default function Termos() {
   const { url } = useServer();
   const [falhou, setFalhou] = useState(false);
+  const entendido = useRef(false);
   const falhar = () => setFalhou(true);
   const servidor = url ?? SERVIDOR_PADRAO;
   return (
@@ -33,7 +34,9 @@ export default function Termos() {
           // Para ferramentas de automação trocarem para o contexto da página.
           webviewDebuggingEnabled
           onMessage={(e) => {
-            if (e.nativeEvent.data === "entendi") goBack();
+            if (e.nativeEvent.data !== "entendi" || entendido.current) return;
+            entendido.current = true;
+            goBack();
           }}
           onError={falhar}
           onHttpError={falhar}

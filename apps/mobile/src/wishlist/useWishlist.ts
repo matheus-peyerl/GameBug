@@ -35,8 +35,16 @@ export function useWishlist() {
     queryFn: () => api.get<WishlistItem[]>("/wishlist"),
     enabled: status === "logado",
   });
+  // Uma gravação por vez, na ordem dos gestos: em paralelo, a mais velha poderia valer por último.
   const fila = useRef<Promise<unknown>>(Promise.resolve());
+  const naFila = <T>(tarefa: () => Promise<T>): Promise<T> => {
+    const vez = fila.current.then(tarefa);
+    fila.current = vez.catch(() => undefined);
+    return vez;
+  };
   const ultima = useRef(0);
+  /** Os jogos removidos, em ordem. */
+  const removidos = useRef<number[]>([]);
 
   return {
     lista: q.data,
@@ -46,13 +54,15 @@ export function useWishlist() {
     ordenar: async (nova: readonly WishlistItem[]): Promise<void> => {
       await client.cancelQueries({ queryKey: DESEJOS });
       client.setQueryData(DESEJOS, numerar(nova));
-      // Um pedido por vez, na ordem dos arrastes: em paralelo, o mais velho poderia valer por último.
       const minha = ++ultima.current;
-      const corpo = { jogo_ids: nova.map((i) => i.jogo_id) };
-      const vez = fila.current.then(() => api.put("/wishlist/order", corpo));
-      fila.current = vez.catch(() => undefined);
+      const antes = removidos.current.length;
       try {
-        await vez;
+        await naFila(() => {
+          // Um jogo removido enquanto esperava a vez já não está na lista do servidor.
+          const sairam = removidos.current.slice(antes);
+          const jogo_ids = nova.map((i) => i.jogo_id).filter((id) => !sairam.includes(id));
+          return api.put("/wishlist/order", { jogo_ids });
+        });
       } catch (e) {
         // Um arraste seguinte já grava a ordem dele: não há o que desfazer nem o que avisar.
         if (minha !== ultima.current) return;
@@ -62,16 +72,19 @@ export function useWishlist() {
     },
     remover: async (jogoId: number): Promise<void> => {
       try {
-        await api.delete(`/wishlist/${jogoId}`);
+        await naFila(async () => {
+          await api.delete(`/wishlist/${jogoId}`);
+          await client.cancelQueries({ queryKey: DESEJOS });
+          removidos.current.push(jogoId);
+          client.setQueryData<WishlistItem[]>(
+            DESEJOS,
+            (l) => l && numerar(l.filter((i) => i.jogo_id !== jogoId)),
+          );
+        });
       } catch (e) {
         void client.invalidateQueries({ queryKey: DESEJOS });
         throw e;
       }
-      await client.cancelQueries({ queryKey: DESEJOS });
-      client.setQueryData<WishlistItem[]>(
-        DESEJOS,
-        (l) => l && numerar(l.filter((i) => i.jogo_id !== jogoId)),
-      );
     },
   };
 }

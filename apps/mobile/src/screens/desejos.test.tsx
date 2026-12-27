@@ -7,6 +7,7 @@ import { abrir, carrinho, limpar, LOGIN, ok } from "../../test/app";
 import { item } from "../../test/compra";
 import { desejo, desejos } from "../../test/desejos";
 import { DETALHE } from "../../test/jogos";
+import { puxar } from "../../test/tela";
 import { VARIANTES } from "../presentation/ids";
 
 beforeEach(async () => {
@@ -155,6 +156,46 @@ describe("reordenar", () => {
     );
     expect(screen.queryByText("Erro interno.")).toBeNull();
     expect(nomes()).toEqual(["Jogo 3", "Jogo 2", "Jogo 1"]);
+  });
+
+  test("arrastar com uma remoção em andamento: a ordem sai depois, sem o jogo removido", async () => {
+    const remocao = pendente({ status: 204 });
+    const api = await abrirLista(desejos(1, 2, 3), {
+      "DELETE /wishlist/3": remocao.rota,
+      "PUT /wishlist/order": ok(desejos(2, 1)),
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Remover Jogo 3 da lista de desejos" }));
+    await arrastar(1, ALTURA + 10);
+    expect(ordens(api)).toEqual([]);
+    await act(() => remocao.responder());
+    await waitFor(() => expect(ordens(api)).toEqual([[2, 1]]));
+    await waitFor(() => expect(nomes()).toEqual(["Jogo 2", "Jogo 1"]));
+  });
+
+  test("jogo removido e posto de novo entra na ordem", async () => {
+    const api = await abrirLista(desejos(1, 2, 3), {
+      "DELETE /wishlist/3": { status: 204 },
+      "PUT /wishlist/order": ok(desejos(2, 1, 3)),
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Remover Jogo 3 da lista de desejos" }));
+    await waitFor(() => expect(nomes()).toEqual(["Jogo 1", "Jogo 2"]));
+    await puxar();
+    await waitFor(() => expect(nomes()).toHaveLength(3));
+    await arrastar(1, ALTURA + 10);
+    await waitFor(() => expect(ordens(api)).toEqual([[2, 1, 3]]));
+  });
+
+  test("arraste cancelado pelo Android não muda a ordem", async () => {
+    const api = await abrirLista(desejos(1, 2, 3), { "PUT /wishlist/order": ok(desejos(2, 1, 3)) });
+    await act(() => {
+      fireGestureHandler(getByGestureTestId("arrastar-1"), [
+        { state: State.BEGAN, translationY: 0, absoluteY: 400 },
+        { state: State.ACTIVE, translationY: 2 * ALTURA, absoluteY: 400 },
+        { state: State.CANCELLED, translationY: 2 * ALTURA, absoluteY: 400 },
+      ]);
+    });
+    expect(nomes()).toEqual(["Jogo 1", "Jogo 2", "Jogo 3"]);
+    expect(ordens(api)).toEqual([]);
   });
 
   test("variação `soltar`: fica uma posição acima; no topo, fica certo", async () => {

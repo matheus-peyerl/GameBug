@@ -1,8 +1,10 @@
 import { MSG_FORA_DO_AR, MSG_MANUTENCAO, MSG_PAGAMENTO_FORA } from "@gamebug/shared";
-import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { canal, mockApi, pendente, problema, type Rota } from "../../test/api";
 import { abrir, carrinho, limpar, LOGIN, ok } from "../../test/app";
 import { UM } from "../../test/compra";
+import { desejos } from "../../test/desejos";
 import { eventoIncidente } from "../../test/notificacoes";
 import { perfil, PERFIL } from "../../test/perfil";
 import { conexao, segundoPlano } from "../../test/tela";
@@ -57,6 +59,20 @@ describe("site fora do ar", () => {
     expect(await screen.findByText("Conexão restabelecida.")).toBeOnTheScreen();
     expect(screen.getByTestId("perfil-nome")).toHaveDisplayValue("Rascunho");
     await waitFor(() => expect(api.de("GET /profile").length).toBeGreaterThan(antes));
+  });
+
+  test("app aberto com o GameBug fora do ar: na volta, entra e avisa", async () => {
+    let no_ar = false;
+    mockApi({
+      ...LOGIN,
+      "GET /auth/me": () => (no_ar ? LOGIN["GET /auth/me"] : fora("fora_do_ar", MSG_FORA_DO_AR)),
+    });
+    await abrir("/inicio", { logado: true });
+    await screen.findByText("O GameBug está fora do ar");
+    no_ar = true;
+    await fireEvent.press(within(screen.getByTestId("incidente")).getByText("Tentar de novo"));
+    expect(await screen.findByText("Olá, qa_user!")).toBeOnTheScreen();
+    expect(screen.getByText("Conexão restabelecida.")).toBeOnTheScreen();
   });
 
   test("Tentar de novo não espera a contagem", async () => {
@@ -151,6 +167,7 @@ describe("segundo plano", () => {
     mockApi({
       ...LOGIN,
       "GET /cart": ok(UM),
+      "GET /wishlist": ok(desejos(8)),
       "POST /cart/items": { status: 201, body: UM },
     });
     await abrir("/carrinho", { logado: true, variantes: [VARIANTES.carrinhoVolta] });
@@ -162,6 +179,10 @@ describe("segundo plano", () => {
     await fireEvent.press(await screen.findByRole("tab", { name: "Carrinho" }));
     await passar(500);
     expect(screen.getByText("Seu carrinho está vazio")).toBeOnTheScreen();
+    await act(() => router.navigate("/lista-de-desejos"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Adicionar Jogo 8 ao carrinho" }));
+    await act(() => router.navigate("/carrinho"));
+    expect(await screen.findByText("Vale dos Ecos")).toBeOnTheScreen();
   });
 
   test("carrinho vazio de verdade continua vazio", async () => {

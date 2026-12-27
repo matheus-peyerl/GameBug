@@ -12,6 +12,10 @@ const MAXIMO = 3;
 interface Conteudo {
   readonly titulo: string;
   readonly mensagem?: string;
+  /** Interrompe o leitor de tela em vez de esperar a vez. */
+  readonly urgente?: boolean;
+  /** Vale para qualquer sessão, e não só para a que estava aberta. */
+  readonly geral?: boolean;
 }
 interface Aviso extends Conteudo {
   readonly n: number;
@@ -54,7 +58,7 @@ export function TopNoticesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // O aviso é da sessão em que chegou: outra pessoa não o vê.
-  const visiveis = avisos.filter((a) => a.sessao === sessao);
+  const visiveis = avisos.filter((a) => a.geral === true || a.sessao === sessao);
   return (
     <Contexto.Provider value={mostrar}>
       <Visiveis.Provider value={{ visiveis, fechar }}>{children}</Visiveis.Provider>
@@ -71,7 +75,7 @@ export function TopNotices() {
     <View pointerEvents="box-none" style={[estilos.area, { top: top + espaco.p }]}>
       {visiveis.map((a) => (
         <View key={a.n} testID="aviso-topo" style={estilos.aviso}>
-          <View accessibilityLiveRegion="polite" style={estilos.texto}>
+          <View accessibilityLiveRegion={a.urgente ? "assertive" : "polite"} style={estilos.texto}>
             <Text style={estilos.titulo}>{a.titulo}</Text>
             {a.mensagem !== undefined && <Text style={estilos.mensagem}>{a.mensagem}</Text>}
           </View>

@@ -6,6 +6,8 @@ import { createSseParser } from "./sse";
 export interface StreamHandlers {
   /** O canal abriu. `reconexao`: não é a primeira abertura. */
   readonly onOpen: (reconexao: boolean) => void;
+  /** Um canal que estava aberto fechou (queda, segundo plano ou sem rede). */
+  readonly onClose: () => void;
   readonly onNotificacao: (n: AppNotification) => void;
   readonly onIncidente: (e: IncidentEvent) => void;
 }
@@ -47,12 +49,14 @@ export function useEventStream(api: Api, ativo: boolean, handlers: StreamHandler
       const cortar = () => conexao.abort();
       fim.signal.addEventListener("abort", cortar);
       let mudo = setTimeout(cortar, SILENCIO_MS);
+      let abriu = false;
       try {
         const leitor = (
           await api.stream("/notifications/stream", ultimo.current, conexao.signal)
         ).getReader();
         conexao.signal.addEventListener("abort", () => void leitor.cancel().catch(() => undefined));
         if (conexao.signal.aborted) return void leitor.cancel().catch(() => undefined);
+        abriu = true;
         ref.current.onOpen(aberturas.current++ > 0);
         const texto = new TextDecoder();
         const ler = createSseParser(receber);
@@ -66,6 +70,7 @@ export function useEventStream(api: Api, ativo: boolean, handlers: StreamHandler
       } finally {
         clearTimeout(mudo);
         fim.signal.removeEventListener("abort", cortar);
+        if (abriu) ref.current.onClose();
       }
     };
 

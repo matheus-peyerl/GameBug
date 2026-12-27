@@ -64,7 +64,7 @@ export function IncidentOverlay() {
     setAviso(null);
     void recarregar();
     void client.invalidateQueries();
-    avisar({ titulo: t.incidentes.voltou });
+    avisar({ titulo: t.incidentes.voltou, geral: true });
   }, [api, avisar, client, recarregar]);
 
   const prazo = aviso?.prazo;

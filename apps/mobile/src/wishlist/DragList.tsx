@@ -55,7 +55,9 @@ export function DragList({ linhas, rolagem, aoSoltar, aoMover }: Props) {
         quadro.current = setInterval(() => {
           const { y } = gesto.current;
           const { height } = Dimensions.get("window");
-          const passo = y < BORDA ? -PASSO : y > height - BORDA ? PASSO : 0;
+          // Na horizontal sobra pouca altura: a borda encolhe junto.
+          const borda = Math.min(BORDA, height * 0.2);
+          const passo = y < borda ? -PASSO : y > height - borda ? PASSO : 0;
           const rolou = passo === 0 ? 0 : rolagem.rolar(passo);
           if (rolou === 0) return;
           gesto.current.rolado += rolou;
@@ -67,7 +69,9 @@ export function DragList({ linhas, rolagem, aoSoltar, aoMover }: Props) {
         gesto.current.y = e.absoluteY;
         acompanhar(id, de);
       })
-      .onEnd(() => {
+      .onEnd((_, concluido) => {
+        // O Android pode cancelar o toque no meio (uma ligação, por exemplo): nada muda.
+        if (!concluido) return;
         const para = destino(de);
         if (para !== de) aoSoltar(de, para);
       })

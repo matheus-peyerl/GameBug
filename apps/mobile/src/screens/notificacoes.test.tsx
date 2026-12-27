@@ -2,7 +2,7 @@ import type { AppNotification } from "@gamebug/shared";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import * as Notifications from "expo-notifications";
 import { Linking } from "react-native";
-import { canal, mockApi, type Rota, semRede } from "../../test/api";
+import { canal, mockApi, pendente, type Rota, semRede } from "../../test/api";
 import { abrir, limpar, LOGIN, ME, ok } from "../../test/app";
 import { ACESSO } from "../../test/biblioteca";
 import { aviso, evento } from "../../test/notificacoes";
@@ -104,6 +104,67 @@ describe("ao vivo", () => {
     await waitFor(() => expect(api.de("GET /notifications/stream")).toHaveLength(2));
   });
 
+  test("o que chegou em segundo plano aparece no topo, mesmo se a lista for relida antes de o canal reabrir", async () => {
+    const estado = segundoPlano();
+    const segundo = canal();
+    const c = canal();
+    const reabertura = pendente(segundo.resposta);
+    let aberturas = 0;
+    let atual = lista(aviso(1));
+    await abrirCom("/conta", {
+      "GET /notifications": () => atual,
+      "GET /notifications/stream": () => (aberturas++ === 0 ? c.resposta : reabertura.rota()),
+    });
+    await screen.findByText("Notificações (1)");
+    await estado("background");
+    await waitFor(() => expect(c.cancelado()).toBe(true));
+    atual = lista(aviso(2), aviso(1));
+    await estado("active");
+    expect(await screen.findByText("Notificações (2)")).toBeOnTheScreen();
+    expect(noTopo()).toHaveLength(0);
+    await act(() => reabertura.responder());
+    expect(await screen.findByText("Pedido GB-0002 confirmado")).toBeOnTheScreen();
+    expect(noTopo()).toHaveLength(1);
+  });
+
+  test("tocar num aviso da barra com o app fechado abre a tela e marca como lida", async () => {
+    (Notifications.getLastNotificationResponse as jest.Mock).mockReturnValueOnce({
+      notification: {
+        request: { content: { data: { id: "n1", link: "/biblioteca?aba=alugados", sessao: ME.sessao.id } } },
+      },
+    });
+    const { api } = await abrirCom("/", {
+      ...ACESSO,
+      "GET /notifications": lista(aviso(1)),
+      "POST /notifications/n1/read": { status: 204 },
+    });
+    await waitFor(() => expect(screen).toHavePathname("/biblioteca"));
+    expect(await screen.findByRole("tab", { name: "Alugados" })).toBeSelected();
+    expect(api.de("POST /notifications/n1/read")).toHaveLength(1);
+    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalled();
+  });
+
+  test("sem sessão, os avisos da anterior saem da barra", async () => {
+    mockApi(LOGIN);
+    await abrir("/login");
+    await waitFor(() => expect(Notifications.dismissAllNotificationsAsync).toHaveBeenCalled());
+  });
+
+  test("com a sessão guardada, a barra fica como está", async () => {
+    await abrirCom("/inicio");
+    expect(Notifications.dismissAllNotificationsAsync).not.toHaveBeenCalled();
+  });
+
+  test("a manutenção programada interrompe o leitor de tela; as outras esperam a vez", async () => {
+    const { c } = await abrirCom("/inicio");
+    await chegar(c, evento(1));
+    await chegar(c, evento(2, aviso(2, { tipo: "manutencao_programada" })));
+    await waitFor(() => expect(noTopo()).toHaveLength(2));
+    const jeito = (t: string) => screen.getByText(t).parent!.props.accessibilityLiveRegion as string;
+    expect(jeito("Pedido GB-0001 confirmado")).toBe("polite");
+    expect(jeito("Pedido GB-0002 confirmado")).toBe("assertive");
+  });
+
   test("ao sair, o canal da sessão fecha e os avisos somem", async () => {
     const { c } = await abrirCom("/conta", { "POST /auth/logout": { status: 204 } });
     await chegar(c, evento(1));
@@ -149,7 +210,7 @@ describe("central", () => {
     await waitFor(() => expect(screen.getByTestId("notificacoes-contador")).toHaveTextContent("1 não lida"));
   });
 
-  test("vazia; e mais de 9 no contador da Conta", async () => {
+  test("vazia", async () => {
     await abrirCom("/notificacoes");
     expect(await screen.findByText("Nenhuma notificação por enquanto.")).toBeOnTheScreen();
   });
@@ -184,11 +245,16 @@ describe("permissão do Android", () => {
   });
 
   test("variação `permissao`: negada, a lista não chega; concedida, chega", async () => {
+    const estado = segundoPlano();
     await abrirCom("/notificacoes", { "GET /notifications": lista(aviso(1)) }, [VARIANTES.permissao]);
     await waitFor(() => expect(pedir).toHaveBeenCalled());
     await act(() => jest.advanceTimersByTimeAsync(1000));
     expect(screen.getByText("Carregando...")).toBeOnTheScreen();
     expect(screen.queryByTestId("notificacao-item")).toBeNull();
+    permissao.mockResolvedValue({ granted: true, canAskAgain: true });
+    await estado("background");
+    await estado("active");
+    expect(await screen.findByTestId("notificacao-item")).toBeOnTheScreen();
   });
 });
 

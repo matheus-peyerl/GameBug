@@ -27,7 +27,7 @@ export default function Biblioteca() {
   const pedida = useLocalSearchParams<{ aba?: string }>().aba;
   useEffect(() => {
     if (pedida === undefined) return;
-    if (pedida in LISTAS) setAba(pedida as Aba);
+    if (Object.keys(LISTAS).includes(pedida)) setAba(pedida as Aba);
     router.setParams({ aba: undefined });
   }, [pedida]);
   const [busca, setBusca] = useState("");

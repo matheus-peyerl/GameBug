@@ -52,8 +52,13 @@ export const limparBarra = () => Notifications.dismissAllNotificationsAsync();
 
 /** Toque numa notificação da barra, da sessão `sessao`. */
 export function aoTocarNaBarra(sessao: string, abrir: (id: string, link: string | null) => void) {
-  return Notifications.addNotificationResponseReceivedListener(({ notification }) => {
+  const tratar = ({ notification }: Notifications.NotificationResponse) => {
+    Notifications.clearLastNotificationResponse();
     const d = notification.request.content.data as { id?: string; link?: string | null; sessao?: string };
     if (d.sessao === sessao && d.id !== undefined) abrir(d.id, d.link ?? null);
-  });
+  };
+  // O toque que abriu o app aconteceu antes de haver quem o escutasse.
+  const inicial = Notifications.getLastNotificationResponse();
+  if (inicial) tratar(inicial);
+  return Notifications.addNotificationResponseReceivedListener(tratar);
 }

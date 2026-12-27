@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { mockApi } from "../../test/api";
 import { abrir, limpar, LOGIN, SERVIDOR } from "../../test/app";
 
@@ -21,7 +21,12 @@ test("abre a página do servidor escolhido; Li e entendi volta ao app", async ()
   expect(pagina().props.source).toEqual({ uri: `${SERVIDOR}/termos.html` });
   await fireEvent(pagina(), "message", { nativeEvent: { data: "outra coisa" } });
   expect(screen).toHavePathname("/termos");
-  await fireEvent(pagina(), "message", { nativeEvent: { data: "entendi" } });
+  // Toque duplo: a segunda mensagem não volta mais uma tela.
+  const { onMessage } = pagina().props as { onMessage: (e: object) => void };
+  await act(() => {
+    onMessage({ nativeEvent: { data: "entendi" } });
+    onMessage({ nativeEvent: { data: "entendi" } });
+  });
   await waitFor(() => expect(screen).toHavePathname("/sobre"));
 });
 

@@ -47,12 +47,17 @@ export function useNotifications() {
   // Mostra como lida na hora; se o servidor não gravou, a releitura desfaz.
   const ler = useCallback(
     async (id: string | null) => {
-      await client.cancelQueries({ queryKey: NOTIFICACOES });
-      client.setQueryData<NotificationList>(NOTIFICACOES, (l) => marcar(l, id));
+      // Sem lista ainda, não há o que mostrar como lido: ela é relida depois de gravar.
+      const temLista = client.getQueryData(NOTIFICACOES) !== undefined;
+      if (temLista) {
+        await client.cancelQueries({ queryKey: NOTIFICACOES });
+        client.setQueryData<NotificationList>(NOTIFICACOES, (l) => marcar(l, id));
+      }
       try {
         await api.post(
           id === null ? "/notifications/read-all" : `/notifications/${encodeURIComponent(id)}/read`,
         );
+        if (!temLista) void client.invalidateQueries({ queryKey: NOTIFICACOES });
       } catch {
         void client.invalidateQueries({ queryKey: NOTIFICACOES });
       }

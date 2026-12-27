@@ -92,7 +92,7 @@ function Item(p: { readonly aviso: AppNotification; readonly agora: number; read
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[...(lida ? [] : [n.naoLida]), titulo, mensagem, ha].join(". ")}
+      accessibilityLabel={[...(lida ? [] : [n.naoLida]), titulo, mensagem.replace(/\.$/, ""), ha].join(". ")}
       testID="notificacao-item"
       onPress={p.onPress}
       style={[estilos.item, !lida && estilos.naoLida]}

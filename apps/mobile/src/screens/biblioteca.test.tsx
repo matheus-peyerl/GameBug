@@ -213,3 +213,10 @@ describe("biblioteca", () => {
     expect(screen.queryByRole("link", { name: "Torres de Cristal" })).toBeNull();
   });
 });
+
+test("link com uma aba que não existe abre Comprados", async () => {
+  mockApi({ ...LOGIN, ...ACESSO });
+  await abrir("/biblioteca?aba=toString", { logado: true });
+  expect(await screen.findByRole("tab", { name: "Comprados" })).toBeSelected();
+  expect(await screen.findByText("Comprado em 02/01/2026")).toBeOnTheScreen();
+});

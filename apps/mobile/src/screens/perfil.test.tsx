@@ -213,9 +213,15 @@ describe("histórico", () => {
   });
 });
 
-test("a Conta leva ao perfil; sem login, vai para o login", async () => {
+test("a Conta leva ao perfil", async () => {
   mockApi({ ...LOGIN, ...PERFIL });
   await abrir("/conta", { logado: true });
   await fireEvent.press(await screen.findByTestId("conta-perfil"));
   expect(await screen.findByTestId("perfil-nome")).toBeOnTheScreen();
+});
+
+test("sem login, o perfil leva ao login", async () => {
+  mockApi(LOGIN);
+  await abrir("/perfil");
+  await waitFor(() => expect(screen).toHavePathname("/login"));
 });
