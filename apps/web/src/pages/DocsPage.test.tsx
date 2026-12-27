@@ -38,6 +38,8 @@ describe("DocsPage", () => {
       "Missão 3, dica",
       "Missão 3, resposta (abra só depois de tentar)",
       "Exemplo preenchido (abra só depois de escrever o seu)",
+      "Missão 4, o que deve acontecer",
+      "Não funcionou?",
     ]);
     for (const d of fechados) expect(d).not.toHaveAttribute("open");
     // A resposta só existe dentro do trecho fechado, e nenhuma marcação sobra na tela.

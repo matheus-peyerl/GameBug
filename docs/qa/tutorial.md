@@ -21,7 +21,7 @@ O treino é sempre o mesmo:
 | Documentação               | Diz como cada tela deve funcionar. Serve para tirar a dúvida             | Sim            |
 | Usuários com `bug` no nome | A loja com bugs numa área. O `checkout_bug_user`, por exemplo, na compra | Depois         |
 | `chaos_user` e seed        | Bugs sorteados. A seed é o número que repete o mesmo sorteio             | Depois         |
-| Relógio de teste           | Adianta os dias, para um aluguel vencer na hora                          | Depois         |
+| Relógio de teste           | Adianta os dias, para um aluguel vencer na hora                          | Na parte 4     |
 | Incidentes                 | Simulam queda, lentidão e manutenção                                     | Depois         |
 
 Pode mexer à vontade: jogos, pagamentos e dados são fictícios. Cada login começa do zero, com o carrinho vazio, então nada do que você fizer estraga o próximo teste.
@@ -189,6 +189,56 @@ O que faz este reporte ser bom:
 - a severidade é crítica porque o cliente paga mais do que devia.
 
 </details>
+
+## 4. Viaje no tempo: o relógio
+
+Um aluguel dura dias. Para saber se ele vence na hora certa, você teria que esperar. O GameBug tem um **relógio de teste** que adianta o tempo **só para você**, sem mexer no computador nem nos outros usuários.
+
+Esta missão não tem bug: você vai usar o `qa_user` para aprender a ferramenta.
+
+### Missão 4: faça um aluguel vencer
+
+1. Entre com o `qa_user`, na janela normal do navegador.
+2. Abra a **Biblioteca** e clique na aba **Alugados**.
+3. Ache o jogo **Noite sem Lua**. Ele está **Ativo**, com 2 dias restantes. Anote a data em "Vence em".
+
+Agora, avance um dia:
+
+1. Em outra aba da **mesma janela**, abra a página de [comandos da API](/api/docs). Ela se chama Swagger, e o site e ela usam o mesmo login.
+2. Procure a parte **Ferramentas de teste** e clique em `POST /api/test/clock/advance`.
+3. Clique em **Try it out**.
+4. Apague o que está na caixa de texto e escreva `{ "dias": 1 }`.
+5. Clique em **Execute**. Se deu certo, aparece o código **200** logo abaixo, com a nova data em `agora`.
+6. Volte à aba da Biblioteca e **recarregue a página**.
+
+Antes de continuar, tente adivinhar: se você avançar **mais um dia**, o que vai mudar? Clique em **Execute** de novo, recarregue a Biblioteca e confira.
+
+<details>
+<summary>Missão 4, o que deve acontecer</summary>
+
+| Quando                   | O que aparece em Noite sem Lua |
+| ------------------------ | ------------------------------ |
+| No começo                | Ativo, faltam 2 dias           |
+| Depois de avançar 1 dia  | Ativo, **último dia**          |
+| Depois de avançar 2 dias | **Expirado**                   |
+
+O aluguel vence à meia-noite do dia que aparece em "Vence em". Por isso, vale testar **um dia antes** e **o próprio dia**: é o valor limite de novo, agora com datas.
+
+</details>
+
+<details>
+<summary>Não funcionou?</summary>
+
+- **Apareceu 401:** o Swagger não achou o seu login. Abra-o na mesma janela do site e com o mesmo começo de endereço (`localhost` ou `127.0.0.1`, igual ao do site).
+- **Apareceu 400 ou 422:** o texto da caixa está diferente. Copie exatamente `{ "dias": 1 }`.
+- **A Biblioteca não mudou:** recarregue a página.
+- **Avancei demais:** o relógio não volta aos poucos. Saia e entre de novo, e tudo recomeça.
+
+</details>
+
+### Use o que aprendeu
+
+Entre com o `rental_bug_user`, que tem bugs de aluguel, e repita a missão 4. Compare as datas e o status com o que você viu no `qa_user`. Desta vez não há resposta aqui: a regra está na página [Aluguel](/docs/06-aluguel), e o que você achar vira um reporte.
 
 ## Agora é com você
 
