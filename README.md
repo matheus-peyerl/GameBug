@@ -114,7 +114,7 @@ O que está protegido e os riscos aceitos: [Segurança do GameBug](docs/seguranc
 - [Plano da Etapa 0](docs/superpowers/plans/2026-11-28-etapa-0-fundacao.md)
 - [Documentação oficial do produto](docs/produto/)
 - [Comece aqui: sua primeira caça](docs/qa/tutorial.md): o que é o GameBug e o primeiro bug, passo a passo (também no site, em `/docs/tutorial`)
-- [Contratação de QA e requisitos do GameBug](docs/qa/requisitos-gamebug.md): o que o QA valida, o que esperar e onde conferir (também no site, em `/docs/comece-aqui`)
+- [Carta da Bugs S.A.](docs/qa/carta-bugs-sa.md): a empresa contrata o QA e conta o que espera do GameBug (também no site, em `/docs/comece-aqui`)
 - [Plano de testes para o QA contratado](docs/qa/plano-de-testes.md): estratégia, backlog de cenários, padrões de automação, CI e checklist para começar
 
 ## Comandos
