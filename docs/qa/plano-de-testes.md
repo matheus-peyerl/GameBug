@@ -1,7 +1,5 @@
 # GameBug — Plano de testes para o QA contratado
 
-Versão de 18/12/2026.
-
 ## Sua missão
 
 Você entra como a primeira pessoa de QA do GameBug e começa do zero: hoje não existe nenhum caso de teste, nenhuma suíte automatizada e nenhum relatório de qualidade. Ao fim do trabalho, o GameBug espera ter um plano de testes, casos manuais das 9 áreas do produto, suítes automatizadas de API e de interface rodando no CI, e um registro dos defeitos encontrados.
@@ -183,7 +181,7 @@ As fases se sobrepõem: a suíte de API começa assim que a primeira área tem c
 
 ## Backlog de cenários por área
 
-Ponto de partida para os casos de teste. Cada área lista o que provar pela API (regra) e o que provar pela tela (jornada). Os critérios de aceite de cada página de `/docs` completam a lista, e o documento “Bugs S.A. — Contratação de QA e requisitos do GameBug” dá o ID de cada requisito.
+Ponto de partida para os casos de teste. Cada área lista o que provar pela API (regra) e o que provar pela tela (jornada). Os critérios de aceite de cada página de `/docs` completam a lista.
 
 | Área                      | Pela API                                                                                                                                                                                              | Pela tela                                                                                                                                       |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -312,7 +310,7 @@ Cypress.Commands.add("logarComo", (usuario) => {
 
 ```markdown
 Título: [Área] O que acontece de errado, numa frase
-Área / requisito: Carrinho e compra / RF-CMP-07 (ou o critério de aceite de /docs)
+Área / regra: Carrinho e compra / base do cupom (o seu código, ou o critério de aceite de /docs)
 Severidade: Crítica | Alta | Média | Baixa
 Conta: checkout_bug_user Seed: (só chaos_user e unstable_user)
 Ambiente: http://127.0.0.1:8180, Chrome 1xx, fuso America/Sao_Paulo
@@ -346,7 +344,7 @@ Ao fim de cada rodada (manual ou do CI), registre:
 
 | Campo                   | Exemplo                                            |
 | ----------------------- | -------------------------------------------------- |
-| Rodada                  | Suíte de API, 18/12/2026                           |
+| Rodada                  | Suíte de API, DD/MM/AAAA                           |
 | Versão do site testada  | commit ou data da última atualização do GameBug    |
 | Casos executados        | 180 (passou 162, falhou 15, bloqueado 3)           |
 | Falhas por área e conta | Carrinho: 9 em `checkout_bug_user`, 0 em `qa_user` |

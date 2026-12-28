@@ -1,6 +1,6 @@
 /**
  * Documentação oficial do produto: os markdown de `docs/produto/` na raiz do repositório, mais o tutorial
- * (`docs/qa/tutorial.md`) e a carta da Bugs S.A. com os requisitos para o QA (`docs/qa/requisitos-gamebug.md`).
+ * (`docs/qa/tutorial.md`) e a carta da Bugs S.A. que contrata o QA (`docs/qa/carta-bugs-sa.md`).
  */
 export interface DocPage {
   slug: string;
@@ -28,7 +28,7 @@ export const DOC_PAGES: readonly DocPage[] = Object.keys(files)
     return { slug, title: titleOf(markdown, slug), markdown };
   });
 
-const carta = import.meta.glob<string>("../../../../docs/qa/requisitos-gamebug.md", {
+const carta = import.meta.glob<string>("../../../../docs/qa/carta-bugs-sa.md", {
   query: "?raw",
   import: "default",
   eager: true,
